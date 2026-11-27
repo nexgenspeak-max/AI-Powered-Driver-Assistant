@@ -1,0 +1,167 @@
+# Thiết kế giao diện và luồng màn hình (screen flow)
+
+Thư mục này gom toàn bộ giao diện của hệ thống theo từng tác nhân (actor) trong luận văn
+"Phát triển trợ lý AI bằng giọng nói hỗ trợ tài xế xe công nghệ": danh mục màn hình, ảnh chụp
+thật của nguyên mẫu, và sơ đồ luồng màn hình vẽ từ mã nguồn. Tài liệu bổ sung cho Chương 4
+(mục 4.3.2, Bảng 4.4 — các luồng hành vi theo nhóm người sử dụng; mục 4.8, Hình 4.11 — giao diện
+trợ lý) và Phụ lục C (ảnh giao diện chính).
+
+```
+design/
+├── README.md                 tệp này
+├── gen_screen_flows.py       sinh sơ đồ luồng màn hình (draw.io → PNG)
+├── flows/                    screen_flow_<tác nhân>.drawio và .png
+└── screens/
+    ├── driver/               Dxx_*.jpg — ứng dụng tài xế
+    ├── dispatcher/           Axx_*.png — trang quản trị (điều phối viên)
+    └── sysadmin/             Sxx_*.png — trang giám sát (quản trị viên hệ thống)
+```
+
+## Tác nhân và giao diện
+
+| Tác nhân | Giao diện | Mã nguồn | Mã màn hình |
+|---|---|---|---|
+| Tài xế | Ứng dụng di động (React Native, Expo Router) và giọng nói | `src/frontend/driver-app` | D01–D21 |
+| Điều phối viên | Trang quản trị web (React, Vite) | `src/frontend/admin-panel` | A01–A07 |
+| Quản trị viên hệ thống | Trang giám sát web (React, Vite) | `src/frontend/super-admin-panel` | S01–S10 |
+| Khách hàng | Không có ứng dụng: cuộc gọi điện thoại thường (SIP qua Twilio) và SMS | `src/backend/llm-orchestrator`, `src/backend/external-channel-service` | C1–C6 |
+
+Khách hàng đặt xe qua tổng đài; điều phối viên tạo chuyến trên trang quản trị. Sau đó khách
+chỉ tương tác qua điện thoại thường, nên "giao diện" của khách là luồng cuộc gọi và tin nhắn
+(mục 4 bên dưới). Kho mã còn có `customer-app` và `customer-web` (khách tự đặt xe, phòng
+`customer-…`, Bảng 4.7); hai ứng dụng này nằm ngoài phạm vi luận văn nên không được liệt kê.
+Các màn hình chỉ dùng khi phát triển (`dev-login`, `dev-say`, `map-preview`, `tabbar-preview`)
+cũng không được liệt kê.
+
+Quy ước mã: chữ cái là tác nhân (D tài xế, A điều phối viên, S quản trị viên hệ thống, C khách
+hàng); hậu tố `b`, `c` là ảnh thứ hai của cùng màn hình; hậu tố `a`, `b` sau mã ở cột "Hộp thoại"
+là hộp thoại hoặc ngăn kéo trên trang đó. Thông tin định danh trong ảnh thuộc tài khoản thử
+nghiệm nội bộ; số điện thoại của khách đã được làm mờ.
+
+## 1. Tài xế — ứng dụng `driver-app`
+
+![Screen flow tài xế](flows/screen_flow_driver.png)
+
+**Luồng.** Khi chưa đăng nhập, ứng dụng chỉ mở nhóm `(auth)`: màn hình chào (D01) dẫn tới đăng
+nhập (D02) hoặc đăng ký tài xế (D03). Đăng nhập hay đăng ký thành công đều vào Trang chủ (D04).
+Sau khi đăng nhập, thanh điều hướng dưới cùng có bốn tab (Trang chủ, Chuyến, Thu nhập, Cá nhân)
+và nút Czen ở giữa. Từ Trang chủ, tài xế mở dẫn đường (D05) bằng nút "Chỉ đường" trên thẻ điểm
+dừng kế tiếp; từ tab Chuyến, nút "+ Thêm chuyến (vãng lai)" mở D07, tạo xong thì quay về D06. Tab
+Cá nhân dẫn tới mười màn hình con (D10–D19), mỗi màn hình có nút quay lại D09; Đăng xuất đưa về
+D01. Hai lớp phủ nằm trên mọi tab: bảng mời nhận chuyến (D20) hiện khi Dịch vụ Chuyến đi và Điều
+phối đẩy chuyến mới qua WebSocket, và khung trợ lý (D21) mở khi tài xế chạm nút Czen, nói từ khóa
+đánh thức, khi có nhắc chủ động hoặc chuyến mới; kết thúc phiên thoại thì ứng dụng về Trang chủ.
+
+| Mã | Màn hình | Tệp nguồn (`src/frontend/driver-app/`) | Mục đích | Ảnh |
+|---|---|---|---|---|
+| D01 | Màn hình chào | `app/(auth)/index.tsx` | Giới thiệu trợ lý, chọn Đăng nhập hoặc Đăng ký | [D01](screens/driver/D01_landing.jpg) |
+| D02 | Đăng nhập | `app/(auth)/login.tsx` | Đăng nhập bằng số điện thoại và mật khẩu (S1) | [D02](screens/driver/D02_login.jpg) |
+| D03 | Đăng ký tài xế | `app/(auth)/register.tsx` | Tạo tài khoản kèm loại xe, biển số, tên xe | [D03](screens/driver/D03_register.jpg) |
+| D04 | Trang chủ (bản đồ) | `app/(app)/index.tsx` | Bản đồ vị trí, trạng thái trực tuyến, thẻ điểm dừng kế tiếp | [D04](screens/driver/D04_home_map.jpg) |
+| D05 | Dẫn đường | `src/features/home/components/NavigationHud.tsx` | Chỉ đường từng bước tới điểm đón, điểm trả | [D05](screens/driver/D05_home_navigation.jpg) |
+| D06 | Chuyến | `app/(app)/dashboard.tsx` | Lộ trình tối ưu; chuyến chờ, đang chạy, đã xong; cập nhật trạng thái | [D06](screens/driver/D06_trips_active.jpg), [D06b](screens/driver/D06b_trips_pending.jpg) |
+| D07 | Thêm chuyến vãng lai | `app/(app)/add-trip.tsx` | Tài xế tự tạo chuyến cho khách vẫy dọc đường | [D07](screens/driver/D07_add_trip.jpg), [D07b](screens/driver/D07b_add_trip_route.jpg) |
+| D08 | Thu nhập | `app/(app)/earnings.tsx` | Thu nhập hôm nay, 7 ngày, 30 ngày; lịch sử chuyến | [D08](screens/driver/D08_earnings_today.jpg), [D08b](screens/driver/D08b_earnings_7days.jpg) |
+| D09 | Cá nhân | `app/(app)/profile.tsx` | Hồ sơ, chỉ số vận hành, danh mục cài đặt, đăng xuất | [D09](screens/driver/D09_profile.jpg), [D09b](screens/driver/D09b_profile_settings.jpg) |
+| D10 | Cài đặt trợ lý | `app/(app)/assistant-settings.tsx` | Ngôn ngữ, chế độ gọi khách mặc định, rảnh tay, nhắc khách khi gần điểm đón | [D10](screens/driver/D10_assistant_settings.jpg), [D10b](screens/driver/D10b_assistant_settings_reminders.jpg) |
+| D11 | Sửa hồ sơ | `app/(app)/edit-profile.tsx` | Sửa tên hiển thị, số điện thoại, email | chưa có ảnh |
+| D12 | Quản lý xe | `app/(app)/vehicle.tsx` | Sửa tên xe, biển số | chưa có ảnh |
+| D13 | Tài khoản ngân hàng | `app/(app)/bank-info.tsx` | Liên kết tài khoản nhận thu nhập (trạng thái chưa liên kết) | chưa có ảnh |
+| D14 | Giấy tờ xác minh | `app/(app)/documents.tsx` | Bằng lái, đăng ký xe, bảo hiểm xe; tải lên chưa khả dụng ("Sắp ra mắt") | chưa có ảnh |
+| D15 | Trung tâm an toàn | `app/(app)/safety.tsx` | Số khẩn cấp (cấp cứu, cứu hỏa) và lời khuyên an toàn khi lái | chưa có ảnh |
+| D16 | Hỗ trợ | `app/(app)/support.tsx` | Hotline, email hỗ trợ; dẫn tới FAQ | chưa có ảnh |
+| D17 | Điều khoản và chính sách bảo mật | `app/(app)/terms.tsx` | Điều khoản sử dụng và chính sách bảo mật | chưa có ảnh |
+| D18 | Câu hỏi thường gặp | `app/(app)/faq.tsx` | Hỏi đáp cách dùng (cùng nội dung sổ tay mà trợ lý dùng để trả lời) | chưa có ảnh |
+| D19 | Giới thiệu | `app/(app)/about.tsx` | Thông tin về ứng dụng và trợ lý Czen | chưa có ảnh |
+| D20 | Bảng mời nhận chuyến | `src/features/dashboard/components/TripOfferSheet.tsx` | Cước, lộ trình, đếm ngược; Nhận chuyến hoặc Từ chối (S4) | [D20](screens/driver/D20_trip_offer_sheet.jpg) |
+| D21 | Khung trợ lý Czen | `src/features/home/components/AssistantChatPanel.tsx` | Trạng thái kết nối, câu gợi ý nhanh, lời thoại hai chiều, nhập văn bản (S2, S3) | [D21](screens/driver/D21_assistant_connecting.jpg), [D21b](screens/driver/D21b_assistant_suggestions.jpg), [D21c](screens/driver/D21c_assistant_conversation.jpg) |
+
+## 2. Điều phối viên — trang quản trị `admin-panel`
+
+![Screen flow điều phối viên](flows/screen_flow_dispatcher.png)
+
+**Luồng.** Đăng nhập (A01) đưa điều phối viên tới Bảng chuyến (A02). Thanh bên chia ba nhóm:
+Vận hành (Bảng chuyến, Bản đồ trực tiếp, Tạo chuyến), Người dùng (Tài xế, Khách hàng), Hệ thống
+(Nhật ký cuộc gọi). Trên A02, chọn một dòng mở ngăn kéo chi tiết chuyến (A02a), từ đó có thể hủy
+chuyến (A02b); chọn tài xế cho chuyến chờ và gửi sẽ mời tài xế nhận chuyến — bằng bảng mời D20
+nếu tài xế đang mở phiên, hoặc bằng cuộc gọi điện thoại (biểu đồ tuần tự S4). Tạo chuyến (A04)
+xong hoặc hủy đều quay về A02. Chưa đăng nhập thì mọi đường dẫn đều về A01.
+
+| Mã | Trang | Tệp nguồn (`src/frontend/admin-panel/src/`) | Đường dẫn | Mục đích | Ảnh |
+|---|---|---|---|---|---|
+| A01 | Đăng nhập | `pages/LoginPage.tsx` | `/login` | Đăng nhập bằng email và mật khẩu | [A01](screens/dispatcher/A01_login.png) |
+| A02 | Bảng chuyến | `pages/TripBoardPage.tsx` | `/` | Thống kê, lọc chuyến theo trạng thái, gán tài xế và gửi mời; hộp thoại A02a chi tiết chuyến, A02b hủy chuyến | [A02](screens/dispatcher/A02_trip_board.png) |
+| A03 | Bản đồ trực tiếp | `pages/LiveMapPage.tsx` | `/map` | Vị trí tài xế trực tuyến và chuyến đang chạy | chưa có ảnh |
+| A04 | Tạo chuyến | `pages/CreateTripPage.tsx` | `/create` | Tạo chuyến từ yêu cầu của khách qua tổng đài, có thể gán tài xế ngay | [A04](screens/dispatcher/A04_create_trip.png) |
+| A05 | Tài xế | `pages/DriversPage.tsx` | `/drivers` | Danh sách tài xế, trạng thái trực tuyến, khóa tài khoản | [A05](screens/dispatcher/A05_drivers.png) |
+| A06 | Khách hàng | `pages/CustomerPage.tsx` | `/customers` | Danh sách khách hàng, khóa tài khoản | [A06](screens/dispatcher/A06_customers.png) |
+| A07 | Nhật ký cuộc gọi | `pages/CallLogsPage.tsx` | `/call-logs` | Danh sách cuộc gọi kèm tóm tắt; hộp thoại A07a xem bản ghi (S6) | [A07](screens/dispatcher/A07_call_logs.png) |
+
+## 3. Quản trị viên hệ thống — trang giám sát `super-admin-panel`
+
+![Screen flow quản trị viên hệ thống](flows/screen_flow_sysadmin.png)
+
+**Luồng.** Đăng nhập (S01) đưa quản trị viên tới Tổng quan (S02). Thanh bên chia bốn nhóm: Hệ
+thống (Tổng quan, Báo cáo ngày), Trợ lý thoại (STT, LLM, TTS; Công cụ; Prompt — lặp lại cho gói
+ngôn ngữ vn, en và phần dùng chung), Nhật ký (Logs, Hội thoại và prompt, Cuộc gọi), Truy cập
+(Điều phối viên). Ba trang nhật ký liên kết với nhau theo mã phòng: từ một cuộc gọi (S09) mở bản
+ghi (S09a), rồi mở hội thoại và prompt của phiên đó (S08, `?room=…`), rồi xem log của cùng phòng
+(S07). Trang giám sát chỉ gọi Dịch vụ Giám sát vận hành (`ops-service`); quản trị viên không tham
+gia hội thoại và không đọc trực tiếp dữ liệu chuyến đi.
+
+| Mã | Trang | Tệp nguồn (`src/frontend/super-admin-panel/src/`) | Đường dẫn | Mục đích | Ảnh |
+|---|---|---|---|---|---|
+| S01 | Đăng nhập | `pages/LoginPage.tsx` | `/login` | Đăng nhập tài khoản quản trị viên hệ thống | [S01](screens/sysadmin/S01_login.png) |
+| S02 | Tổng quan | `pages/OverviewPage.tsx` | `/` | Tình trạng sáu dịch vụ, số gói ngôn ngữ, công cụ, prompt (FR-S01) | [S02](screens/sysadmin/S02_overview.png) |
+| S03 | STT, LLM, TTS | `pages/AgentPage.tsx` | `/agent` | Nhà cung cấp, mô hình và giọng đang cấu hình cho tác nhân (FR-S02) | [S03](screens/sysadmin/S03_agent_stt_llm_tts.png) |
+| S04 | Công cụ | `pages/ToolsPage.tsx` | `/tools` | Danh mục công cụ của tác nhân (phiên tài xế, phiên khách) kèm lược đồ tham số; tìm kiếm (Phụ lục A) | chưa có ảnh |
+| S05 | Prompt | `pages/PromptsPage.tsx` | `/prompts` | Nội dung các tệp prompt hệ thống theo gói ngôn ngữ | chưa có ảnh |
+| S06 | Báo cáo ngày | `pages/ReportsPage.tsx` | `/reports` | Báo cáo vận hành ngày và xu hướng 7 ngày (FR-O01, FR-O02; S7) | [S06](screens/sysadmin/S06_daily_report.png), [S06b](screens/sysadmin/S06b_daily_report_trend.png) |
+| S07 | Logs | `pages/LogsPage.tsx` | `/logs` | Đọc log trực tiếp, lọc theo dịch vụ, phòng, hội thoại (FR-S03) | [S07](screens/sysadmin/S07_logs.png) |
+| S08 | Hội thoại và prompt | `pages/TracesPage.tsx` | `/traces` | Từng lượt của một phiên: lời nói, yêu cầu gửi LLM, công cụ, độ trễ theo chặng | chưa có ảnh |
+| S09 | Cuộc gọi | `pages/CallsPage.tsx` | `/calls` | Danh sách cuộc gọi kèm tóm tắt; hộp thoại S09a xem bản ghi | [S09](screens/sysadmin/S09_calls.png) |
+| S10 | Điều phối viên | `pages/DispatchersPage.tsx` | `/dispatchers` | Tạo tài khoản điều phối viên (hộp thoại S10a), khóa, mở khóa | chưa có ảnh |
+
+## 4. Khách hàng — cuộc gọi điện thoại và SMS
+
+![Luồng tương tác khách hàng](flows/screen_flow_customer.png)
+
+Khách hàng không cài ứng dụng. Mọi tương tác do tài xế khởi tạo, qua trợ lý hoặc nút gọi, theo
+ba chế độ gọi khách (mục 3.3.1, biểu đồ tuần tự S5):
+
+| Mã | Trạng thái | Tác nhân gọi thay | Nói trực tiếp | Gọi nền |
+|---|---|---|---|---|
+| C1 | Đổ chuông | LiveKit quay số qua SIP trunk của Twilio; chờ nghe máy tối đa 20 giây | như trên | như trên, trong phòng riêng `custcall-…` |
+| C2 | Đã nghe máy | Tác nhân nói lời nhắn của tài xế và nghe khách trả lời | Khách được nối vào phòng của tài xế; tác nhân im lặng | Tác nhân riêng trao đổi với khách |
+| C3 | Kết thúc | Trao lại cho tài xế | Tài xế nói cụm từ kết thúc, tác nhân tiếp tục phiên | Tóm tắt được gửi về phiên của tài xế |
+| C4, C5 | Không nghe máy | Báo tài xế không liên lạc được (C4) | như trên (C4) | Gọi lại tối đa 2 lần, cách nhau 60 giây; hết lượt thì báo tài xế (C5) |
+| C6 | SMS | Tài xế nhờ nhắn tin; số ngoài chuyến phải được tài xế xác nhận; Dịch vụ Liên lạc bằng tin nhắn gửi qua Twilio; trạng thái giao tin về qua webhook | | |
+
+Mọi cuộc gọi đều được lưu bản ghi và tóm tắt ở Dịch vụ Nhật ký cuộc gọi (S6). Hằng số lấy từ mã
+nguồn: thời gian đổ chuông `DEFAULT_RING_TIMEOUT_SECONDS` (`sip_call_watch.py`), số lần gọi lại
+`MAX_REDIALS` và khoảng cách `REDIAL_DELAY_SECONDS` (`no_answer_retry.py`), trong
+`src/backend/llm-orchestrator/app/voicebot/processors/`.
+
+## Màn hình chưa có ảnh
+
+Có 14 màn hình chưa có ảnh chụp: D11–D19, A03, S04, S05, S08, S10. Ảnh trong thư mục này là
+ảnh chụp thật của nguyên mẫu (cùng bộ ảnh dùng trong luận văn); các màn hình trên chưa được chụp
+trong đợt thực nghiệm. Để chụp bổ sung cần chạy các dịch vụ (`bash run/start-all-mac.sh`, xem
+`run/working.md`) và đăng nhập bằng tài khoản thử nghiệm: ứng dụng tài xế trên máy ảo, trang quản
+trị ở cổng 5173, trang giám sát ở cổng 5176. Đặt tên ảnh theo mã ở bảng trên rồi thay chữ
+"chưa có ảnh" bằng liên kết.
+
+Bộ ảnh giao diện chế độ sáng trước đây có thêm màn hình "Giao hàng" (`giaohang*.jpg`,
+`chupanhdonhang*.jpg` trong `docs/thesis/thesis_screenshots`); tính năng này đã bị gỡ khỏi
+`driver-app` nên không được đưa vào đây.
+
+## Sinh lại sơ đồ
+
+```bash
+python3 design/gen_screen_flows.py --png   # cần draw.io desktop tại /Applications/draw.io.app
+```
+
+Sửa nội dung trong `gen_screen_flows.py` rồi chạy lại; không sửa tay tệp `.drawio`. Mỗi mũi tên
+có chú thích trỏ tới lời gọi điều hướng trong mã nguồn (`router.push`, `router.replace`,
+`navigate`, `<Link to>`, bố cục tab). Sơ đồ rộng tối đa 1100 px để in rộng 14,5 cm mà chữ vẫn
+≥ 7 pt, theo cùng quy ước với `docs/diagrams/README.md`.

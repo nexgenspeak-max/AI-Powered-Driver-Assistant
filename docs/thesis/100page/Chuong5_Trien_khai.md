@@ -1,6 +1,6 @@
 # Chương 5. Triển khai
 
-Chương này trình bày cách thiết kế ở Chương 4 được hiện thực thành nguyên mẫu: công nghệ và cách tổ chức mã nguồn (mục 5.1, 5.2), dịch vụ hội thoại (mục 5.3), năm dịch vụ nghiệp vụ (mục 5.4), ứng dụng tài xế (mục 5.5), hạ tầng AWS cùng trạng thái triển khai thực tế (mục 5.6), và bảng đối chiếu từng quyết định thiết kế với vị trí trong mã nguồn (mục 5.7). Chương chỉ nêu những điểm hiện thực có ảnh hưởng tới kết quả đánh giá ở Chương 6; chi tiết còn lại nằm trong kho mã nguồn.
+Chương này trình bày cách thiết kế ở Chương 4 được hiện thực thành nguyên mẫu: công nghệ và cách tổ chức mã nguồn (mục 5.1, 5.2), dịch vụ hội thoại (mục 5.3), năm dịch vụ nghiệp vụ (mục 5.4), ứng dụng tài xế (mục 5.5), hạ tầng AWS cùng trạng thái triển khai thực tế (mục 5.6), bảng đối chiếu từng quyết định thiết kế với vị trí trong mã nguồn (mục 5.7), và hai video minh họa cùng tài liệu cài đặt, vận hành (mục 5.8). Chương chỉ nêu những điểm hiện thực có ảnh hưởng tới kết quả đánh giá ở Chương 6; chi tiết còn lại nằm trong kho mã nguồn.
 
 ## 5.1. Công nghệ sử dụng
 
@@ -27,17 +27,17 @@ Mã nguồn nằm trong kho GitHub https://github.com/nexgenspeak-max/AI-Powered
 
 ### 5.3.1. Khởi tạo phiên và phân loại phòng
 
-Tác nhân phân loại phiên theo tên và siêu dữ liệu (metadata) của phòng (Bảng 4.7), rồi nạp tập công cụ tương ứng trong cả hai gói ngôn ngữ; tên phòng có tiền tố trip cũ vẫn được chấp nhận để tương thích ngược. Với phiên tài xế, tác nhân đăng ký phiên, phát lời chào cố định, tải trước ngữ cảnh rồi hỏi nhu cầu của tài xế (biểu đồ tuần tự S2).
+Tác nhân phân loại phiên theo tên và siêu dữ liệu (metadata) của phòng (Bảng 4.8), rồi nạp tập công cụ tương ứng trong cả hai gói ngôn ngữ; tên phòng có tiền tố trip cũ vẫn được chấp nhận để tương thích ngược. Với phiên tài xế, tác nhân đăng ký phiên, phát lời chào cố định, tải trước ngữ cảnh rồi hỏi nhu cầu của tài xế (biểu đồ tuần tự S2).
 
 ### 5.3.2. Xử lý lượt hội thoại và câu đệm
 
-Mọi phát ngôn đều được đưa qua LLM cùng tập công cụ được phép của loại phiên. Mô-đun nhận dạng ý định không gọi công cụ mà chỉ gán nhãn, dùng để loại bỏ mảnh chữ thừa ở cuối câu và nhận ra câu đồng ý với hành động đang chờ xác nhận. Nhánh rút gọn theo ý định (gọi thẳng công cụ, không qua LLM) được dùng trong đợt đo 05–06/09/2026 và đã được gỡ khỏi mã nguồn. Câu đệm (mục 4.6.1) được hiện thực ngay trong luồng trả lời: tác nhân bọc luồng văn bản của LLM, và nếu tới giây 1,6 kể từ khi tài xế kết thúc phát ngôn mà chưa có token nào thì chèn câu đệm lên đầu rồi đẩy sang TTS ngay, theo mẫu LiveKit hướng dẫn cho việc phát sớm một câu ngắn. Bản hiện thực đầu tiên gửi câu đệm bằng một lệnh nói riêng ở giây thứ 2; vì LiveKit chỉ phát từng câu một, câu đệm này bị xếp sau câu trả lời đang chờ và hầu như không bao giờ được phát, nên sau đợt đo đầu ngày 15/11/2026 nó không còn là cơ chế chính (mục 6.4); mã vẫn giữ lệnh nói riêng này làm dự phòng ở giây 1,8, và trong đợt đo thứ hai nó được kích hoạt 40 lần, bị hủy 39 lần. Câu đệm được lọc khỏi lịch sử hội thoại gửi cho LLM để mô hình không bắt chước nó.
+Mọi phát ngôn đều được đưa qua LLM cùng tập công cụ được phép của loại phiên. Mô-đun nhận dạng ý định không gọi công cụ mà chỉ gán nhãn, dùng để loại bỏ mảnh chữ thừa ở cuối câu và nhận ra câu đồng ý với hành động đang chờ xác nhận. Nhánh rút gọn theo ý định (gọi thẳng công cụ, không qua LLM) được dùng trong đợt đo 05–06/09/2026 và đã được gỡ khỏi mã nguồn. Câu đệm (mục 4.6.2) được hiện thực ngay trong luồng trả lời: tác nhân bọc luồng văn bản của LLM, và nếu tới giây 1,6 kể từ khi tài xế kết thúc phát ngôn mà chưa có token nào thì chèn câu đệm lên đầu rồi đẩy sang TTS ngay, theo mẫu LiveKit hướng dẫn cho việc phát sớm một câu ngắn. Bản hiện thực đầu tiên gửi câu đệm bằng một lệnh nói riêng ở giây thứ 2; vì LiveKit chỉ phát từng câu một, câu đệm này bị xếp sau câu trả lời đang chờ và hầu như không bao giờ được phát, nên sau đợt đo đầu ngày 15/11/2026 nó không còn là cơ chế chính (mục 6.4); mã vẫn giữ lệnh nói riêng này làm dự phòng ở giây 1,8, và trong đợt đo thứ hai nó được kích hoạt 40 lần, bị hủy 39 lần. Câu đệm được lọc khỏi lịch sử hội thoại gửi cho LLM để mô hình không bắt chước nó.
 
 Vì cuộc gọi tới khách không thể hoàn tác, ngoài cơ chế xác nhận hai bước, hệ thống còn có một lớp chặn. Lớp này được bổ sung sau khi, trong phiên thử ngày 18/10/2026, câu "Ok." vốn trả lời cho một chủ đề khác đã kích hoạt cuộc gọi: công cụ gọi khách chỉ chạy khi tài xế vừa nói rõ ý định gọi hoặc vừa đồng ý với hành động đang chờ; hành động đang chờ bị hủy sau 30 giây hoặc khi tài xế chuyển chủ đề. Tài xế có thể hủy cuộc gọi bằng nút Czen; ở chế độ tác nhân gọi thay, lệnh hủy được gửi qua kênh dữ liệu riêng.
 
 ### 5.3.3. Gọi API nghiệp vụ
 
-Mọi thao tác dữ liệu đi qua một mô-đun gọi API duy nhất; mô-đun này áp dụng thời gian chờ theo Bảng 4.8, gắn token dịch vụ và ghi nhật ký thời gian xử lý. Tác nhân không kết nối trực tiếp cơ sở dữ liệu (CON-01) và chỉ xác nhận với tài xế sau khi API trả về thành công. Bảng 5.2 minh họa một lượt ngày 06/09/2026, trong đó việc gửi SMS thất bại nhưng phiên vẫn tiếp tục; lượt này chậm chủ yếu do thời gian sinh token đầu của LLM.
+Mọi thao tác dữ liệu đi qua một mô-đun gọi API duy nhất; mô-đun này áp dụng thời gian chờ theo Bảng 4.9, gắn token dịch vụ và ghi nhật ký thời gian xử lý. Tác nhân không kết nối trực tiếp cơ sở dữ liệu (CON-01) và chỉ xác nhận với tài xế sau khi API trả về thành công. Bảng 5.2 minh họa một lượt ngày 06/09/2026, trong đó việc gửi SMS thất bại nhưng phiên vẫn tiếp tục; lượt này chậm chủ yếu do thời gian sinh token đầu của LLM.
 
 **Bảng 5.2.** Một lượt thực tế: tài xế nhờ nhắn tin cho khách khi dịch vụ gửi SMS gặp lỗi
 
@@ -61,7 +61,7 @@ Cấu hình hiện hành dùng ElevenLabs (mô hình eleven_v4_turbo, giọng n�
 
 ### 5.3.5. Xử lý im lặng và kết thúc phiên
 
-Tác nhân xử lý im lặng theo Bảng 4.8; ngưỡng 15 giây được nâng lên 60 giây khi tài xế tắt micro để nhập văn bản. Bản ghi và tóm tắt được gửi tới Dịch vụ Nhật ký cuộc gọi với thời gian chờ 10 giây và số lần thử lại có giới hạn; lỗi khi gửi không làm gián đoạn phiên (biểu đồ tuần tự S6).
+Tác nhân xử lý im lặng theo Bảng 4.9; ngưỡng 15 giây được nâng lên 60 giây khi tài xế tắt micro để nhập văn bản. Bản ghi và tóm tắt được gửi tới Dịch vụ Nhật ký cuộc gọi với thời gian chờ 10 giây và số lần thử lại có giới hạn; lỗi khi gửi không làm gián đoạn phiên (biểu đồ tuần tự S6).
 
 ### 5.3.6. Chỉ số chất lượng của phiên
 
@@ -171,6 +171,7 @@ Bảng 5.6 đối chiếu quyết định thiết kế ở Chương 4 với vị
 | Khởi tạo phiên, lời chào, tải trước; cấp token, tái sử dụng phòng (S2) | llm-orchestrator/app/agent/session.py, voicebot/processors/prefetch.py; external-api-service/src/routes/voice.ts |
 | Một luồng LLM duy nhất (ADR-02); câu đệm trong luồng trả lời | llm-orchestrator/app/voicebot/processors/spoken_intent.py, intent_classify.py, turn_filler.py |
 | Dự phòng nhà cung cấp AI | llm-orchestrator/app/providers/__init__.py, fallback.py |
+| Thành phần của tác nhân hội thoại (mục 4.6.1, Hình 4.10) | llm-orchestrator/app/; vị trí từng thành phần ghi trong docs/diagrams/gen_drawio_agent.py |
 | Phân loại phiên và tập công cụ | session.py; voicebot/locales/{vn,en}/agent.py |
 | Mời nhận chuyến (S4); gọi khách ba chế độ (S5) | external-api-service/src/services/dispatchService.ts, callService.ts, telephony/livekit.ts |
 | Nhật ký cuộc gọi (S6); truy vấn theo ngày | llm-orchestrator/app/services/conversation_service.py; call-records-service/src/services/recordService.ts |
@@ -180,6 +181,18 @@ Bảng 5.6 đối chiếu quyết định thiết kế ở Chương 4 với vị
 | Chỉ số phiên; sự kiện nhà cung cấp thoại | llm-orchestrator/app/services/session_metrics.py; external-channel-service/src/services/events/ |
 | Báo cáo vận hành ngày (S7) | ops-service/src/services/reports/; super-admin-panel/src/pages/ReportsPage.tsx |
 | Hạ tầng AWS | infra/<dịch vụ>/sam.yaml, infra/llm-orchestrator/cfn.yaml, infra/deploy-all.sh |
+| Giao diện và luồng màn hình theo từng tác nhân (mục 4.8) | design/ (README.md, ảnh màn hình, sơ đồ luồng màn hình) |
+
+## 5.8. Video minh họa và hướng dẫn cài đặt, vận hành
+
+Bảng 5.7 dẫn tới hai video đi kèm luận văn. Video minh họa ghi lại thao tác thật của tác giả: tác giả nói chuyện với trợ lý trên điện thoại, điều phối viên tạo và mời chuyến trên trang quản trị. Video cài đặt và vận hành quay lại toàn bộ quá trình dựng hệ thống trên một máy mới, theo tài liệu docs/SETUP_AND_RUN.md trong kho mã nguồn. Kịch bản quay và mốc thời gian từng phần của hai video nằm trong tệp docs/video/README.md.
+
+**Bảng 5.7.** Video minh họa và video hướng dẫn cài đặt, vận hành
+
+| Video | Nội dung chính | Liên kết |
+|---|---|---|
+| Video 1. Minh họa hệ thống | Tương tác thật của tác giả: điều phối viên tạo chuyến và mời tài xế; tài xế nhận chuyến, hỏi đáp, gọi và nhắn tin cho khách, cập nhật trạng thái chuyến bằng giọng nói; xem thu nhập, tóm tắt cuộc gọi và báo cáo vận hành ngày | ‹LINK_VIDEO_DEMO› |
+| Video 2. Cài đặt và vận hành | Cài đặt môi trường (Node.js, Python, khóa dịch vụ bên ngoài); tạo bảng DynamoDB và tài khoản thử nghiệm; chạy lệnh khởi động từng dịch vụ; trang giám sát hiển thị tình trạng toàn bộ dịch vụ; các màn hình của hệ thống lúc bắt đầu (ứng dụng tài xế, trang quản trị, trang giám sát) | ‹LINK_VIDEO_SETUP› |
 
 ## Kết luận chương
 

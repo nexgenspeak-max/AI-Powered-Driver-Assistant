@@ -887,7 +887,7 @@ ABBREVIATIONS_EN = [
     ("DSR", "Design Science Research", "Nghiên cứu khoa học thiết kế"),
     ("GPS", "Global Positioning System", "Hệ thống định vị toàn cầu"),
     ("KTC", "—", "Khoảng tin cậy"),
-    ("NR", "Non-Risk", "Không rủi ro (mã ở Bảng 4.11)"),
+    ("NR", "Non-Risk", "Không rủi ro (mã ở Bảng 4.12)"),
     ("RAM", "Random-Access Memory", "Bộ nhớ truy cập ngẫu nhiên"),
     ("RS", "Resilience Scenario", "Kịch bản đánh giá khả năng phục hồi (mã ở Chương 6)"),
     ("SC", "Scalability Scenario", "Kịch bản đánh giá khả năng mở rộng (mã ở Chương 6)"),
@@ -1911,7 +1911,7 @@ def build() -> Path:
         "Phụ lục gồm: A — danh mục công cụ; B — kịch bản thoại mẫu; C — ảnh giao diện chính; "
         "D — bảng thuật ngữ Anh – Việt; E — mô hình luồng hành vi theo nhóm người sử dụng. Cấu hình môi trường, "
         "lệnh tái lập số liệu và toàn bộ ảnh giao diện nằm trong kho mã nguồn, thư mục docs/thesis/supplement. Ma trận đối chiếu yêu cầu đầy đủ không được in; việc truy vết được thể hiện qua "
-        "Bảng 4.10 (yêu cầu phi chức năng – thiết kế), Bảng 5.6 (thiết kế – hiện thực) và Bảng 6.1, Bảng 6.15 (yêu cầu – kết quả đánh giá).",
+        "Bảng 4.11 (yêu cầu phi chức năng – thiết kế), Bảng 5.6 (thiết kế – hiện thực) và Bảng 6.1, Bảng 6.15 (yêu cầu – kết quả đánh giá).",
         "Normal",
         first_line_indent=True,
     )
