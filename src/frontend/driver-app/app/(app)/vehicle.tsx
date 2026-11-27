@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { YStack } from 'tamagui'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -18,6 +18,18 @@ export default function VehicleScreen() {
   const [vehicleType, setVehicleType] = useState(driver?.vehicle_type ?? '')
   const [vehicleName, setVehicleName] = useState(driver?.vehicle_name ?? '')
   const [vehiclePlate, setVehiclePlate] = useState(driver?.vehicle_plate ?? '')
+
+  // useState only reads its initial value on the first render. When the screen
+  // opens before the account query has resolved (cold start, deep link), the
+  // fields would stay empty; fill them once when the account arrives.
+  const hydrated = useRef(driver != null)
+  useEffect(() => {
+    if (hydrated.current || !driver) return
+    hydrated.current = true
+    setVehicleType(driver.vehicle_type ?? '')
+    setVehicleName(driver.vehicle_name ?? '')
+    setVehiclePlate(driver.vehicle_plate ?? '')
+  }, [driver])
 
   const { mutate: save, isPending } = useMutation({
     mutationFn: () =>
