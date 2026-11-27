@@ -1,0 +1,52 @@
+1
+00:00:00,300 --> 00:00:04,540
+Czen: Chạy xe mà cứ phải cầm điện thoại bấm bấm hoài hả? Để mình lo cho nha!
+
+2
+00:00:05,540 --> 00:00:12,180
+Czen: Mình là Czen, trợ lý giọng nói AI cho tài xế công nghệ. Bạn chỉ cần nói, việc còn lại để mình!
+
+3
+00:00:13,580 --> 00:00:18,700
+Czen: Bạn có chuyến mới: đón Bá Chính ở Nhà hát lớn Hà Nội. Bạn nhận chuyến này không?
+
+4
+00:00:19,480 --> 00:00:20,720
+Tài xế: Nhận chuyến nhé!
+
+5
+00:00:21,180 --> 00:00:24,860
+Czen: Đã nhận chuyến của Bá Chính. Chúc bạn lái xe an toàn nha!
+
+6
+00:00:25,960 --> 00:00:27,640
+Tài xế: Tới điểm đón mất bao lâu?
+
+7
+00:00:27,990 --> 00:00:32,310
+Czen: Khoảng 2,2 km, mất 7 phút. Giao thông bình thường nha.
+
+8
+00:00:33,710 --> 00:00:37,310
+Tài xế: Gọi cho khách báo là tôi đã tới cửa chính Nhà hát Lớn.
+
+9
+00:00:37,660 --> 00:00:40,300
+Czen: Đang gọi Bá Chính, xin đợi trong giây lát.
+
+10
+00:00:40,650 --> 00:00:45,370
+Czen: Dạ em chào anh chị Bá Chính ạ, tài xế đã tới cửa chính Nhà hát Lớn rồi ạ.
+
+11
+00:00:45,720 --> 00:00:46,720
+Khách: Ok, tôi ra liền.
+
+12
+00:00:47,820 --> 00:00:54,140
+Czen: Mình còn dẫn đường từng ngã rẽ, và tự gọi nhắc khách khi bạn sắp tới. Mắt bạn cứ nhìn đường nha!
+
+13
+00:00:55,340 --> 00:01:00,620
+Czen: Mắt trên đường, tay trên vô lăng. Czen, trợ lý giọng nói của tài xế Việt!
+

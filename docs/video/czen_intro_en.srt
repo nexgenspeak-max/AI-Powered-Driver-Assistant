@@ -1,0 +1,104 @@
+1
+00:00:00,600 --> 00:00:19,280
+Hi, I'm Brian Truong. I'm a software engineer with eight years of experience. This is Czen, a Vietnamese voice co-pilot for ride-hailing drivers, which I designed and built end to end. I'll show it running, walk through the architecture, then the hardest real-time voice problem, and how I measure quality.
+
+2
+00:00:20,780 --> 00:00:28,980
+The driver app is built with Expo and React Native. Home is a live map with today's earnings, and the round button opens the voice assistant.
+
+3
+00:00:29,880 --> 00:00:36,760
+When a dispatcher books a trip, the offer reaches the phone instantly, with fare, distance, pickup time and notes.
+
+4
+00:00:37,780 --> 00:00:41,660
+And Czen reads it aloud, so the driver never has to look at the screen.
+
+5
+00:00:41,960 --> 00:00:48,720
+Czen: Bạn có chuyến mới: đón Nguyễn Thu Hà ở Đền Quán Thánh, 190 Quán Thánh. Bạn nhận chuyến này không? (You have a new trip: pick up Nguyễn Thu Hà at Quán Thánh Temple, 190 Quán Thánh. Do you accept it?)
+
+6
+00:00:49,620 --> 00:00:57,060
+Drivers talk to it hands-free, in Vietnamese. The answers come from live data through tools, never from the model's memory.
+
+7
+00:00:57,910 --> 00:00:59,830
+Driver: Hôm nay tôi có bao nhiêu chuyến? (How many trips do I have today?)
+
+8
+00:01:00,326 --> 00:01:05,006
+Czen: Bạn có 1 chuyến: đón Nguyễn Thu Hà lúc 13:47. (You have 1 trip: pick up Nguyễn Thu Hà at 13:47.)
+
+9
+00:01:06,056 --> 00:01:09,016
+Driver: Từ đây tới điểm đón bao xa, mất bao lâu? (How far is the pickup, and how long will it take?)
+
+10
+00:01:09,316 --> 00:01:24,156
+Czen: Từ chỗ bạn tới điểm đón khoảng 3,6 km, mất 15 phút. Chuyến từ Đền Quán Thánh, 190 Quán Thánh đến Lotte Center, 54 Liễu Giai, Ba Đình mất khoảng 11 phút, 3,7 km. Giao thông bình thường. (About 3.6 km, 15 minutes. Quán Thánh Temple to Lotte Center is about 11 minutes, 3.7 km. Traffic is normal.)
+
+11
+00:01:25,223 --> 00:01:27,223
+Driver: Hôm nay tôi kiếm được bao nhiêu tiền? (How much have I earned today?)
+
+12
+00:01:27,587 --> 00:01:31,667
+Czen: Hôm nay 3 chuyến, thu nhập 359.400đ. (Today: 3 trips, 359,400 VND.)
+
+13
+00:01:32,773 --> 00:01:40,333
+While the driver navigates, Czen watches the distance. Within one kilometre, it phones the customer automatically over a real phone line.
+
+14
+00:01:40,733 --> 00:01:45,853
+Czen to the customer: Tài xế còn khoảng 1 km nữa là tới Đền Quán Thánh, anh chị ra điểm đón giúp tài xế nhé. (Your driver is about 1 km from Quán Thánh Temple. Please head to the pickup point.)
+
+15
+00:01:52,723 --> 00:01:54,163
+Driver: Gọi cho khách giúp tôi. (Call the customer for me.)
+
+16
+00:01:55,381 --> 00:01:58,221
+Czen: Đang gọi Nguyễn Thu Hà, xin đợi trong giây lát. (Calling Nguyễn Thu Hà, one moment please.)
+
+17
+00:01:59,321 --> 00:02:08,161
+The call runs in a separate session, so the driver can keep talking to their assistant. Here the test number didn't answer, and that is exactly what Czen reports.
+
+18
+00:02:08,561 --> 00:02:15,121
+Czen: Cuộc gọi với khách đã kết thúc. Khách chưa bắt máy. Bạn chờ thêm chút hoặc nhờ mình gọi lại nhé. (The call has ended. The customer didn't pick up. Wait a little, or ask me to call again.)
+
+19
+00:02:16,321 --> 00:02:22,961
+Dispatchers work in a React console: they book trips, assign drivers and follow every status live.
+
+20
+00:02:24,761 --> 00:02:29,241
+A live map shows where drivers are right now and which pickups are still waiting.
+
+21
+00:02:31,041 --> 00:02:39,521
+A separate ops console traces every voice session: what the driver said, the exact prompt sent to the model, the tools it called, and the latency of every turn.
+
+22
+00:02:41,321 --> 00:03:14,441
+The architecture has three layers. Clients: the driver app and two consoles. Real-time voice: one LiveKit room per session, and a Python agent on LiveKit Agents with streaming speech-to-text, an OpenAI model with forty-six tools, and streaming text-to-speech, in Vietnamese and English. The model only chooses tools; trip, earnings and route answers are computed in code, so numbers are never generated. Behind that: five TypeScript services, DynamoDB, Redis, Twilio for phone calls and Goong for Vietnamese maps.
+
+23
+00:03:16,554 --> 00:04:02,114
+The hardest real-time problem was the background customer call: a second room that dials the customer over SIP while the driver keeps their own assistant. Three things broke. Telephony audio isn't speech: the recogniser transcribed the ringback tone as words, and the bot answered a phone that was still ringing. I gated audio on call state, with timeouts tuned to the line. The handback has to be true: once, the driver heard 'no answer' right after a real fifty-eight second call. Now the summary comes from the transcript and is saved first, and the driver hears exactly what was stored. And latency: the target is two seconds to first audio, measured P95 was three point seven five, mostly the model's first token. I report that miss rather than hide it.
+
+24
+00:04:04,221 --> 00:04:22,541
+On fine-tuning: I haven't fine-tuned a model yet; that needs production traffic. Instead I built a measurement loop. Every session records latency, tool and HTTP results, and each night an LLM judge grades a reproducible sample of driver turns, one at a time, with the tools that returned data.
+
+25
+00:04:24,354 --> 00:04:46,714
+Today's report is a real example. It flagged three defects: the handbook index wasn't built, answers to 'how many trips' left out the number, and a post-call lookup failed on every customer call. Each one became a fix and a regression test. Measure, judge, fix, test. Fine-tuning is the next step once there is traffic.
+
+26
+00:04:48,521 --> 00:04:57,881
+It's a working prototype, not a production fleet: one test driver and real phone calls in development. I'm happy to go deeper on any part of it. Thanks for watching.
+

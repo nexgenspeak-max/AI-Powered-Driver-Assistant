@@ -1,0 +1,264 @@
+1
+00:00:00,600 --> 00:00:17,880
+Xin chào! Đây là video hướng dẫn sử dụng Czen, trợ lý AI dành cho tài xế. Chúng ta sẽ đi qua một chuyến hoàn chỉnh: nhận chuyến, chỉ đường, tự động gọi nhắc khách, đón khách và hỏi đáp với trợ lý. Cuối video là trang điều phối cho admin và trang vận hành cho super admin.
+
+2
+00:00:19,180 --> 00:00:27,140
+Trang chủ là bản đồ trực tiếp, kèm thu nhập hôm nay và nút bật nhận chuyến. Nút tròn ở giữa thanh điều hướng mở trợ lý Czen.
+
+3
+00:00:28,047 --> 00:00:33,847
+Tab Chuyến liệt kê chuyến đang chờ, đang chạy và đã xong, có ô tìm theo tên hoặc số điện thoại.
+
+4
+00:00:34,747 --> 00:00:38,987
+Tab Thu nhập cho biết tổng tiền, số chuyến và biểu đồ bảy ngày.
+
+5
+00:00:41,147 --> 00:00:46,107
+Tab Cá nhân có hồ sơ, xe, đánh giá và tỉ lệ nhận, tỉ lệ hoàn thành chuyến.
+
+6
+00:00:49,647 --> 00:00:56,087
+Trong Cài đặt trợ lý, bật thông báo khách khi gần điểm đón và chọn bán kính gọi nhắc. Ở đây là một ki lô mét.
+
+7
+00:00:58,947 --> 00:01:01,427
+Bấm Bật nhận chuyến để bắt đầu nhận cuốc.
+
+8
+00:01:09,147 --> 00:01:17,947
+Khi có chuyến mới, bảng Chuyến mới hiện ra với cước ước tính, quãng đường, giờ đón, tên khách và ghi chú hành lý. Tài xế có ba mươi giây để quyết định.
+
+9
+00:01:18,747 --> 00:01:25,507
+Czen: Bạn có chuyến mới: đón Nguyễn Thu Hà ở Đền Quán Thánh, 190 Quán Thánh. Bạn nhận chuyến này không?
+
+10
+00:01:26,313 --> 00:01:29,713
+Bấm Nhận chuyến. Điểm đón được đưa vào lộ trình.
+
+11
+00:01:30,613 --> 00:01:41,493
+Trước khi lăn bánh, tài xế hỏi Czen. Có thể nói trực tiếp, hoặc tắt micro và gõ câu hỏi. Mọi câu trả lời dưới đây đều lấy từ dữ liệu thật của hệ thống.
+
+12
+00:02:01,197 --> 00:02:02,437
+Tài xế: Bạn là ai?
+
+13
+00:02:03,700 --> 00:02:07,540
+Czen: Mình là Czen, trợ lý giọng nói hỗ trợ bạn quản lý chuyến xe.
+
+14
+00:02:08,597 --> 00:02:10,517
+Tài xế: Hôm nay tôi có bao nhiêu chuyến?
+
+15
+00:02:11,013 --> 00:02:15,693
+Czen: Bạn có 1 chuyến: đón Nguyễn Thu Hà lúc 13:47.
+
+16
+00:02:16,743 --> 00:02:19,223
+Tài xế: Chuyến tiếp theo đón ai, ở đâu?
+
+17
+00:02:20,479 --> 00:02:25,799
+Czen: Chuyến tiếp theo đón Nguyễn Thu Hà tại Đền Quán Thánh, 190 Quán Thánh, Ba Đình.
+
+18
+00:02:26,849 --> 00:02:28,649
+Tài xế: Khách hẹn đón lúc mấy giờ?
+
+19
+00:02:29,491 --> 00:02:32,211
+Czen: Khách hẹn đón lúc 13 giờ 47.
+
+20
+00:02:33,261 --> 00:02:36,221
+Tài xế: Từ đây tới điểm đón bao xa, mất bao lâu?
+
+21
+00:02:36,521 --> 00:02:51,361
+Czen: Từ chỗ bạn tới điểm đón khoảng 3,6 km, mất 15 phút. Chuyến từ Đền Quán Thánh, 190 Quán Thánh đến Lotte Center, 54 Liễu Giai, Ba Đình mất khoảng 11 phút, 3,7 km. Giao thông bình thường.
+
+22
+00:02:52,427 --> 00:02:54,747
+Tài xế: Đường tới điểm đón có kẹt xe không?
+
+23
+00:02:55,337 --> 00:02:58,817
+Czen: Đường tới điểm đón hiện không kẹt, giao thông bình thường.
+
+24
+00:02:59,867 --> 00:03:03,027
+Tài xế: Khách có mang hàng cồng kềnh hay đi cùng trẻ em không?
+
+25
+00:03:03,327 --> 00:03:07,767
+Czen: Khách có hàng cồng kềnh. Ghi chú: Khách mang 1 vali lớn.
+
+26
+00:03:08,834 --> 00:03:10,554
+Tài xế: Cước chuyến này bao nhiêu?
+
+27
+00:03:11,595 --> 00:03:14,515
+Czen: Cước chuyến này là 59.400 đồng.
+
+28
+00:03:15,567 --> 00:03:17,567
+Tài xế: Hôm nay tôi kiếm được bao nhiêu tiền?
+
+29
+00:03:17,931 --> 00:03:22,011
+Czen: Hôm nay 3 chuyến, thu nhập 359.400đ.
+
+30
+00:03:23,067 --> 00:03:25,107
+Tài xế: Tuần này thu nhập của tôi thế nào?
+
+31
+00:03:26,050 --> 00:03:31,050
+Czen: 7 ngày gần đây: 3 chuyến, thu nhập 359.400 đồng.
+
+32
+00:03:32,101 --> 00:03:34,701
+Tài xế: Ứng dụng có tự nhắc khách khi tôi gần đến không?
+
+33
+00:03:35,163 --> 00:03:38,723
+Czen: Có, ứng dụng sẽ tự nhắc khách khi bạn gần tới điểm đón.
+
+34
+00:03:39,823 --> 00:03:50,583
+Nếu bấm Đã đến điểm đón khi còn ở xa, ứng dụng sẽ chặn lại. Chỉ được xác nhận khi xe cách điểm đón khoảng hai trăm mét, để chừa sai số bản đồ. Còn gọi khách thì được ở mọi khoảng cách.
+
+35
+00:03:54,023 --> 00:03:59,223
+Bấm Chỉ đường để được dẫn đường từng ngã rẽ ngay trong ứng dụng, kèm quãng đường và thời gian còn lại.
+
+36
+00:04:34,892 --> 00:04:43,052
+Khi xe vào bán kính một ki lô mét, Czen tự động gọi cho khách để nhắc khách ra điểm đón. Nếu khách không nghe máy, hệ thống tự gọi lại.
+
+37
+00:04:43,552 --> 00:04:48,672
+Czen gọi khách: Tài xế còn khoảng 1 km nữa là tới Đền Quán Thánh, anh chị ra điểm đón giúp tài xế nhé.
+
+38
+00:05:06,125 --> 00:05:12,845
+Đến nơi, bấm Đã đến điểm đón. Lần này xe đã ở trong bán kính hai trăm mét nên ứng dụng xác nhận ngay.
+
+39
+00:05:25,125 --> 00:05:33,965
+Tại điểm đón, tài xế tiếp tục hỏi trợ lý. Câu nói còn phân vân như hay là gọi khách nhỉ sẽ được hỏi lại trước khi gọi. Câu rõ ràng thì Czen gọi ngay.
+
+40
+00:05:38,951 --> 00:05:41,071
+Tài xế: Làm sao để bật chế độ rảnh tay?
+
+41
+00:05:44,376 --> 00:05:57,256
+Czen: Để bật chế độ rảnh tay, bạn vào Cá nhân → Cài đặt trợ lý, sau đó bật Chế độ rảnh tay. Khi đã bật, bạn chỉ cần nói "hey AI" để gọi trợ lý mà không cần chạm vào màn hình.
+
+42
+00:05:58,318 --> 00:05:59,798
+Tài xế: Hay là gọi khách nhỉ?
+
+43
+00:06:00,890 --> 00:06:03,050
+Czen: Bạn muốn mình gọi cho Nguyễn Thu Hà không?
+
+44
+00:06:04,100 --> 00:06:06,020
+Tài xế: Thôi, chưa cần đâu.
+
+45
+00:06:06,700 --> 00:06:08,580
+Czen: Ừ, khi nào cần bạn cứ nói.
+
+46
+00:06:09,633 --> 00:06:12,153
+Tài xế: Khách chưa ra thì tôi nên làm gì?
+
+47
+00:06:21,249 --> 00:06:31,249
+Czen: Bạn có thể chờ thêm một chút, gọi khách qua AI để nhắc nhở, hoặc báo khách vắng mặt qua trợ lý giọng nói. Nếu khách vẫn không ra, bạn có thể gia hạn thời gian chờ.
+
+48
+00:06:32,300 --> 00:06:33,740
+Tài xế: Gọi cho khách giúp tôi.
+
+49
+00:06:34,958 --> 00:06:37,798
+Czen: Đang gọi Nguyễn Thu Hà, xin đợi trong giây lát.
+
+50
+00:06:38,898 --> 00:06:47,538
+Trong lúc gọi, tài xế nghe trực tiếp cuộc gọi. Ở bản thử này số của khách là máy thử nghiệm không ai nghe, nên Czen báo khách chưa bắt máy.
+
+51
+00:06:59,400 --> 00:07:05,960
+Czen: Cuộc gọi với khách đã kết thúc. Khách chưa bắt máy. Bạn chờ thêm chút hoặc nhờ mình gọi lại nhé.
+
+52
+00:07:08,102 --> 00:07:13,022
+Khách lên xe, bấm Đã đón khách. Thẻ điểm dừng chuyển sang Trả khách tại Lotte Center.
+
+53
+00:07:19,002 --> 00:07:21,242
+Bấm Chỉ đường tới điểm trả.
+
+54
+00:07:50,644 --> 00:07:56,084
+Tới điểm trả, mở tab Chuyến và bấm Hoàn thành chuyến. Chuyến được chuyển sang mục đã xong.
+
+55
+00:08:18,620 --> 00:08:24,540
+Thu nhập cập nhật ngay sau khi hoàn thành: hôm nay bốn chuyến, bốn trăm mười tám nghìn tám trăm đồng.
+
+56
+00:08:39,020 --> 00:08:52,380
+Phía văn phòng, điều phối viên dùng trang quản trị trên web. Bảng chuyến cho thấy số chuyến chờ xử lý, đang chạy, đã hoàn thành và số tài xế trực tuyến. Có thể lọc theo trạng thái và gán tài xế cho chuyến bị từ chối.
+
+57
+00:08:53,786 --> 00:09:05,706
+Ở trang Tạo chuyến, nhập tên khách, số điện thoại, điểm đón, điểm trả, chọn tài xế và giờ đón. Bấm Tạo và thông báo tài xế, điện thoại của tài xế nhận lời mời ngay, như ở bước hai.
+
+58
+00:09:07,120 --> 00:09:11,840
+Bản đồ trực tiếp hiện vị trí tài xế lúc này và các điểm đón đang chờ tài xế.
+
+59
+00:09:13,253 --> 00:09:18,813
+Trang Tài xế liệt kê các tài khoản, trạng thái trực tuyến, và cho phép khóa tài khoản khi cần.
+
+60
+00:09:20,220 --> 00:09:25,340
+Nhật ký cuộc gọi lưu mọi cuộc gọi của trợ lý, kèm thời lượng và bản tóm tắt nội dung.
+
+61
+00:09:26,753 --> 00:09:36,433
+Trang vận hành dành cho super admin. Mục Tổng quan cho biết sáu dịch vụ backend có đang chạy không, số công cụ của trợ lý, số file prompt và dung lượng đĩa.
+
+62
+00:09:37,833 --> 00:09:43,633
+Mục Trợ lý thoại cho xem cấu hình đang chạy: dịch vụ nhận dạng giọng nói, mô hình ngôn ngữ và giọng đọc.
+
+63
+00:09:45,033 --> 00:09:54,353
+Hội thoại và Prompt ghi lại từng phiên: tài xế nói gì, prompt gửi cho mô hình, công cụ đã gọi và độ trễ của từng lượt, kèm gợi ý cần cải thiện.
+
+64
+00:09:55,766 --> 00:10:01,446
+Logs hiển thị log trực tiếp của các dịch vụ, lọc theo dịch vụ, room hoặc mã hội thoại.
+
+65
+00:10:02,846 --> 00:10:12,046
+Báo cáo ngày tổng hợp số phiên, tỉ lệ công cụ thành công, tỉ lệ trả lời đúng do AI chấm, độ trễ trung bình và P95, để phát hiện lỗi mỗi ngày.
+
+66
+00:10:13,546 --> 00:10:22,346
+Vậy là chúng ta đã đi hết một chuyến với Czen, từ nhận chuyến tới hoàn thành, cùng hai trang web cho điều phối viên và super admin. Cảm ơn bạn đã theo dõi.
+

@@ -1,0 +1,13 @@
+00:00 VIDEO HƯỚNG DẪN SỬ DỤNG
+00:18 Bước 1 · Làm quen ứng dụng
+00:58 Bước 2 · Nhận chuyến
+01:30 Bước 3 · Hỏi đáp
+03:39 Bước 4 · Quy tắc 200 m
+03:53 Bước 5 · Chỉ đường & gọi nhắc khách
+05:05 Bước 6 · Đến điểm đón
+05:24 Bước 7 · Gọi khách
+07:07 Bước 8 · Đón khách & hoàn thành
+08:18 Bước 9 · Thu nhập
+08:38 Bước 10 · Bảng điều phối (admin)
+09:26 Bước 11 · Trang vận hành (super admin)
+10:12 TÓM TẮT

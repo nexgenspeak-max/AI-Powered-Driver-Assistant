@@ -1,0 +1,21 @@
+00:00 Giới thiệu
+00:21 Bài toán
+00:37 Giải pháp
+01:03 Kiến trúc
+01:35 Luồng hội thoại
+01:59 Chức năng
+02:17 Kết quả
+02:44 Kịch bản demo
+03:13 Bước 1 · Tài xế đăng ký
+04:09 Bước 2 · Bật nhận chuyến
+04:19 Bước 3 · Điều phối viên tạo chuyến
+04:36 Bước 4 · Czen đọc chuyến, tài xế nhận bằng giọng nói
+05:11 Tùy chọn · Khách tự đặt qua web
+05:40 Bước 5 · Hỏi đáp với Czen
+07:17 Bước 6 · Cài đặt gọi nhắc khách
+07:40 Bước 7 · Dẫn đường & tự gọi nhắc khách
+09:06 Bước 8 · Czen gọi khách thay tài xế
+10:29 Bước 9 · Đón khách, trả khách, hoàn thành
+11:30 Bước 10 · Trang điều phối
+12:10 Bước 11 · Trang vận hành
+12:51 Tổng kết

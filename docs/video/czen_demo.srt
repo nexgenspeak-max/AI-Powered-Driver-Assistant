@@ -1,0 +1,287 @@
+1
+00:00:00,600 --> 00:00:11,960
+Xin chào, đây là Czen Demo. Czen là trợ lý giọng nói AI dành cho tài xế công nghệ: nhận chuyến, gọi khách, hỏi đường và xem thu nhập, tất cả chỉ bằng giọng nói.
+
+2
+00:00:12,310 --> 00:00:20,390
+Video gồm hai phần: giới thiệu tổng thể dự án, sau đó là demo trọn vẹn một chuyến đi, từ lúc tài xế đăng ký đến khi hoàn thành chuyến.
+
+3
+00:00:21,940 --> 00:00:28,620
+Tài xế công nghệ phải liên tục thao tác trên điện thoại khi đang lái: xem chuyến, tra địa chỉ, gọi khách, kiểm tra thu nhập.
+
+4
+00:00:28,970 --> 00:00:36,890
+Mỗi lần nhìn và chạm màn hình là một lần rời mắt khỏi đường. Czen ra đời để tài xế làm những việc đó bằng lời nói.
+
+5
+00:00:38,440 --> 00:00:55,520
+Czen phục vụ bốn vai trò: tài xế dùng app có trợ lý giọng nói; khách hàng đặt xe qua tổng đài, Zalo hay Facebook và nhận cuộc gọi do AI thực hiện; điều phối viên là người tạo chuyến chính và theo dõi mọi chuyến; nhóm vận hành giám sát chất lượng. Khách tự đặt trên web là kênh tùy chọn.
+
+6
+00:00:55,870 --> 00:01:02,910
+Nguyên tắc quan trọng: trợ lý chỉ nói dữ liệu lấy từ hệ thống, và mọi thao tác có rủi ro đều phải xác nhận trước.
+
+7
+00:01:04,460 --> 00:01:20,580
+Về kiến trúc, hệ thống gồm sáu dịch vụ. Năm dịch vụ nghiệp vụ viết bằng Node.js chạy trên AWS Lambda: định danh, chuyến đi và điều phối, tin nhắn, nhật ký cuộc gọi và giám sát vận hành; mỗi dịch vụ có bảng DynamoDB riêng.
+
+8
+00:01:20,930 --> 00:01:34,970
+Dịch vụ thứ sáu là trái tim của hệ thống: tác nhân hội thoại viết bằng Python trên LiveKit Agents, chạy trong container trên ECS Fargate. LiveKit truyền âm thanh tới app qua WebRTC và gọi điện thoại thật cho khách qua SIP.
+
+9
+00:01:36,520 --> 00:01:47,520
+Mỗi lượt hội thoại đi qua bốn bước: nghe bằng nhận dạng giọng nói tiếng Việt, hiểu bằng mô hình ngôn ngữ chọn đúng công cụ, làm bằng cách gọi API nghiệp vụ thật, rồi nói lại bằng giọng tổng hợp tự nhiên.
+
+10
+00:01:47,870 --> 00:01:58,430
+Nếu phải chờ quá hai giây, Czen nói câu đệm để tài xế không phải nghe khoảng lặng. Thao tác có rủi ro được xác nhận hai bước, và mỗi nhà cung cấp AI đều có phương án dự phòng.
+
+11
+00:01:59,980 --> 00:02:07,340
+Tóm lại, chỉ bằng giọng nói tài xế có thể nhận chuyến, hỏi lịch trình và ghi chú của khách, hỏi thu nhập và cách dùng ứng dụng.
+
+12
+00:02:07,690 --> 00:02:16,370
+Czen còn gọi khách thay tài xế, tự động gọi nhắc khi xe sắp tới, nhắn tin, báo khách vắng mặt hay hủy chuyến có xác nhận, bằng cả tiếng Việt và tiếng Anh.
+
+13
+00:02:17,920 --> 00:02:26,480
+Về kết quả đánh giá: trợ lý chọn đúng công cụ ở 86 phần trăm số lượt, và hoàn thành nghiệp vụ ngay lần đầu ở 74,4 phần trăm.
+
+14
+00:02:26,830 --> 00:02:33,590
+Hệ thống chịu được 200 trên 200 lượt tiêm lỗi, và độ trễ không tăng khi số phiên tăng từ 1 lên 40.
+
+15
+00:02:33,940 --> 00:02:43,820
+Điểm chưa đạt là độ trễ: P95 qua mô hình ngôn ngữ là 3,75 giây, chủ yếu do thời gian sinh token đầu, nên câu đệm đóng vai trò quan trọng.
+
+16
+00:02:45,370 --> 00:03:06,810
+Bây giờ là phần demo. Tài xế David, số 0867347452, lái chiếc Hyundai Palisade bảy chỗ. Khách hàng Bá Chính, số 0888887798, gọi tổng đài đặt chuyến từ Nhà hát Lớn Hà Nội đến khu đô thị Ciputra, khoảng 12 ki lô mét, và điều phối viên tạo chuyến cho anh.
+
+17
+00:03:07,160 --> 00:03:12,120
+Toàn bộ được quay trên hệ thống thật, và các cuộc gọi tới khách là cuộc gọi điện thoại thật.
+
+18
+00:03:13,470 --> 00:03:22,990
+Bước một: tài xế David tải ứng dụng và bấm Đăng ký. Anh nhập họ tên, số điện thoại 0867347452, email và mật khẩu.
+
+19
+00:03:35,370 --> 00:03:43,570
+Tiếp theo là thông tin xe: ô tô bảy chỗ, biển số 30K-86868, xe Hyundai Palisade.
+
+20
+00:03:44,570 --> 00:03:53,610
+Bấm Đăng ký. Tài khoản được tạo ngay và ứng dụng mở trang chủ với bản đồ. Trong tab Cá nhân là hồ sơ và chiếc Hyundai Palisade vừa đăng ký.
+
+21
+00:04:09,970 --> 00:04:16,810
+Bước hai: David bấm Bật nhận chuyến. Từ lúc này anh xuất hiện trong danh sách tài xế đang online để khách chọn.
+
+22
+00:04:19,870 --> 00:04:35,790
+Bước ba: khách Bá Chính gọi tổng đài đặt xe. Khách cũng có thể nhắn Zalo hay Facebook; điều phối viên là người tạo chuyến chính. Chị nhập tên, số điện thoại, kênh đặt, điểm đón, điểm trả, ghi chú hai vali, chọn tài xế David rồi bấm Tạo và thông báo tài xế.
+
+23
+00:04:36,790 --> 00:04:45,150
+Ngay khi bấm tạo, chuyến mới hiện trên app của David: cước ước tính 157.800 đồng, 12 ki lô mét, 35 phút.
+
+24
+00:04:46,140 --> 00:04:49,420
+Czen tự kết nối để đọc chuyến cho tài xế.
+
+25
+00:04:50,920 --> 00:04:57,320
+Czen: Bạn có chuyến mới: đón Bá Chính ở Nhà hát lớn Hà Nội, 1 Tràng Tiền. Bạn nhận chuyến này không?
+
+26
+00:04:58,920 --> 00:05:00,040
+Tài xế: Nhận chuyến nhé
+
+27
+00:05:01,120 --> 00:05:05,200
+Czen: Đã xác nhận nhận chuyến của Bá Chính. Chúc bạn lái xe an toàn!
+
+28
+00:05:05,700 --> 00:05:10,500
+Czen nhận chuyến qua công cụ, và bảng điều phối chuyển sang Đã xác nhận ngay lập tức.
+
+29
+00:05:11,500 --> 00:05:18,540
+Ngoài tổng đài, khách có thể tự đặt trên web Czen. Đây là kênh tùy chọn: anh Bá Chính đăng ký bằng số điện thoại của mình.
+
+30
+00:05:22,050 --> 00:05:31,290
+Khách chọn tài xế đang online, nhập điểm đón, điểm đến, ghi chú rồi bấm Đặt xe. Chuyến đến app tài xế giống hệt, và trang của khách tự cập nhật khi tài xế nhận.
+
+31
+00:05:41,150 --> 00:05:51,510
+Bước năm: trước khi lăn bánh, David mở trợ lý Czen. Trong bản quay này câu hỏi được gõ, còn khi lái thật tài xế chỉ cần nói.
+
+32
+00:05:51,910 --> 00:05:58,710
+Czen: Chào bạn, mình là Czen, trợ lý AI của bạn. Bạn đang có chuyến với Bá Chính. Cần gì bạn cứ nói nhé.
+
+33
+00:05:59,710 --> 00:06:02,870
+Tài xế: Chào Czen, hôm nay mình bắt đầu chạy nè!
+
+34
+00:06:03,170 --> 00:06:06,850
+Czen: Mình nghe đây, chúc bạn hôm nay chạy thật thuận lợi nha!
+
+35
+00:06:08,540 --> 00:06:10,380
+Tài xế: Chuyến tiếp theo của tôi là gì?
+
+36
+00:06:10,720 --> 00:06:13,280
+Czen: Bạn có 1 chuyến: đón Bá Chính.
+
+37
+00:06:17,450 --> 00:06:21,050
+Tài xế: Từ đây tới điểm đón mất bao lâu, đường có kẹt không?
+
+38
+00:06:21,350 --> 00:06:35,670
+Czen: Từ chỗ bạn tới điểm đón khoảng 2,2 km, mất 7 phút. Chuyến từ Nhà hát lớn Hà Nội, 1 Tràng Tiền đến Khu đô thị Ciputra, Phú Thượng mất khoảng 35 phút, 11,9 km. Giao thông bình thường.
+
+39
+00:06:36,670 --> 00:06:38,510
+Tài xế: Khách có ghi chú gì không?
+
+40
+00:06:39,560 --> 00:06:43,800
+Czen: Ghi chú: Có 2 vali, đón ở cửa chính Nhà hát Lớn.
+
+41
+00:06:46,280 --> 00:06:48,960
+Tài xế: Xe của tôi là xe gì, biển số bao nhiêu?
+
+42
+00:06:49,260 --> 00:06:57,340
+Czen: Xe bạn đăng ký: xe Hyundai Palisade, loại ô tô 7 chỗ, biển số 30K-86868.
+
+43
+00:06:58,340 --> 00:06:59,980
+Tài xế: Có những cách gọi khách nào?
+
+44
+00:07:00,570 --> 00:07:08,490
+Czen: Bạn có thể gọi qua mình để mình nói với khách, hoặc gọi trực tiếp để bạn tự nói. Cũng có thể gọi nền để mình trao đổi thay bạn.
+
+45
+00:07:09,490 --> 00:07:11,770
+Tài xế: Cảm ơn Czen nhé, bạn dễ thương ghê!
+
+46
+00:07:12,070 --> 00:07:15,590
+Czen: Dạ, bạn khen làm mình vui ghê á!
+
+47
+00:07:18,000 --> 00:07:27,080
+Bước sáu: trong Cài đặt trợ lý, David bật tính năng thông báo khách khi gần điểm đón và chọn bán kính một ki lô mét. Anh cũng bật gợi ý điểm dừng tiếp theo.
+
+48
+00:07:41,200 --> 00:07:48,240
+Bước bảy: David bấm Chỉ đường để được dẫn đường từng ngã rẽ tới điểm đón, cách khoảng 2,2 ki lô mét.
+
+49
+00:08:03,000 --> 00:08:10,280
+Khi xe vào bán kính một ki lô mét, hệ thống tự động gọi điện thoại thật cho khách. Đây là nội dung cuộc gọi, lồng tiếng lại từ bản ghi.
+
+50
+00:08:10,580 --> 00:08:21,220
+Czen: Dạ em chào anh chị Bá Chính ạ, em là Czen, trợ lý gọi thay tài xế. Tài xế còn khoảng 1 km nữa là tới Nhà hát lớn Hà Nội, anh chị ra điểm đón giúp tài xế nhé.
+
+51
+00:08:21,720 --> 00:08:23,280
+Khách: Ok, tôi sẽ ra.
+
+52
+00:08:23,780 --> 00:08:28,260
+Czen: Dạ vâng ạ. Bạn có câu hỏi gì hay muốn nhắn gì cho tài xế không?
+
+53
+00:08:28,760 --> 00:08:30,160
+Khách: Không. Không.
+
+54
+00:08:30,660 --> 00:08:32,980
+Czen: Vâng, cảm ơn bạn nhé, tạm biệt.
+
+55
+00:08:51,700 --> 00:08:59,260
+Tới nơi, David vào tab Chuyến và bấm Đã đến điểm đón. Ứng dụng chỉ cho xác nhận khi xe thật sự ở gần điểm đón.
+
+56
+00:09:06,700 --> 00:09:09,900
+Tài xế: Gọi cho khách báo là tôi đã tới cửa chính Nhà hát Lớn.
+
+57
+00:09:10,300 --> 00:09:12,860
+Czen: Đang gọi Bá Chính, xin đợi trong giây lát.
+
+58
+00:09:15,800 --> 00:09:24,360
+Czen: Dạ em chào anh chị Bá Chính ạ, em là Czen, trợ lý gọi thay tài xế. Tôi đã tới cửa chính Nhà hát Lớn. Anh chị nghe rõ không ạ?
+
+59
+00:09:24,710 --> 00:09:26,310
+Khách: Có, tôi nghe rõ.
+
+60
+00:09:26,660 --> 00:09:30,500
+Czen: Dạ vâng ạ. Anh chị đã ra cửa chính Nhà hát Lớn chưa ạ?
+
+61
+00:09:30,850 --> 00:09:32,810
+Khách: Rồi, tôi ra đây, tôi đang ở đây rồi.
+
+62
+00:09:33,160 --> 00:09:47,000
+Czen: Dạ vâng, tài xế đang ở cửa chính Nhà hát Lớn để đón anh chị ạ. Chuyến này dự kiến đi khoảng 35 phút, quãng đường 11,9 km, giá ước tính 157.800 đồng, đến Khu đô thị Ciputra ạ.
+
+63
+00:09:47,350 --> 00:09:48,790
+Khách: Không, tôi nghe anh nói.
+
+64
+00:09:49,140 --> 00:09:50,340
+Czen: Dạ vâng ạ.
+
+65
+00:09:50,790 --> 00:09:55,670
+Czen: Cuộc gọi với khách đã kết thúc. Khách đã cúp máy trước khi cuộc trò chuyện kết thúc.
+
+66
+00:10:29,920 --> 00:10:36,120
+Bước chín: khách lên xe, David bấm Đã đón khách rồi bấm Chỉ đường tới khu đô thị Ciputra.
+
+67
+00:10:48,720 --> 00:10:53,200
+Gần tới nơi, hệ thống còn tự gọi nhắc khách kiểm tra hành lý trên xe.
+
+68
+00:11:12,720 --> 00:11:20,880
+Đến nơi, David bấm Hoàn thành chuyến. Tab Thu nhập cập nhật ngay: hôm nay một chuyến, 157.800 đồng.
+
+69
+00:11:30,723 --> 00:11:45,523
+Bước mười: quay lại trang điều phối. Ngoài tạo chuyến như ở bước ba, điều phối viên theo dõi bảng chuyến với trạng thái từng chuyến, bản đồ trực tiếp cho thấy vị trí tài xế, quản lý tài xế, khách hàng và nghe lại nhật ký cuộc gọi do AI thực hiện.
+
+70
+00:12:10,723 --> 00:12:24,603
+Bước mười một: trang vận hành dành cho super admin. Ở đây có tình trạng các dịch vụ, báo cáo ngày với độ trễ, tỷ lệ câu đệm và lỗi, cùng cấu hình nhận dạng giọng nói, mô hình ngôn ngữ, giọng đọc và toàn bộ công cụ của trợ lý.
+
+71
+00:12:52,023 --> 00:13:02,303
+Tóm lại, khách đặt qua bất kỳ kênh nào, điều phối viên tạo chuyến, còn tài xế đi trọn chuyến bằng giọng nói: từ nhận chuyến, hỏi đáp, dẫn đường, gọi khách đến hoàn thành.
+
+72
+00:13:02,653 --> 00:13:10,213
+Hướng phát triển tiếp theo là giảm độ trễ của mô hình ngôn ngữ và đánh giá với tài xế thật trên đường. Cảm ơn bạn đã theo dõi Czen Demo.
