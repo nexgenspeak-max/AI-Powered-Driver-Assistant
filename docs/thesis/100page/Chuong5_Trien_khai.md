@@ -1,6 +1,6 @@
 # Chương 5. Triển khai
 
-Chương này trình bày cách thiết kế ở Chương 4 được hiện thực thành nguyên mẫu: công nghệ và cách tổ chức mã nguồn (mục 5.1, 5.2), dịch vụ hội thoại (mục 5.3), năm dịch vụ nghiệp vụ (mục 5.4), ứng dụng tài xế (mục 5.5), hạ tầng AWS cùng trạng thái triển khai thực tế (mục 5.6), bảng đối chiếu từng quyết định thiết kế với vị trí trong mã nguồn (mục 5.7), và hai video minh họa cùng tài liệu cài đặt, vận hành (mục 5.8). Chương chỉ nêu những điểm hiện thực có ảnh hưởng tới kết quả đánh giá ở Chương 6; chi tiết còn lại nằm trong kho mã nguồn.
+Chương này trình bày cách thiết kế ở Chương 4 được hiện thực thành nguyên mẫu: công nghệ và cách tổ chức mã nguồn (mục 5.1, 5.2), dịch vụ hội thoại (mục 5.3), năm dịch vụ nghiệp vụ (mục 5.4), ứng dụng tài xế (mục 5.5), hạ tầng AWS cùng trạng thái triển khai thực tế (mục 5.6), bảng đối chiếu từng quyết định thiết kế với vị trí trong mã nguồn (mục 5.7), và các video minh họa cùng tài liệu cài đặt, vận hành (mục 5.8). Chương chỉ nêu những điểm hiện thực có ảnh hưởng tới kết quả đánh giá ở Chương 6; chi tiết còn lại nằm trong kho mã nguồn.
 
 ## 5.1. Công nghệ sử dụng
 
@@ -185,14 +185,15 @@ Bảng 5.6 đối chiếu quyết định thiết kế ở Chương 4 với vị
 
 ## 5.8. Video minh họa và hướng dẫn cài đặt, vận hành
 
-Bảng 5.7 dẫn tới hai video đi kèm luận văn. Video minh họa ghi lại thao tác thật của tác giả: tác giả nói chuyện với trợ lý trên điện thoại, điều phối viên tạo và mời chuyến trên trang quản trị. Video cài đặt và vận hành quay lại toàn bộ quá trình dựng hệ thống trên một máy mới, theo tài liệu docs/SETUP_AND_RUN.md trong kho mã nguồn. Kịch bản quay và mốc thời gian từng phần của hai video nằm trong tệp docs/video/README.md.
+Bảng 5.7 dẫn tới các video và tài liệu đi kèm luận văn. Video minh họa quay trên hệ thống thật, gồm cả cuộc gọi điện thoại thật tới khách, và đi trọn một chuyến: tài xế đăng ký và bật nhận chuyến, điều phối viên tạo chuyến, trợ lý đọc chuyến và tài xế nhận bằng lời, hỏi đáp, dẫn đường, trợ lý gọi khách thay tài xế, đón và trả khách, rồi tới trang điều phối và trang vận hành; trong bản quay, các câu hỏi gửi trợ lý được gõ thay vì nói. Video hướng dẫn sử dụng đi qua từng thao tác của tài xế. Hướng dẫn cài đặt môi trường, tạo bảng dữ liệu, khởi động từng dịch vụ và kiểm tra trang giám sát nằm trong tài liệu docs/SETUP_AND_RUN.md; kịch bản quay và mốc thời gian của các video nằm trong tệp docs/video/README.md.
 
-**Bảng 5.7.** Video minh họa và video hướng dẫn cài đặt, vận hành
+**Bảng 5.7.** Video minh họa và hướng dẫn cài đặt, vận hành
 
-| Video | Nội dung chính | Liên kết |
+| Tài liệu | Nội dung chính | Liên kết |
 |---|---|---|
-| Video 1. Minh họa hệ thống | Tương tác thật của tác giả: điều phối viên tạo chuyến và mời tài xế; tài xế nhận chuyến, hỏi đáp, gọi và nhắn tin cho khách, cập nhật trạng thái chuyến bằng giọng nói; xem thu nhập, tóm tắt cuộc gọi và báo cáo vận hành ngày | ‹LINK_VIDEO_DEMO› |
-| Video 2. Cài đặt và vận hành | Cài đặt môi trường (Node.js, Python, khóa dịch vụ bên ngoài); tạo bảng DynamoDB và tài khoản thử nghiệm; chạy lệnh khởi động từng dịch vụ; trang giám sát hiển thị tình trạng toàn bộ dịch vụ; các màn hình của hệ thống lúc bắt đầu (ứng dụng tài xế, trang quản trị, trang giám sát) | ‹LINK_VIDEO_SETUP› |
+| Video 1. Minh họa hệ thống (13 phút) | Trọn một chuyến trên hệ thống thật: đăng ký tài xế, tạo và mời chuyến, nhận chuyến bằng lời, hỏi đáp, dẫn đường, gọi khách, hoàn thành chuyến; trang điều phối và trang vận hành | https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/blob/master/docs/video/czen_demo.mp4 |
+| Video 2. Hướng dẫn sử dụng (10 phút) | Các thao tác chính của tài xế: nhận chuyến, hỏi đáp, quy tắc 200 m, dẫn đường và gọi nhắc khách, thu nhập; bảng điều phối và trang vận hành | https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/blob/master/docs/video/czen_huong_dan.mp4 |
+| Hướng dẫn cài đặt và vận hành | Cài đặt môi trường (Node.js, Python, khóa dịch vụ bên ngoài); tạo bảng DynamoDB và tài khoản thử nghiệm; lệnh khởi động từng dịch vụ; trang giám sát hiển thị tình trạng toàn bộ dịch vụ | https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/blob/master/docs/SETUP_AND_RUN.md |
 
 ## Kết luận chương
 
