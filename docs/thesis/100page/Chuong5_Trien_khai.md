@@ -109,7 +109,7 @@ Dịch vụ Nhật ký cuộc gọi lưu bản ghi trong một bảng DynamoDB r
 | stt_provider, llm_provider, llm_model | Nhà cung cấp và mô hình đã dùng |
 | mode, metrics; ttl | Loại phiên, chỉ số phiên (mục 5.3.6); thời hạn tự xóa |
 
-Dịch vụ Giám sát vận hành, chỉ dành cho quản trị viên hệ thống, kiểm tra định kỳ tình trạng các dịch vụ và cung cấp nhật ký, cấu hình tác nhân và báo cáo ngày cho trang giám sát. Mô-đun báo cáo hiện thực biểu đồ tuần tự S7 (mục 4.5.7), dùng LLM chấm một mẫu câu trả lời chọn ngẫu nhiên nhưng cố định theo ngày, và đọc bản ghi từ Dịch vụ Nhật ký cuộc gọi thay vì từ CloudWatch Logs. Trên trang giám sát, mục "Báo cáo ngày" hiển thị các nhóm chỉ số, các câu trả lời bị chấm sai và xu hướng 7 ngày (Hình C.7, Hình C.8). Dữ liệu trong hai hình lấy từ một tài khoản thử nghiệm ngày 18/10/2026, chỉ để minh họa và không dùng cho đánh giá ở Chương 6; dù vậy, các câu bị chấm sai đã giúp phát hiện và sửa hai lỗi thực tế.
+Dịch vụ Giám sát vận hành, chỉ dành cho quản trị viên hệ thống, kiểm tra định kỳ tình trạng các dịch vụ và cung cấp nhật ký, cấu hình tác nhân và báo cáo ngày cho trang giám sát. Mô-đun báo cáo hiện thực biểu đồ tuần tự S7 (mục 4.5.7), dùng LLM chấm một mẫu câu trả lời chọn ngẫu nhiên nhưng cố định theo ngày, và đọc bản ghi từ Dịch vụ Nhật ký cuộc gọi thay vì từ CloudWatch Logs. Trên trang giám sát, mục "Báo cáo ngày" hiển thị các nhóm chỉ số, các câu trả lời bị chấm sai và xu hướng 7 ngày (Hình C.20, Hình C.21). Dữ liệu trong hai hình lấy từ một tài khoản thử nghiệm ngày 18/10/2026, chỉ để minh họa và không dùng cho đánh giá ở Chương 6; dù vậy, các câu bị chấm sai đã giúp phát hiện và sửa hai lỗi thực tế.
 
 ### 5.4.4. Tích hợp dịch vụ bản đồ
 
@@ -127,7 +127,7 @@ Lỗi dịch vụ bản đồ không làm dừng nghiệp vụ (NFR-04): khi kh�
 
 **Hình 5.1.** Ứng dụng tài xế: (a) màn hình chào, (b) đăng nhập, (c) bản đồ sau khi bật trạng thái hoạt động
 
-Bảng mời nhận chuyến toàn màn hình có cước ước tính, vòng đếm ngược 30 giây cùng hai nút "Từ chối" và "Nhận chuyến" (Hình C.1); thời hạn được nâng từ 20 lên 30 giây vì việc vào phòng thoại trước khi trợ lý đọc chuyến có lúc mất 10–16 giây. Khung trò chuyện có một thanh nhập liệu gồm nút micro và nút Czen; tài xế chạm nút Czen để bắt đầu hoặc kết thúc phiên. Câu gợi ý nhanh và bản ghi hội thoại được minh họa ở Hình 5.2.
+Bảng mời nhận chuyến toàn màn hình có cước ước tính, vòng đếm ngược 30 giây cùng hai nút "Từ chối" và "Nhận chuyến" (Hình C.9); thời hạn được nâng từ 20 lên 30 giây vì việc vào phòng thoại trước khi trợ lý đọc chuyến có lúc mất 10–16 giây. Khung trò chuyện có một thanh nhập liệu gồm nút micro và nút Czen; tài xế chạm nút Czen để bắt đầu hoặc kết thúc phiên. Câu gợi ý nhanh và bản ghi hội thoại được minh họa ở Hình 5.2.
 
 ![Hình 5.2|row=4.6](thesis_screenshots/trolyczen1.jpg;thesis_screenshots/trolyaidangketnoi.jpg)
 

@@ -271,7 +271,7 @@ Bảng 6.15 tổng hợp kết quả theo từng tiêu chí chấp nhận.
 | NFR-04 Khả năng phục hồi | AC-17 | 200/200 lượt mức thành phần; lỗi treo chậm 6–8 s; RS-03: phiên mới 10/10, phiên đang chạy mất | Đạt mức thành phần; một phần khi dừng bản sao |
 | NFR-05 Bảo mật | AC-18 | 5/6 (nhật ký có số điện thoại); 6/6 sau khi che số | Đạt sau một vòng sửa |
 | Luồng khách hàng (FR-K) | AC-10, AC-11 | Kiểm thử gọi khách, SMS đạt (Bảng 6.13); SMS chưa tới thuê bao Việt Nam (mục 6.13) | Đạt ở mức kiểm thử |
-| FR-O01, FR-O02 | AC-13 | Kiểm thử đạt; báo cáo dựng được trên dữ liệu thật của 5 ngày (giao diện minh họa ở Hình C.7) | Đạt |
+| FR-O01, FR-O02 | AC-13 | Kiểm thử đạt; báo cáo dựng được trên dữ liệu thật của 5 ngày (giao diện minh họa ở Hình C.20) | Đạt |
 | FR-A01, FR-Q02 | AC-09, AC-12 | Kiểm thử chức năng trên thiết bị thật do tác giả thực hiện: nói từ khóa đánh thức thì phiên được mở như khi bấm nút; tài xế nhận được lời mời của điều phối viên (mục 5.5, Hình 4.5). Chưa đo tỷ lệ đánh thức đúng và đánh thức nhầm | Đạt (kiểm thử trên thiết bị thật) |
 | FR-T07 Sắp xếp thứ tự ghé | Bổ sung | Dài hơn tối ưu 1,2–6,3%; theo danh sách 22,9–62,2% (Bảng 6.14) | Đã đo (mô phỏng) |
 

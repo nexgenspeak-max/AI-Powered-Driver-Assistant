@@ -173,7 +173,7 @@ Khi phiên kết thúc, tác nhân gửi bản ghi, tóm tắt do LLM sinh và c
 
 **Hình 4.8.** Biểu đồ tuần tự S7: lập báo cáo vận hành ngày từ bản ghi và chỉ số phiên
 
-EventBridge Scheduler kích hoạt dịch vụ hằng ngày lúc 00:15 giờ Việt Nam (quản trị viên cũng có thể yêu cầu lập lại). Dịch vụ tổng hợp số phiên, độ trễ trung bình, P50, P95, tỷ lệ gọi công cụ thành công và lỗi theo loại; một mẫu các cặp câu hỏi – trả lời được mô hình chấm (LLM) gán nhãn correct, incorrect hoặc unclear. Báo cáo lưu theo khóa report_date; trang giám sát hiển thị báo cáo và xu hướng 7 ngày (Hình C.7, Hình C.8). Nếu thiếu khóa API của mô hình chấm thì phần chấm được bỏ qua và ghi chú trong báo cáo.
+EventBridge Scheduler kích hoạt dịch vụ hằng ngày lúc 00:15 giờ Việt Nam (quản trị viên cũng có thể yêu cầu lập lại). Dịch vụ tổng hợp số phiên, độ trễ trung bình, P50, P95, tỷ lệ gọi công cụ thành công và lỗi theo loại; một mẫu các cặp câu hỏi – trả lời được mô hình chấm (LLM) gán nhãn correct, incorrect hoặc unclear. Báo cáo lưu theo khóa report_date; trang giám sát hiển thị báo cáo và xu hướng 7 ngày (Hình C.20, Hình C.21). Nếu thiếu khóa API của mô hình chấm thì phần chấm được bỏ qua và ghi chú trong báo cáo.
 
 ## 4.6. Thiết kế Dịch vụ Liên lạc hội thoại thời gian thực
 
