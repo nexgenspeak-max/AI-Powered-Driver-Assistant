@@ -137,11 +137,52 @@ export async function listByCaller(caller: string, limit = 20): Promise<CallReco
   return (result.Items as CallRecord[]) ?? [];
 }
 
-export async function listRecent(limit = 20): Promise<CallRecord[]> {
-  const result = await docClient.send(new ScanCommand({
-    TableName: config.dynamodbTable,
-    Limit: limit,
-  }));
-  const items = (result.Items as CallRecord[]) ?? [];
-  return items.sort((a, b) => b.started_at.localeCompare(a.started_at));
+/** Vietnam calendar day before `date` (YYYY-MM-DD). */
+export function previousDay(date: string): string {
+  return new Date(Date.parse(`${date}T00:00:00.000Z`) - 24 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/**
+ * Newest records first. A Scan with `Limit` returns the first N items in
+ * storage order, not the newest N, so the latest sessions went missing once the
+ * table outgrew the limit. Walk the date index back from today instead; tables
+ * without that index fall back to a full paginated scan sorted in memory.
+ */
+export async function listRecent(limit = 20, maxDays = 90): Promise<CallRecord[]> {
+  const out: CallRecord[] = [];
+  try {
+    let day = recordDateOf(new Date().toISOString());
+    for (let i = 0; i < maxDays && out.length < limit; i += 1, day = previousDay(day)) {
+      let startKey: Record<string, unknown> | undefined;
+      do {
+        const result = await docClient.send(new QueryCommand({
+          TableName: config.dynamodbTable,
+          IndexName: DATE_INDEX,
+          KeyConditionExpression: 'record_date = :d',
+          ExpressionAttributeValues: { ':d': day },
+          ScanIndexForward: false,
+          Limit: limit - out.length,
+          ExclusiveStartKey: startKey,
+        }));
+        out.push(...((result.Items as CallRecord[]) ?? []));
+        startKey = result.LastEvaluatedKey;
+      } while (startKey && out.length < limit);
+    }
+    return out;
+  } catch (err) {
+    if (!isMissingIndex(err)) throw err;
+    const all: CallRecord[] = [];
+    let startKey: Record<string, unknown> | undefined;
+    do {
+      const result = await docClient.send(new ScanCommand({
+        TableName: config.dynamodbTable,
+        ExclusiveStartKey: startKey,
+      }));
+      all.push(...((result.Items as CallRecord[]) ?? []));
+      startKey = result.LastEvaluatedKey;
+    } while (startKey);
+    return all
+      .sort((a, b) => (b.started_at ?? '').localeCompare(a.started_at ?? ''))
+      .slice(0, limit);
+  }
 }
