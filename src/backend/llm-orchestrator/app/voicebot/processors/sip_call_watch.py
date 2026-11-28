@@ -398,6 +398,46 @@ def _disconnect_summary(lang: str, mode: str, *, answered: bool) -> str:
     )
 
 
+def _customer_lines(userdata: dict, *, limit: int = 3, max_chars: int = 220) -> list[str]:
+    """What the customer actually said during the current agent/bridge call.
+
+    The SIP leg is dialed into the driver's own room, so the customer's turns
+    sit in the driver session's ConversationService (speaker="customer"),
+    starting at the checkpoint customer_call.py stores as ``turns_from``."""
+    conv = userdata.get("_conv_service")
+    start = (userdata.get("customer_call") or {}).get("turns_from")
+    turns = getattr(conv, "turns", None)
+    if not turns or start is None:
+        return []
+    lines = [str(t.get("text", "")).strip() for t in turns[start:] if t.get("speaker") == "customer"]
+    lines = [ln for ln in lines if ln][-limit:]
+    out, total = [], 0
+    for ln in reversed(lines):
+        if total + len(ln) > max_chars and out:
+            break
+        out.insert(0, ln); total += len(ln)
+    return out
+
+
+def _hangup_summary(userdata: dict, lang: str, mode: str, *, answered: bool) -> str:
+    """Disconnect summary that keeps what the customer said before hanging up.
+
+    A customer who answers "ok, tôi ra liền" and then hangs up while the AI is
+    still asking "anything else?" has confirmed — reporting only "khách đã cúp
+    máy trước khi cuộc trò chuyện kết thúc" dropped that answer from both the
+    spoken handback and the saved call summary."""
+    generic = _disconnect_summary(lang, mode, answered=answered)
+    if not answered or mode not in ("agent", "bridge"):
+        return generic
+    said = _customer_lines(userdata)
+    if not said:
+        return generic
+    quote = " ".join(ln if ln[-1:] in ".!?…" else ln + "." for ln in said)
+    if lang == "en":
+        return f'The customer answered and said: "{quote}" Then they hung up.'
+    return f"Khách đã nghe máy và nói: \u201c{quote}\u201d Sau đó khách cúp máy."
+
+
 async def complete_isolated_call(
     session: AgentSession, userdata: dict, summary: str, *, notify_driver: bool = True,
 ) -> None:
@@ -711,7 +751,7 @@ def register_sip_call_watchers(
         lang = userdata.get("lang", "vn")
         mode = (userdata.get("customer_call") or {}).get("mode", "agent")
         answered = call_leg_was_answered(userdata, participant)
-        summary = _disconnect_summary(lang, mode, answered=answered)
+        summary = _hangup_summary(userdata, lang, mode, answered=answered)
         logger.info(
             "customer SIP disconnected | identity=%s mode=%s answered=%s",
             participant.identity,
