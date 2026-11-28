@@ -4,7 +4,7 @@ import { XStack, YStack, View, useTheme, useThemeName } from 'tamagui'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated'
-import { useAudioPlayer, setAudioModeAsync } from 'expo-audio'
+import { useAudioPlayer } from 'expo-audio'
 import Svg, { Circle } from 'react-native-svg'
 import { Icon } from '../../../components/icons'
 import { AppText } from '../../../components/AppText'
@@ -15,7 +15,6 @@ import { tripsService } from '../../../services/api/trips'
 import { pushImmediateLocation } from '../../../services/location/pushImmediateLocation'
 import { useTripOfferStore } from '../../../stores/tripOfferStore'
 import { useCurrentUser } from '../../auth/hooks/useCurrentUser'
-import { useVoiceSessionStore } from '../../home/stores/voiceSessionStore'
 import { formatCurrency } from '../../../utils/format'
 import { haptics } from '../../../utils/haptics'
 import type { Trip } from '../../../types'
@@ -43,15 +42,21 @@ export function TripOfferSheet() {
   const qc = useQueryClient()
   const tripId = useTripOfferStore(s => s.tripId)
   const dismiss = useTripOfferStore(s => s.dismiss)
-  const voiceStatus = useVoiceSessionStore(s => s.status)
   const { data: driver } = useCurrentUser()
   const alertPlayer = useAudioPlayer(newTripAlertAsset)
   const alertedTripId = useRef<string | null>(null)
   const [secondsLeft, setSecondsLeft] = useState(OFFER_SECONDS)
 
-  // Sound + haptic once per offer (see git history of TripOfferBanner for the
-  // audio-session reasoning: never fight LiveKit mid-connect, keep
-  // allowsRecording on so the next voice session still has a mic).
+  // Haptic once per offer. The recorded line ("Bạn có chuyến xe mới…") is no
+  // longer played: the offer also opens the assistant, whose "connecting" cue
+  // started ~0.35 s later and talked over it, and Czen reads the offer aloud
+  // right after anyway.
+  //
+  // The player above is still created on purpose: on iOS, creating it at mount
+  // is what sets up the audio session before the wake-word recognizer (Vosk)
+  // opens the mic. Without it, Vosk.start aborted the app in the simulator
+  // (AURemoteIO RPC timeout in AVAudioNode.inputFormatForBus), 6 of 8 launches.
+  void alertPlayer
   useEffect(() => {
     if (!tripId) {
       alertedTripId.current = null
@@ -60,19 +65,7 @@ export function TripOfferSheet() {
     if (alertedTripId.current === tripId) return
     alertedTripId.current = tripId
     haptics.success()
-    if (voiceStatus === 'connecting' || voiceStatus === 'connected') return
-    ;(async () => {
-      try {
-        await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', allowsRecording: true })
-        if (alertPlayer.currentTime !== 0) alertPlayer.seekTo(0)
-        alertPlayer.loop = false
-        alertPlayer.volume = 1.0
-        alertPlayer.play()
-      } catch (err) {
-        console.warn('[TripOfferSheet] alert failed', err)
-      }
-    })()
-  }, [tripId, alertPlayer, voiceStatus])
+  }, [tripId])
 
   // Countdown — resets per offer, dismisses locally at zero.
   useEffect(() => {

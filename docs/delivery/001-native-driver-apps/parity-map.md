@@ -320,7 +320,7 @@ Root: /Users/david/Documents/David/Code/Thesis/AI-Powered-Driver-Assistant/src/f
 - The context query has no refetch interval (staleTime 60 s, keeps previous data while refetching).
 
 **TripOfferSheet**
-- **Sound and countdown:** plays assets/audio/new-trip-alert.mp3 plus a success haptic. The sound is skipped if voice is connecting or connected. A 30 s countdown auto-dismisses locally.
+- **Haptic and countdown:** a success haptic only. The new-trip-alert.mp3 player is still created at mount (on iOS it sets up the audio session the wake-word recognizer needs) but is no longer played, because the assistant's connecting cue and spoken offer already announce the trip. A 30 s countdown auto-dismisses locally.
 - **Offer data:** fetches GET /trips/{id} under key `['trip-offer', id]`. Dismisses automatically if the status is no longer notified/calling or `driver_phone` is not this driver.
 - **Layout:**
   - Header "Chuyến mới" + "Còn {n}s" + close button (a11y "Để sau").
@@ -602,7 +602,7 @@ Root: /Users/david/Documents/David/Code/Thesis/AI-Powered-Driver-Assistant/src/f
 **Assets**
 - **Images:** icon.png, adaptive-icon.png, splash-icon.png, favicon.png, assets/icons/driver-van.png (map driver marker).
   - assets/icons/{light,dark}/*.png: 31 PNGs each. Only light/sun.png and light/moon.png are referenced in code; the rest look unused.
-- **Audio:** connecting-czen.mp3, disconnecting-czen.mp3, new-trip-alert.mp3, plus unused connecting-cue*.mp3.
+- **Audio:** connecting-czen.mp3, disconnecting-czen.mp3, new-trip-alert.mp3 (loaded, not played), plus unused connecting-cue*.mp3.
 - **Other:** Vosk model folder assets/model-en-us. No Lottie files. No custom font files (Inter comes from @expo-google-fonts).
 
 ## 6. Native modules, permissions and maps
