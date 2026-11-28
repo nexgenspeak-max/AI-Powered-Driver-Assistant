@@ -1,8 +1,9 @@
 # Cài đặt và chạy hệ thống trên macOS
 
 Tài liệu này hướng dẫn dựng lại toàn bộ hệ thống trợ lý giọng nói cho tài xế trên một máy macOS sạch,
-từ cài công cụ tới phiên hội thoại đầu tiên. Video 2 ("cài đặt và thực thi", xem
-[`video/README.md`](video/README.md)) quay theo đúng thứ tự các mục dưới đây.
+từ cài công cụ tới phiên hội thoại đầu tiên. Video "Cài đặt và chạy hệ thống"
+(https://youtu.be/CcioqxP8f0I, tệp `video/czen_cai_dat_va_chay.mp4`, xem [`video/README.md`](video/README.md))
+quay theo đúng thứ tự các mục dưới đây.
 
 Phạm vi: 6 dịch vụ backend, `admin-panel` (điều phối viên), `super-admin-panel` (vận hành) và
 `driver-app` (ứng dụng tài xế). `customer-app`, `customer-web`, `driver-web`, `agents-playground` không
@@ -101,6 +102,17 @@ cd src/backend/llm-orchestrator
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m app.main download-files   # tải mô hình Silero VAD + turn detector (~50 MB), một lần
+cd -
+```
+
+Cách thay thế bằng [uv](https://docs.astral.sh/uv/) (dùng `uv.lock` có sẵn, cài nhanh hơn; máy quay
+video 3 dùng cách này). Venv tạo bằng uv không có `pip`, nên kiểm tra gói bằng `uv pip show`:
+
+```bash
+cd src/backend/llm-orchestrator
+uv venv --python 3.12 .venv && uv pip install -r requirements.txt
+uv pip show livekit-agents | head -2
+.venv/bin/python -m app.main download-files
 cd -
 ```
 

@@ -3,7 +3,7 @@
 | # | Video | Nội dung | Thời lượng dự kiến | Link |
 |---|---|---|---|---|
 | 1 | Demo tương tác thực | Tài xế nói chuyện thật với trợ lý trên điện thoại; điều phối viên tạo chuyến; trang vận hành | 14–16 phút | Link: <điền link sau khi tải lên> |
-| 2 | Cài đặt và thực thi | Dựng môi trường, chạy từng dịch vụ bằng lệnh, cơ sở dữ liệu, bảng giám sát, màn hình khởi động | 15–18 phút | Link: <điền link sau khi tải lên> |
+| 2 | Cài đặt và thực thi | Dựng môi trường, chạy từng dịch vụ bằng lệnh, cơ sở dữ liệu, bảng giám sát, màn hình khởi động | 15–18 phút | Đã có bản 6 phút quay từ lệnh và màn hình thật, giọng đọc máy: https://youtu.be/CcioqxP8f0I (`czen_cai_dat_va_chay.mp4`) |
 
 Video 1 thay cho `czen_demo.mp4` cũ: mọi câu nói của tài xế là giọng thật của người quay, mọi phản hồi
 là trợ lý trả lời trực tiếp, không lồng tiếng hay dựng lại. Video 2 quay theo
@@ -15,6 +15,7 @@ Các video hiện có (Bảng 5.7 của luận văn), đăng trên YouTube ở c
 |---|---|---|---|
 | `czen_demo.mp4` | Minh họa trọn một chuyến (câu hỏi gửi trợ lý được gõ) | 13 phút | https://youtu.be/icUE5bAgQas |
 | `czen_huong_dan.mp4` | Hướng dẫn sử dụng cho tài xế | 10 phút | https://youtu.be/2lrMi-UO1QY |
+| `czen_cai_dat_va_chay.mp4` | Cài đặt và chạy hệ thống theo `SETUP_AND_RUN.md` (lệnh và kết quả chạy thật, khoá đã che) | 6 phút | https://youtu.be/CcioqxP8f0I |
 
 ## Chuẩn bị chung
 
