@@ -9,6 +9,13 @@ Video 1 thay cho `czen_demo.mp4` cũ: mọi câu nói của tài xế là giọn
 là trợ lý trả lời trực tiếp, không lồng tiếng hay dựng lại. Video 2 quay theo
 [`../SETUP_AND_RUN.md`](../SETUP_AND_RUN.md).
 
+Các video hiện có (Bảng 5.7 của luận văn), đăng trên YouTube ở chế độ không công khai:
+
+| Tệp trong thư mục này | Nội dung | Thời lượng | YouTube |
+|---|---|---|---|
+| `czen_demo.mp4` | Minh họa trọn một chuyến (câu hỏi gửi trợ lý được gõ) | 13 phút | https://youtu.be/icUE5bAgQas |
+| `czen_huong_dan.mp4` | Hướng dẫn sử dụng cho tài xế | 10 phút | https://youtu.be/2lrMi-UO1QY |
+
 ## Chuẩn bị chung
 
 - Thiết bị: máy Mac (quay màn hình bằng QuickTime hoặc OBS), iPhone/Android thật đã cài development build

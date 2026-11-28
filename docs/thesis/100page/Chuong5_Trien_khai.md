@@ -185,14 +185,14 @@ Bảng 5.6 đối chiếu quyết định thiết kế ở Chương 4 với vị
 
 ## 5.8. Video minh họa và hướng dẫn cài đặt, vận hành
 
-Bảng 5.7 dẫn tới các video và tài liệu đi kèm luận văn. Video minh họa quay trên hệ thống thật, gồm cả cuộc gọi điện thoại thật tới khách, và đi trọn một chuyến: tài xế đăng ký và bật nhận chuyến, điều phối viên tạo chuyến, trợ lý đọc chuyến và tài xế nhận bằng lời, hỏi đáp, dẫn đường, trợ lý gọi khách thay tài xế, đón và trả khách, rồi tới trang điều phối và trang vận hành; trong bản quay, các câu hỏi gửi trợ lý được gõ thay vì nói. Video hướng dẫn sử dụng đi qua từng thao tác của tài xế. Hướng dẫn cài đặt môi trường, tạo bảng dữ liệu, khởi động từng dịch vụ và kiểm tra trang giám sát nằm trong tài liệu docs/SETUP_AND_RUN.md; kịch bản quay và mốc thời gian của các video nằm trong tệp docs/video/README.md.
+Bảng 5.7 dẫn tới các video và tài liệu đi kèm luận văn. Video minh họa quay trên hệ thống thật, gồm cả cuộc gọi điện thoại thật tới khách, và đi trọn một chuyến: tài xế đăng ký và bật nhận chuyến, điều phối viên tạo chuyến, trợ lý đọc chuyến và tài xế nhận bằng lời, hỏi đáp, dẫn đường, trợ lý gọi khách thay tài xế, đón và trả khách, rồi tới trang điều phối và trang vận hành; trong bản quay, các câu hỏi gửi trợ lý được gõ thay vì nói. Video hướng dẫn sử dụng đi qua từng thao tác của tài xế. Hướng dẫn cài đặt môi trường, tạo bảng dữ liệu, khởi động từng dịch vụ và kiểm tra trang giám sát nằm trong tài liệu docs/SETUP_AND_RUN.md; kịch bản quay và mốc thời gian của các video nằm trong tệp docs/video/README.md. Hai video được đăng trên YouTube ở chế độ không công khai để xem trực tuyến; bản gốc của mỗi video được lưu trong thư mục docs/video của kho mã nguồn.
 
 **Bảng 5.7.** Video minh họa và hướng dẫn cài đặt, vận hành
 
 | Tài liệu | Nội dung chính | Liên kết |
 |---|---|---|
-| Video 1. Minh họa hệ thống (13 phút) | Trọn một chuyến trên hệ thống thật: đăng ký tài xế, tạo và mời chuyến, nhận chuyến bằng lời, hỏi đáp, dẫn đường, gọi khách, hoàn thành chuyến; trang điều phối và trang vận hành | https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/blob/master/docs/video/czen_demo.mp4 |
-| Video 2. Hướng dẫn sử dụng (10 phút) | Các thao tác chính của tài xế: nhận chuyến, hỏi đáp, quy tắc 200 m, dẫn đường và gọi nhắc khách, thu nhập; bảng điều phối và trang vận hành | https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/blob/master/docs/video/czen_huong_dan.mp4 |
+| Video 1. Minh họa hệ thống (13 phút) | Trọn một chuyến trên hệ thống thật: đăng ký tài xế, tạo và mời chuyến, nhận chuyến bằng lời, hỏi đáp, dẫn đường, gọi khách, hoàn thành chuyến; trang điều phối và trang vận hành | https://youtu.be/icUE5bAgQas |
+| Video 2. Hướng dẫn sử dụng (10 phút) | Các thao tác chính của tài xế: nhận chuyến, hỏi đáp, quy tắc 200 m, dẫn đường và gọi nhắc khách, thu nhập; bảng điều phối và trang vận hành | https://youtu.be/2lrMi-UO1QY |
 | Hướng dẫn cài đặt và vận hành | Cài đặt môi trường (Node.js, Python, khóa dịch vụ bên ngoài); tạo bảng DynamoDB và tài khoản thử nghiệm; lệnh khởi động từng dịch vụ; trang giám sát hiển thị tình trạng toàn bộ dịch vụ | https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/blob/master/docs/SETUP_AND_RUN.md |
 
 ## Kết luận chương
