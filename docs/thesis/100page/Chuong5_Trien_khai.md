@@ -109,7 +109,7 @@ Dịch vụ Nhật ký cuộc gọi lưu bản ghi trong một bảng DynamoDB r
 | stt_provider, llm_provider, llm_model | Nhà cung cấp và mô hình đã dùng |
 | mode, metrics; ttl | Loại phiên, chỉ số phiên (mục 5.3.6); thời hạn tự xóa |
 
-Dịch vụ Giám sát vận hành, chỉ dành cho quản trị viên hệ thống, kiểm tra định kỳ tình trạng các dịch vụ và cung cấp nhật ký, cấu hình tác nhân và báo cáo ngày cho trang giám sát. Mô-đun báo cáo hiện thực biểu đồ tuần tự S7 (mục 4.5.7), dùng LLM chấm một mẫu câu trả lời chọn ngẫu nhiên nhưng cố định theo ngày, và đọc bản ghi từ Dịch vụ Nhật ký cuộc gọi thay vì từ CloudWatch Logs. Trên trang giám sát, mục "Báo cáo ngày" hiển thị các nhóm chỉ số, các câu trả lời bị chấm sai và xu hướng 7 ngày (Hình C.20, Hình C.21). Dữ liệu trong hai hình lấy từ một tài khoản thử nghiệm ngày 18/10/2026, chỉ để minh họa và không dùng cho đánh giá ở Chương 6; dù vậy, các câu bị chấm sai đã giúp phát hiện và sửa hai lỗi thực tế.
+Dịch vụ Giám sát vận hành, chỉ dành cho quản trị viên hệ thống, kiểm tra định kỳ tình trạng các dịch vụ và cung cấp nhật ký, cấu hình tác nhân và báo cáo ngày cho trang giám sát. Mô-đun báo cáo hiện thực biểu đồ tuần tự S7 (mục 4.5.7), dùng LLM chấm một mẫu câu trả lời chọn ngẫu nhiên nhưng cố định theo ngày, và đọc bản ghi từ Dịch vụ Nhật ký cuộc gọi thay vì từ CloudWatch Logs. Trên trang giám sát, mục "Báo cáo ngày" hiển thị các nhóm chỉ số, các câu trả lời bị chấm sai và xu hướng 7 ngày (Hình C.15, Hình C.16). Dữ liệu trong hai hình lấy từ một tài khoản thử nghiệm ngày 18/10/2026, chỉ để minh họa và không dùng cho đánh giá ở Chương 6; dù vậy, các câu bị chấm sai đã giúp phát hiện và sửa hai lỗi thực tế.
 
 ### 5.4.4. Tích hợp dịch vụ bản đồ
 
@@ -121,19 +121,25 @@ Lỗi dịch vụ bản đồ không làm dừng nghiệp vụ (NFR-04): khi kh�
 
 ## 5.5. Hiện thực ứng dụng tài xế
 
-Ứng dụng tài xế hiện thực thiết kế ở mục 4.8 dưới thương hiệu Czen. Hình 5.1 trình bày màn hình chào, màn hình đăng nhập và màn hình bản đồ có lộ trình tối ưu cùng thẻ điểm dừng kế tiếp.
+Ứng dụng tài xế hiện thực thiết kế ở mục 4.8 dưới thương hiệu Czen; mã màn hình trong chú thích (D, A, S) trùng với sơ đồ luồng màn hình ở Hình 4.13. Hình 5.1 trình bày màn hình chào, trang chủ có bản đồ cùng thẻ điểm dừng kế tiếp, và tab Chuyến với lộ trình tối ưu.
 
-![Hình 5.1|row=4.6](thesis_screenshots/landing.jpg;thesis_screenshots/login.jpg;thesis_screenshots/map.jpg)
+![Hình 5.1|row=4.6](../../design/screens/driver/D01_landing.jpg;../../design/screens/driver/D04_home_map.jpg;../../design/screens/driver/D06_trips.jpg)
 
-**Hình 5.1.** Ứng dụng tài xế: (a) màn hình chào, (b) đăng nhập, (c) bản đồ sau khi bật trạng thái hoạt động
+**Hình 5.1.** Ứng dụng tài xế: (a) D01 màn hình chào, (b) D04 trang chủ có bản đồ, (c) D06 tab Chuyến với lộ trình tối ưu
 
-Bảng mời nhận chuyến toàn màn hình có cước ước tính, vòng đếm ngược 30 giây cùng hai nút "Từ chối" và "Nhận chuyến" (Hình C.9); thời hạn được nâng từ 20 lên 30 giây vì việc vào phòng thoại trước khi trợ lý đọc chuyến có lúc mất 10–16 giây. Khung trò chuyện có một thanh nhập liệu gồm nút micro và nút Czen; tài xế chạm nút Czen để bắt đầu hoặc kết thúc phiên. Câu gợi ý nhanh và bản ghi hội thoại được minh họa ở Hình 5.2.
+Hình 5.2 ghi lại một lượt nhận chuyến thật bằng giọng nói. Bảng mời nhận chuyến toàn màn hình có cước ước tính, vòng đếm ngược 30 giây cùng hai nút "Từ chối" và "Nhận chuyến" (Hình 5.2a); thời hạn được nâng từ 20 lên 30 giây vì việc vào phòng thoại trước khi trợ lý đọc chuyến có lúc mất 10–16 giây. Trợ lý đọc chuyến và tài xế nhận bằng lời (Hình 5.2b). Khi tài xế báo đã đến điểm đón lúc còn cách 1,9 km, hệ thống từ chối theo quy tắc 200 m (Hình 5.2c). Khung trò chuyện có một thanh nhập liệu gồm nút micro và nút Czen; tài xế chạm nút Czen để bắt đầu hoặc kết thúc phiên.
 
-![Hình 5.2|row=4.6](thesis_screenshots/trolyczen1.jpg;thesis_screenshots/trolyaidangketnoi.jpg)
+![Hình 5.2|row=4.6](../../design/screens/driver/D20_trip_offer_sheet.jpg;../../design/screens/driver/D21_accept_trip_by_voice.jpg;../../design/screens/driver/D21c_rule_200m.jpg)
 
-**Hình 5.2.** Phiên trợ lý giọng nói: (a) tài xế chọn câu gợi ý nhanh, trợ lý đang xử lý; (b) hội thoại tra cứu lịch trình trong ngày
+**Hình 5.2.** Nhận chuyến bằng giọng nói: (a) D20 bảng mời nhận chuyến, (b) D21 trợ lý đọc chuyến và tài xế nhận bằng lời, (c) quy tắc 200 m từ chối báo đã đến khi còn xa điểm đón
 
-Màn hình cài đặt trợ lý cho phép chọn ngôn ngữ, chế độ gọi khách mặc định và bán kính nhắc khách. Từ khóa đánh thức được nhận dạng trên thiết bị bằng thư viện Vosk; khi nhận ra từ khóa, ứng dụng mở phiên giống như khi tài xế chạm nút Czen. Các ảnh giao diện chính khác được trình bày ở Phụ lục C.
+Màn hình cài đặt trợ lý cho phép chọn ngôn ngữ, chế độ gọi khách mặc định và bán kính nhắc khách. Từ khóa đánh thức được nhận dạng trên thiết bị bằng thư viện Vosk; khi nhận ra từ khóa, ứng dụng mở phiên giống như khi tài xế chạm nút Czen.
+
+Hai trang web dùng chung bảng màu với ứng dụng tài xế (Hình 5.3). Trên trang điều phối, điều phối viên lọc chuyến theo trạng thái, gán tài xế và gửi lời mời; trên trang giám sát, quản trị viên hệ thống xem từng lượt của một phiên: lời nói, yêu cầu gửi LLM, công cụ được gọi và độ trễ theo chặng. Các ảnh giao diện khác được trình bày ở Phụ lục C.
+
+![Hình 5.3|row=7.4](../../design/screens/dispatcher/A02_trip_board.jpg;../../design/screens/sysadmin/S08_traces.jpg)
+
+**Hình 5.3.** Trang web: (a) A02 bảng chuyến của điều phối viên, (b) S08 hội thoại và prompt trên trang giám sát
 
 ## 5.6. Triển khai trên AWS
 

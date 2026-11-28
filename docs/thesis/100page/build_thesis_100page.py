@@ -272,24 +272,19 @@ _DESIGN = "../../design/screens/"
 APPENDIX_C_FIGURES = [
     (_DESIGN + p, f"Hình C.{i}. {c}")
     for i, (p, c) in enumerate([
-        ("driver/D01_landing.jpg", "D01 – Màn hình chào."),
         ("driver/D02_login.jpg", "D02 – Đăng nhập."),
-        ("driver/D04_home_map.jpg", "D04 – Trang chủ: bản đồ, trạng thái, điểm dừng kế tiếp."),
+        ("driver/D03_register.jpg", "D03 – Đăng ký tài xế."),
         ("driver/D05_home_navigation.jpg", "D05 – Dẫn đường từng bước."),
-        ("driver/D06_trips.jpg", "D06 – Chuyến: lộ trình tối ưu và thẻ chuyến."),
+        ("driver/D07_add_trip.jpg", "D07 – Thêm chuyến vãng lai."),
         ("driver/D08_earnings.jpg", "D08 – Thu nhập theo kỳ."),
         ("driver/D09_profile.jpg", "D09 – Cá nhân và chỉ số vận hành."),
         ("driver/D10_assistant_settings.jpg", "D10 – Cài đặt trợ lý."),
-        ("driver/D20_trip_offer_sheet.jpg", "D20 – Bảng mời nhận chuyến."),
-        ("driver/D21_accept_trip_by_voice.jpg", "D21 – Nhận chuyến bằng giọng nói."),
         ("driver/D21b_qa_and_status.jpg", "D21 – Hỏi đáp số chuyến, thu nhập."),
-        ("driver/D21c_rule_200m.jpg", "D21 – Quy tắc 200 m từ chối báo đã đến."),
-        ("dispatcher/A02_trip_board.jpg", "A02 – Trang điều phối: bảng chuyến, lọc trạng thái, gán tài xế."),
+        ("driver/D21d_arrived_after_moving.jpg", "D21 – Báo đã đến sau khi tới điểm đón."),
         ("dispatcher/A04_create_trip.jpg", "A04 – Trang điều phối: tạo chuyến từ yêu cầu của khách."),
         ("dispatcher/A03_live_map.jpg", "A03 – Trang điều phối: bản đồ tài xế trực tuyến."),
         ("dispatcher/A07_call_logs.jpg", "A07 – Trang điều phối: nhật ký cuộc gọi kèm tóm tắt."),
         ("sysadmin/S02_overview.jpg", "S02 – Trang giám sát: tình trạng sáu dịch vụ."),
-        ("sysadmin/S08_traces.jpg", "S08 – Trang giám sát: từng lượt hội thoại, prompt và độ trễ."),
         ("sysadmin/S07_logs.jpg", "S07 – Trang giám sát: log theo dịch vụ và phòng."),
         ("sysadmin/S06_daily_report.jpg", "S06 – Trang giám sát: báo cáo vận hành ngày."),
         ("../../docs/thesis/thesis_screenshots/superadmin/baocaongay_xuhuong.png",
@@ -301,7 +296,7 @@ APPENDIX_C_FIGURES = [
 APPENDIX_C_PHONE = [(p, c) for p, c in APPENDIX_C_FIGURES if "/driver/" in p]
 APPENDIX_C_WEB = [(p, c) for p, c in APPENDIX_C_FIGURES if "/driver/" not in p]
 APPENDIX_C_BACKUP_LINK = (
-    "Phụ lục này in 20 màn hình tiêu biểu (21 ảnh); mã màn hình (D, A, S) trùng với sơ đồ luồng màn hình ở Hình 4.13. "
+    "Phụ lục này in thêm các màn hình không có trong thân bài (Hình 5.1 đến Hình 5.3); mã màn hình (D, A, S) trùng với sơ đồ luồng màn hình ở Hình 4.13. "
     "Đủ 43 màn hình ở độ phân giải gốc và sơ đồ luồng của bốn nhóm người sử dụng nằm trong thư mục design "
     "của kho mã nguồn (https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/tree/master/design) "
     "và trên Figma (https://www.figma.com/design/LpzMSR0au7GgBAxSu5NkZ7)."
