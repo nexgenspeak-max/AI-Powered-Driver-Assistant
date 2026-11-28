@@ -1057,6 +1057,27 @@ def add_bookmark(paragraph: Paragraph, name: str, bookmark_id: int) -> None:
     p.append(end)
 
 
+def wrap_runs_in_external_link(paragraph: Paragraph, url: str) -> None:
+    """Make a table cell that holds a bare URL clickable. The visible text keeps its
+    zero-width break points so it wraps inside the cell, while the link target is the
+    clean URL, so clicking it never carries those invisible characters."""
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    r_id = paragraph.part.relate_to(url, RT.HYPERLINK, is_external=True)
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+    hyperlink.set(qn("w:history"), "1")
+    for run in list(paragraph.runs):
+        rPr = run._r.get_or_add_rPr()
+        color = OxmlElement("w:color")
+        color.set(qn("w:val"), "0563C1")
+        rPr.append(color)
+        u = OxmlElement("w:u")
+        u.set(qn("w:val"), "single")
+        rPr.append(u)
+        hyperlink.append(run._r)
+    paragraph._p.append(hyperlink)
+
+
 def add_internal_hyperlink(paragraph: Paragraph, bookmark: str, text: str) -> None:
     """Hyperlink to a bookmark inside the same document."""
     hyperlink = OxmlElement("w:hyperlink")
@@ -1626,6 +1647,8 @@ def build() -> Path:
                         p.paragraph_format.keep_with_next = True   # hàng tiêu đề không rời hàng đầu
                     for run in p.runs:
                         set_run_font(run, TABLE_PT, bold=(r_idx == 0))
+                    if r_idx > 0 and re.fullmatch(r"https?://\S+", val.strip()):
+                        wrap_runs_in_external_link(p, val.strip())
         return table
 
     def add_paragraph_with_cite_links(text: str):
