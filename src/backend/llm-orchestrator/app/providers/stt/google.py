@@ -1,4 +1,5 @@
 import logging
+import os
 
 from app.config.settings import Settings
 from app.providers.google_cloud import (
@@ -45,7 +46,12 @@ def stt_plugin_kwargs(settings: Settings) -> dict:
         "keywords": list(_VI_KEYWORDS),
     }
     if model == "chirp_3":
-        kwargs["endpointing_sensitivity"] = "ENDPOINTING_SENSITIVITY_SUPERSHORT"
+        # GOOGLE_STT_ENDPOINTING=short|standard relaxes it for speakers who
+        # pause mid-sentence (SUPERSHORT splits one sentence into two finals).
+        level = os.environ.get("GOOGLE_STT_ENDPOINTING", "supershort").strip().upper() or "SUPERSHORT"
+        if level not in ("SUPERSHORT", "SHORT", "STANDARD"):
+            level = "SUPERSHORT"
+        kwargs["endpointing_sensitivity"] = f"ENDPOINTING_SENSITIVITY_{level}"
     apply_google_credentials(kwargs, settings)
     return kwargs
 

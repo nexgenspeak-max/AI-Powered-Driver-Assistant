@@ -28,3 +28,15 @@ def test_en_keeps_multilingual_turn_detector(model_cls):
     assert opts["turn_detection"] is instance
     model_cls.assert_called_once_with()
 
+
+
+def test_vn_endpointing_window_can_be_relaxed_by_env(monkeypatch):
+    monkeypatch.setenv("TURN_MIN_DELAY", "0.7")
+    monkeypatch.setenv("TURN_MAX_DELAY", "1.4")
+    opts = turn_handling_for_lang("vn")
+    assert opts["endpointing"] == {"min_delay": 0.7, "max_delay": 1.4}
+
+
+def test_bad_endpointing_env_falls_back_to_default(monkeypatch):
+    monkeypatch.setenv("TURN_MIN_DELAY", "abc")
+    assert turn_handling_for_lang("vn")["endpointing"]["min_delay"] == 0.25

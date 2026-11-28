@@ -11,6 +11,7 @@ Room name conventions (set by trip-service):
 import asyncio
 import json
 import logging
+import os
 import re
 import time
 import traceback
@@ -93,6 +94,15 @@ def _first_participant_identity(ctx: JobContext) -> str | None:
     return None
 
 
+def _env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name, "").strip()
+    try:
+        return float(raw) if raw else default
+    except ValueError:
+        logger.warning("ignoring %s=%r (not a number)", name, raw)
+        return default
+
+
 def turn_handling_for_lang(lang: str) -> dict:
     """Turn-taking options LiveKit actually honors.
 
@@ -106,7 +116,12 @@ def turn_handling_for_lang(lang: str) -> dict:
         # Tighter than 0.35/0.8 — live eou≈0.96s + Luna TTFT blew the 2s bar
         # on voice even with preemptive generation. Shorter endpointing starts
         # LLM earlier while the driver is still finishing the last word.
-        "endpointing": {"min_delay": 0.25, "max_delay": 0.55},
+        # TURN_MIN_DELAY / TURN_MAX_DELAY override the window, e.g. 0.7/1.4
+        # for natural speech with mid-sentence pauses (demo recording).
+        "endpointing": {
+            "min_delay": _env_float("TURN_MIN_DELAY", 0.25),
+            "max_delay": _env_float("TURN_MAX_DELAY", 0.55),
+        },
         "preemptive_generation": {"enabled": True, "preemptive_tts": True},
         # LiveKit default false_interruption_timeout is 2.0s — that pause
         # alone is already the voice bar when the driver talks over TTS.

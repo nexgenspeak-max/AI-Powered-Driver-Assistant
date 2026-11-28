@@ -70,3 +70,13 @@ def test_chirp_3_asia_location_is_coerced_to_us_for_vi():
     kwargs = stt_plugin_kwargs(settings)
     assert kwargs["location"] == "us"
     assert kwargs["endpointing_sensitivity"] == "ENDPOINTING_SENSITIVITY_SUPERSHORT"
+
+
+def test_chirp_3_endpointing_can_be_relaxed_by_env(monkeypatch):
+    from app.providers.stt.google import stt_plugin_kwargs
+
+    monkeypatch.setenv("GOOGLE_STT_ENDPOINTING", "short")
+    settings = Settings(google_stt_model="chirp_3", google_stt_location="", stt_language="vi-VN")
+    assert stt_plugin_kwargs(settings)["endpointing_sensitivity"] == "ENDPOINTING_SENSITIVITY_SHORT"
+    monkeypatch.setenv("GOOGLE_STT_ENDPOINTING", "bogus")
+    assert stt_plugin_kwargs(settings)["endpointing_sensitivity"] == "ENDPOINTING_SENSITIVITY_SUPERSHORT"
