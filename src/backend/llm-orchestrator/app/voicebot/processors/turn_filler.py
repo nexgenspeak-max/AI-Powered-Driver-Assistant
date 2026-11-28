@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import random
 import time
 from typing import Any
 
@@ -38,10 +39,27 @@ _STALE_USER_STOP_S = 30.0
 
 FILLER_VN = "Đợi mình một chút…"
 FILLER_EN = "One moment…"
+# Rotated so the driver does not hear the same line on every slow turn.
+# Neutral on purpose: no trip/customer words, since the filler plays before
+# the agent knows what the answer will be.
+FILLERS_VN = (FILLER_VN, "Để mình xem nhé…", "Mình kiểm tra ngay…", "Ừm, chờ mình xíu…", "Mình xem liền đây…")
+FILLERS_EN = (FILLER_EN, "Let me check…", "Just a second…", "Checking now…", "Bear with me…")
+_LAST_KEY = "_turn_filler_last"
 
 
-def filler_phrase(lang: str) -> str:
-    return FILLER_EN if lang == "en" else FILLER_VN
+def filler_phrases(lang: str) -> tuple[str, ...]:
+    return FILLERS_EN if lang == "en" else FILLERS_VN
+
+
+def filler_phrase(lang: str, userdata: dict | None = None) -> str:
+    """Pick a filler; with ``userdata`` it never repeats the previous one."""
+    phrases = filler_phrases(lang)
+    if not isinstance(userdata, dict):
+        return phrases[0]
+    last = userdata.get(_LAST_KEY)
+    choice = random.choice([p for p in phrases if p != last] or list(phrases))
+    userdata[_LAST_KEY] = choice
+    return choice
 
 
 def filler_wait_s(
@@ -72,6 +90,7 @@ def _prewarm_filler_audio(session: Any, userdata: dict, lang: str) -> None:
     cache = userdata.setdefault(_AUDIO_KEY, {})
     if lang in cache:
         return
+    # cache[lang] maps phrase -> frames; filled phrase by phrase.
     tts = getattr(session, "tts", None)
     synthesize = getattr(tts, "synthesize", None)
     if not callable(synthesize):
@@ -80,15 +99,16 @@ def _prewarm_filler_audio(session: Any, userdata: dict, lang: str) -> None:
 
     async def _run() -> None:
         try:
-            frames = [ev.frame async for ev in synthesize(filler_phrase(lang))]
+            ready: dict[str, list] = {}
+            cache[lang] = ready
+            for phrase in filler_phrases(lang):
+                frames = [ev.frame async for ev in synthesize(phrase)]
+                if frames:
+                    ready[phrase] = frames
         except Exception:
             logger.warning("turn_filler prewarm failed", exc_info=True)
-            cache.pop(lang, None)
-            return
-        if frames:
-            cache[lang] = frames
-        else:
-            cache.pop(lang, None)
+            if not cache.get(lang):
+                cache.pop(lang, None)
 
     try:
         asyncio.get_running_loop().create_task(_run())
@@ -233,7 +253,7 @@ def schedule_turn_filler(session: Any, *, lang: str, delay_s: float = FILLER_DEL
             )
             return
         cur["spoken"] = True
-        phrase = filler_phrase(lang)
+        phrase = filler_phrase(lang, userdata)
         event(
             "turn_filler",
             ok=True,
@@ -246,7 +266,7 @@ def schedule_turn_filler(session: Any, *, lang: str, delay_s: float = FILLER_DEL
         if not callable(say):
             return
         try:
-            frames = (userdata.get(_AUDIO_KEY) or {}).get(lang)
+            frames = ((userdata.get(_AUDIO_KEY) or {}).get(lang) or {}).get(phrase)
             if frames:
                 result = say(phrase, audio=_replay(frames), allow_interruptions=True)
             else:
@@ -327,7 +347,7 @@ async def inline_turn_filler(
                               duration_ms=waited_ms, inline=True)
                         logger.info("turn_filler lang=%s delay_s=%.2f duration_ms=%.0f inline",
                                     lang, delay_s, waited_ms)
-                        yield filler_phrase(lang) + " "
+                        yield filler_phrase(lang, userdata) + " "
                         # LiveKit's own pattern (examples/voice_agents/flush_llm_node.py):
                         # flush so TTS speaks the filler now instead of waiting for
                         # the rest of the reply text.
@@ -356,7 +376,7 @@ def strip_filler_from_history(chat_ctx: Any) -> None:
     items = getattr(chat_ctx, "items", None)
     if not items:
         return
-    phrases = (FILLER_VN, FILLER_EN)
+    phrases = FILLERS_VN + FILLERS_EN
     for item in items:
         if getattr(item, "role", None) != "assistant":
             continue

@@ -11,6 +11,8 @@ from app.voicebot.processors.turn_filler import (
     FILLER_DELAY_S,
     FILLER_EN,
     FILLER_VN,
+    FILLERS_EN,
+    FILLERS_VN,
     filler_phrase,
     filler_wait_s,
     mark_reply_started,
@@ -118,7 +120,7 @@ async def test_schedule_speaks_filler_once_when_late():
         await asyncio.sleep(0.08)
 
     session.say.assert_called_once()
-    assert session.say.call_args.args[0] == FILLER_EN
+    assert session.say.call_args.args[0] in FILLERS_EN
     fire_calls = [
         c for c in mock_event.call_args_list if c.args and c.args[0] == "turn_filler"
     ]
@@ -139,7 +141,7 @@ async def test_schedule_fires_on_remaining_time_not_a_fresh_two_seconds():
         schedule_turn_filler(session, lang="vn", delay_s=0.2)
         await asyncio.sleep(0.08)
     session.say.assert_called_once()
-    assert session.say.call_args.args[0] == FILLER_VN
+    assert session.say.call_args.args[0] in FILLERS_VN
 
 
 def _queued_handle() -> MagicMock:
@@ -214,16 +216,17 @@ async def test_filler_plays_presynthesized_audio_when_tts_is_available():
     schedule_turn_filler(session, lang="vn", delay_s=0.03)
     await asyncio.sleep(0.1)
 
-    assert synthesized == [FILLER_VN]
-    assert len(said) == 1 and said[0]["text"] == FILLER_VN
+    assert synthesized == list(FILLERS_VN)
+    assert len(said) == 1 and said[0]["text"] in FILLERS_VN
     played = [f async for f in said[0]["audio"]]
     assert played == frames
 
     # Second turn reuses the cached audio instead of synthesizing again.
     schedule_turn_filler(session, lang="vn", delay_s=0.03)
     await asyncio.sleep(0.1)
-    assert synthesized == [FILLER_VN]
+    assert synthesized == list(FILLERS_VN)
     assert len(said) == 2
+    assert said[1]["text"] != said[0]["text"]
 
 
 @pytest.mark.asyncio
@@ -270,7 +273,7 @@ async def test_inline_filler_opens_reply_when_llm_is_silent_at_deadline():
         session, _chunks(["Bạn còn 3 chuyến."], first_delay=0.08), lang="vn", delay_s=0.02)]
     from livekit.agents import FlushSentinel
 
-    assert out[0] == FILLER_VN + " "
+    assert out[0].rstrip() in FILLERS_VN
     assert isinstance(out[1], FlushSentinel)  # TTS speaks the filler at once
     assert out[2:] == ["Bạn còn 3 chuyến."]
 
@@ -293,7 +296,7 @@ async def test_inline_filler_opens_followup_llm_call_when_deadline_already_passe
     session = _stamped_session(seconds_ago=3.0)
     out = [c async for c in inline_turn_filler(
         session, _chunks(["Xong."], first_delay=0.03), lang="en", delay_s=1.5)]
-    assert out[0] == FILLER_EN + " " and out[-1] == "Xong." and len(out) == 3
+    assert out[0].rstrip() in FILLERS_EN and out[-1] == "Xong." and len(out) == 3
 
 
 @pytest.mark.asyncio
@@ -338,3 +341,21 @@ def test_filler_is_stripped_from_assistant_history():
     strip_filler_from_history(ctx)
     assert ctx.items[0].content == ["Bạn còn 3 chuyến."]
     assert ctx.items[1].content == [FILLER_VN]
+
+
+def test_filler_rotates_without_repeating_the_previous_phrase():
+    userdata: dict = {}
+    picks = [filler_phrase("vn", userdata) for _ in range(40)]
+    assert all(p in FILLERS_VN for p in picks)
+    assert all(a != b for a, b in zip(picks, picks[1:]))
+    assert len(set(picks)) > 2
+    for phrase in FILLERS_VN + FILLERS_EN:
+        assert "chuyến" not in phrase.lower() and "trip" not in phrase.lower()
+
+
+def test_strip_filler_removes_any_rotated_phrase():
+    from app.voicebot.processors.turn_filler import strip_filler_from_history
+
+    ctx = SimpleNamespace(items=[SimpleNamespace(role="assistant", content=[FILLERS_VN[2] + " Bạn còn 3 chuyến."])])
+    strip_filler_from_history(ctx)
+    assert ctx.items[0].content == ["Bạn còn 3 chuyến."]

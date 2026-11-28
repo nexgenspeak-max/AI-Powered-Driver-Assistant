@@ -216,7 +216,7 @@ Vòng đời một phiên gồm bốn bước. (1) Khi phòng được tạo, Li
 
 ### 4.6.2. Chuỗi xử lý và câu đệm
 
-Mỗi phát ngôn đi qua chuỗi STT, LLM kèm gọi công cụ và TTS (Hình 4.11). Nếu tới giây 1,6 kể từ lúc tài xế dứt lời mà LLM chưa sinh ra gì, tác nhân mở đầu câu trả lời bằng một câu đệm ngắn như "Đợi mình một chút" rồi nói tiếp nội dung khi có; nếu LLM kịp trả lời trước mốc này thì không có câu đệm. Câu đệm không chứa dữ liệu nghiệp vụ và được phát tối đa một lần mỗi lượt. Ngoài cơ chế chính này, mỗi lượt còn hẹn một câu đệm dự phòng ở mốc 1,8 giây, phát như một lời nói riêng; câu đệm dự phòng tự hủy khi câu đệm chính đã phát hoặc khi câu trả lời đã bắt đầu. Mốc 1,6 giây được chọn để âm thanh của câu đệm tới trước ngưỡng 2 giây của NFR-02 (mục 6.4). Ngữ cảnh phiên và gói ngôn ngữ được nạp sẵn để lượt đầu không bị chậm.
+Mỗi phát ngôn đi qua chuỗi STT, LLM kèm gọi công cụ và TTS (Hình 4.11). Nếu tới giây 1,6 kể từ lúc tài xế dứt lời mà LLM chưa sinh ra gì, tác nhân mở đầu câu trả lời bằng một câu đệm ngắn rồi nói tiếp nội dung khi có. Câu đệm được chọn ngẫu nhiên trong năm câu như "Đợi mình một chút", "Để mình xem nhé", "Mình kiểm tra ngay" và không lặp lại câu vừa dùng, để tài xế không nghe một câu đều đều ở mọi lượt chậm; nếu LLM kịp trả lời trước mốc này thì không có câu đệm. Câu đệm không chứa dữ liệu nghiệp vụ và được phát tối đa một lần mỗi lượt. Ngoài cơ chế chính này, mỗi lượt còn hẹn một câu đệm dự phòng ở mốc 1,8 giây, phát như một lời nói riêng; câu đệm dự phòng tự hủy khi câu đệm chính đã phát hoặc khi câu trả lời đã bắt đầu. Mốc 1,6 giây được chọn để âm thanh của câu đệm tới trước ngưỡng 2 giây của NFR-02 (mục 6.4). Ngữ cảnh phiên và gói ngôn ngữ được nạp sẵn để lượt đầu không bị chậm.
 
 ![Hình 4.11](../diagrams/H4_2_turn_pipeline.png)
 
