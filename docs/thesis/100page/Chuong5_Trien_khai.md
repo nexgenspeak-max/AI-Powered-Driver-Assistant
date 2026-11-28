@@ -181,7 +181,7 @@ Bảng 5.6 đối chiếu quyết định thiết kế ở Chương 4 với vị
 | Chỉ số phiên; sự kiện nhà cung cấp thoại | llm-orchestrator/app/services/session_metrics.py; external-channel-service/src/services/events/ |
 | Báo cáo vận hành ngày (S7) | ops-service/src/services/reports/; super-admin-panel/src/pages/ReportsPage.tsx |
 | Hạ tầng AWS | infra/<dịch vụ>/sam.yaml, infra/llm-orchestrator/cfn.yaml, infra/deploy-all.sh |
-| Giao diện và luồng màn hình theo từng tác nhân (mục 4.8) | design/ (README.md, ảnh màn hình, sơ đồ luồng màn hình) |
+| Giao diện và luồng màn hình theo từng nhóm người sử dụng (mục 4.8) | design/ (README.md, ảnh màn hình, sơ đồ luồng màn hình) |
 
 ## 5.8. Video minh họa và hướng dẫn cài đặt, vận hành
 

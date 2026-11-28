@@ -1,25 +1,25 @@
 # Thiết kế giao diện và luồng màn hình (screen flow)
 
-Thư mục này gom toàn bộ giao diện của hệ thống theo từng tác nhân (actor) trong luận văn
+Thư mục này gom toàn bộ giao diện của hệ thống theo từng nhóm người sử dụng (actor) trong luận văn
 "Phát triển trợ lý AI bằng giọng nói hỗ trợ tài xế xe công nghệ": danh mục màn hình, ảnh chụp
 thật của nguyên mẫu, và sơ đồ luồng màn hình vẽ từ mã nguồn. Tài liệu bổ sung cho Chương 4
-(mục 4.3.2, Bảng 4.4 — các luồng hành vi theo nhóm người sử dụng; mục 4.8, Hình 4.11 — giao diện
-trợ lý) và Phụ lục C (ảnh giao diện chính).
+(mục 4.3.2, Bảng 4.4 — các luồng hành vi theo nhóm người sử dụng; mục 4.8, Hình 4.12 — giao diện
+trợ lý, Hình 4.13 — luồng màn hình tài xế) và Phụ lục C (ảnh giao diện chính).
 
 ```
 design/
 ├── README.md                 tệp này
 ├── gen_screen_flows.py       sinh sơ đồ luồng màn hình (draw.io → PNG)
-├── flows/                    screen_flow_<tác nhân>.drawio và .png
+├── flows/                    screen_flow_<nhóm>.drawio và .png
 └── screens/
     ├── driver/               Dxx_*.jpg — ứng dụng tài xế
-    ├── dispatcher/           Axx_*.png — trang quản trị (điều phối viên)
-    └── sysadmin/             Sxx_*.png — trang giám sát (quản trị viên hệ thống)
+    ├── dispatcher/           Axx_*.jpg — trang quản trị (điều phối viên)
+    └── sysadmin/             Sxx_*.jpg — trang giám sát (quản trị viên hệ thống)
 ```
 
-## Tác nhân và giao diện
+## Nhóm người sử dụng và giao diện
 
-| Tác nhân | Giao diện | Mã nguồn | Mã màn hình |
+| Nhóm người sử dụng | Giao diện | Mã nguồn | Mã màn hình |
 |---|---|---|---|
 | Tài xế | Ứng dụng di động (React Native, Expo Router) và giọng nói | `src/frontend/driver-app` | D01–D21 |
 | Điều phối viên | Trang quản trị web (React, Vite) | `src/frontend/admin-panel` | A01–A07 |
@@ -29,11 +29,11 @@ design/
 Khách hàng đặt xe qua tổng đài; điều phối viên tạo chuyến trên trang quản trị. Sau đó khách
 chỉ tương tác qua điện thoại thường, nên "giao diện" của khách là luồng cuộc gọi và tin nhắn
 (mục 4 bên dưới). Kho mã còn có `customer-app` và `customer-web` (khách tự đặt xe, phòng
-`customer-…`, Bảng 4.7); hai ứng dụng này nằm ngoài phạm vi luận văn nên không được liệt kê.
+`customer-…`, Bảng 4.8); hai ứng dụng này nằm ngoài phạm vi luận văn nên không được liệt kê.
 Các màn hình chỉ dùng khi phát triển (`dev-login`, `dev-say`, `map-preview`, `tabbar-preview`)
 cũng không được liệt kê.
 
-Quy ước mã: chữ cái là tác nhân (D tài xế, A điều phối viên, S quản trị viên hệ thống, C khách
+Quy ước mã: chữ cái là nhóm người sử dụng (D tài xế, A điều phối viên, S quản trị viên hệ thống, C khách
 hàng); hậu tố `b`, `c` là ảnh thứ hai của cùng màn hình; hậu tố `a`, `b` sau mã ở cột "Hộp thoại"
 là hộp thoại hoặc ngăn kéo trên trang đó. Thông tin định danh trong ảnh thuộc tài khoản thử
 nghiệm nội bộ; số điện thoại của khách đã được làm mờ.
