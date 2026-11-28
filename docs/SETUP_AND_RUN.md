@@ -2,7 +2,7 @@
 
 Tài liệu này hướng dẫn dựng lại toàn bộ hệ thống trợ lý giọng nói cho tài xế trên một máy macOS sạch,
 từ cài công cụ tới phiên hội thoại đầu tiên. Video "Cài đặt và chạy hệ thống"
-(https://youtu.be/CcioqxP8f0I, tệp `video/czen_cai_dat_va_chay.mp4`, xem [`video/README.md`](video/README.md))
+(https://youtu.be/asnaeHi93qI, tệp `video/czen_cai_dat_va_chay.mp4`, xem [`video/README.md`](video/README.md))
 quay theo đúng thứ tự các mục dưới đây.
 
 Phạm vi: 6 dịch vụ backend, `admin-panel` (điều phối viên), `super-admin-panel` (vận hành) và
