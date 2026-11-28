@@ -6,6 +6,10 @@ thật của nguyên mẫu, và sơ đồ luồng màn hình vẽ từ mã ngu�
 (mục 4.3.2, Bảng 4.4 — các luồng hành vi theo nhóm người sử dụng; mục 4.8, Hình 4.12 — giao diện
 trợ lý, Hình 4.13 — luồng màn hình tài xế) và Phụ lục C (ảnh giao diện chính).
 
+**Xem trên Figma:** https://www.figma.com/design/LpzMSR0au7GgBAxSu5NkZ7 — cùng bộ ảnh màn hình và
+bốn sơ đồ luồng, xếp theo nhóm người sử dụng và gắn mã màn hình (D, A, S). Ảnh trong Figma là ảnh
+chụp nguyên mẫu, không phải lớp thiết kế chỉnh sửa được; nguồn gốc vẫn là các tệp trong thư mục này.
+
 ```
 design/
 ├── README.md                 tệp này
