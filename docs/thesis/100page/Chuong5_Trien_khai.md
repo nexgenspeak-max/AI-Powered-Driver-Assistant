@@ -187,7 +187,7 @@ Bảng 5.6 đối chiếu quyết định thiết kế ở Chương 4 với vị
 | Chỉ số phiên; sự kiện nhà cung cấp thoại | llm-orchestrator/app/services/session_metrics.py; external-channel-service/src/services/events/ |
 | Báo cáo vận hành ngày (S7) | ops-service/src/services/reports/; super-admin-panel/src/pages/ReportsPage.tsx |
 | Hạ tầng AWS | infra/<dịch vụ>/sam.yaml, infra/llm-orchestrator/cfn.yaml, infra/deploy-all.sh |
-| Giao diện và luồng màn hình theo từng nhóm người sử dụng (mục 4.8) | design/ (README.md, ảnh màn hình, sơ đồ luồng màn hình) |
+| Giao diện và luồng màn hình theo từng nhóm người sử dụng (mục 4.8) | design/ (README.md, ảnh màn hình, sơ đồ luồng màn hình); bản xem trên Figma: https://www.figma.com/design/LpzMSR0au7GgBAxSu5NkZ7 |
 
 ## 5.8. Video minh họa và hướng dẫn cài đặt, vận hành
 
@@ -201,6 +201,7 @@ Bảng 5.7 dẫn tới các video và tài liệu đi kèm luận văn. Video mi
 | Video 2. Hướng dẫn sử dụng (10 phút) | Các thao tác chính của tài xế: nhận chuyến, hỏi đáp, quy tắc 200 m, dẫn đường và gọi nhắc khách, thu nhập; bảng điều phối và trang vận hành | https://youtu.be/2lrMi-UO1QY |
 | Video 3. Cài đặt và chạy hệ thống (6 phút) | Công cụ, mã nguồn, phụ thuộc, tệp môi trường; bảng DynamoDB; khởi động từng dịch vụ bằng launcher và kiểm tra sức khỏe; trang giám sát (6/6 dịch vụ hoạt động) và trang điều phối; ứng dụng tài xế trên iOS Simulator; phiên trợ lý kiểm thử khói và bản ghi; dừng hệ thống | https://youtu.be/asnaeHi93qI |
 | Video 4. Demo tương tác bằng giọng nói thật (8 phút) | Tài xế nói trực tiếp với trợ lý: bật, tắt nhận chuyến; nhận chuyến bằng lời; hỏi đáp; hệ thống tự gọi nhắc khách khi còn 1 km; quy tắc 200 m; trợ lý gọi điện thoại thật cho khách; hoàn thành chuyến, thu nhập; trang điều phối và nhật ký cuộc gọi | https://youtu.be/fMdNHyvYEnI |
+| Thiết kế giao diện và luồng màn hình | 43 màn hình của ứng dụng tài xế, trang điều phối và trang giám sát cùng sơ đồ luồng màn hình của bốn nhóm người sử dụng (mục 4.8) | https://www.figma.com/design/LpzMSR0au7GgBAxSu5NkZ7 |
 | Hướng dẫn cài đặt và vận hành | Cài đặt môi trường (Node.js, Python, khóa dịch vụ bên ngoài); tạo bảng DynamoDB và tài khoản thử nghiệm; lệnh khởi động từng dịch vụ; trang giám sát hiển thị tình trạng toàn bộ dịch vụ | https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/blob/master/docs/SETUP_AND_RUN.md |
 
 ## Kết luận chương
