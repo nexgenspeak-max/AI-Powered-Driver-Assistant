@@ -1,10 +1,10 @@
 # Chapter 5. Implementation
 
-This chapter presents how the design in Chapter 4 is realized as a prototype: the technologies and the organization of the source code (Sections 5.1, 5.2), the conversation service (Section 5.3), the five business services (Section 5.4), the driver app (Section 5.5), the AWS infrastructure together with the actual deployment status (Section 5.6), a table mapping each design decision to its location in the source code (Section 5.7), and the demonstration videos together with the installation and operation documents (Section 5.8). The chapter only states the implementation points that affect the evaluation results in Chapter 6; the remaining details are in the source code repository.
+This chapter presents how the design in Chapter 4 is realized as a prototype: the technologies and the organization of the source code (Sections 5.1, 5.2), the conversation service (Section 5.3), the five business services (Section 5.4), the driver app (Section 5.5), the AWS infrastructure together with the actual deployment status (Section 5.6), a table mapping each design decision to its location in the source code (Section 5.7) and the demonstration videos together with the installation and operation documents (Section 5.8). The chapter describes only the implementation aspects that affect the evaluation results in Chapter 6; the remaining details are in the source code repository.
 
 ## 5.1. Technologies Used
 
-Technologies are chosen according to the role of each architectural layer (Table 5.1); the STT, LLM and TTS providers are declared through configuration (Section 5.3.4), so they can be changed without modifying the architecture.
+The technologies are chosen according to the role of each architectural layer (Table 5.1); the STT, LLM and TTS providers are declared through configuration (Section 5.3.4), so they can be changed without modifying the architecture.
 
 **Table 5.1.** Technologies used by architectural layer
 
@@ -16,7 +16,7 @@ Technologies are chosen according to the role of each architectural layer (Table
 | Real-time communication | LiveKit Cloud (WebRTC, SIP); Twilio (SIP trunk, SMS) | Conversation rooms; outbound calls to the telephone network |
 | Maps | Goong Maps API; Google Maps Platform | Addresses, routes, ETA, distance matrix |
 | Data | Amazon DynamoDB; Redis (optional) | Business data; short-term cache |
-| Knowledge retrieval | LlamaIndex, Markdown handbook | Answering how to use the app |
+| Knowledge retrieval | LlamaIndex, Markdown handbook | Answering questions about how to use the app |
 | Infrastructure as code | AWS SAM, CloudFormation, Docker | Defining and deploying AWS resources |
 
 ## 5.2. Source Code Organization
@@ -27,13 +27,13 @@ The source code is in the GitHub repository https://github.com/nexgenspeak-max/A
 
 ### 5.3.1. Session Initialization and Room Classification
 
-The agent classifies the session by the room's name and metadata (Table 4.8), then loads the corresponding tool set in both language packs; room names with the old trip prefix are still accepted for backward compatibility. For a driver session, the agent registers the session, plays a fixed greeting, preloads the context and then asks what the driver needs (sequence diagram S2).
+The agent classifies the session by the room's name and metadata (Table 4.8), then loads the corresponding tool set in both language packs; room names with the old "trip" prefix are still accepted for backward compatibility. For a driver session, the agent registers the session, plays a fixed greeting, preloads the context and then asks what the driver needs (sequence diagram S2).
 
 ### 5.3.2. Turn Processing and Filler Phrases
 
-Every utterance is passed through the LLM together with the set of tools allowed for the session type. The intent recognition module does not call tools but only assigns labels, which are used to remove leftover text fragments at the end of a sentence and to recognize a sentence agreeing to an action awaiting confirmation. The intent-based shortcut branch (calling a tool directly, without going through the LLM) was used in the measurement run of 05–06/09/2026 and has been removed from the source code. The filler phrase (Section 4.6.2) is implemented directly in the response stream: the agent wraps the LLM's text stream, and if no token has arrived by second 1.6 after the driver finishes speaking, it inserts the filler phrase at the beginning and pushes it to TTS immediately, following the pattern LiveKit recommends for playing a short sentence early. The first implementation sent the filler phrase with a separate speak command at second 2; because LiveKit plays only one sentence at a time, this filler phrase was queued behind the pending answer and was almost never played, so after the first measurement run on 15/11/2026 it is no longer the main mechanism (Section 6.4); the code still keeps this separate speak command as a fallback at second 1.8, and in the second measurement run it was triggered 40 times and cancelled 39 times. Filler phrases are filtered out of the conversation history sent to the LLM so that the model does not imitate them.
+Every utterance is passed through the LLM together with the set of tools allowed for the session type. The intent recognition module does not call tools but only assigns labels, which are used to remove leftover text fragments at the end of a sentence and to recognize a sentence agreeing to an action awaiting confirmation. The intent-based shortcut branch (calling a tool directly, without going through the LLM) was used in the measurement run of 05–06/09/2026 and has been removed from the source code. The filler phrase (Section 4.6.2) is implemented directly in the response stream: the agent wraps the LLM's text stream, and if no token has arrived 1.6 s after the driver finishes speaking, it inserts the filler phrase at the beginning and pushes it to TTS immediately, following the pattern LiveKit recommends for playing a short sentence early. The first implementation sent the filler phrase with a separate speak command at the 2 s mark; because LiveKit plays only one sentence at a time, this filler phrase was queued behind the pending answer and was almost never played, so after the first measurement run on 15/11/2026 it is no longer the main mechanism (Section 6.4); the code still keeps this separate speak command as a fallback at the 1.8 s mark, and in the second measurement run it was triggered 40 times and canceled 39 times. Filler phrases are filtered out of the conversation history sent to the LLM so that the model does not imitate them.
 
-Because a call to the customer cannot be undone, in addition to the two-step confirmation mechanism the system also has a blocking layer. This layer was added after, in a test session on 18/10/2026, the sentence "Ok.", which was a reply to a different topic, triggered a call: the customer call tool runs only when the driver has just clearly stated the intent to call or has just agreed to the pending action; the pending action is cancelled after 30 seconds or when the driver changes the topic. The driver can cancel the call with the Czen button; in agent-call mode, the cancel command is sent over a separate data channel.
+Because a call to the customer cannot be undone, in addition to the two-step confirmation mechanism the system also has a blocking layer. This layer was added after the utterance "Ok.", which was a reply to a different topic, triggered a call in a test session on 18/10/2026: the customer call tool runs only when the driver has just clearly stated the intent to call or has just agreed to the pending action; the pending action is canceled after 30 seconds or when the driver changes the topic. The driver can cancel the call with the Czen button; in agent-call mode, the cancel command is sent over a separate data channel.
 
 ### 5.3.3. Calling Business APIs
 
@@ -46,10 +46,10 @@ All data operations go through a single API-calling module; this module applies 
 | Speech recognition | "Nhắn cho khách là 15 phút nữa tôi đến đón." (Text the customer that I will pick them up in 15 minutes.); end of utterance detected after 1.54 s |
 | LLM | Chooses the SMS sending tool; first token after 3.48 s |
 | Business API call | SMS could not be forwarded, returns code 503 after 1.31 s |
-| Error handling in the tool | Catches the HTTP error, logs it, returns a prepared sentence |
+| Error handling in the tool | Catches the HTTP error, logs it, returns a predefined sentence |
 | Speech synthesis, session continues | "Không thể gửi tin nhắn lúc này. Vui lòng thử lại." (Unable to send the message right now. Please try again.); first audio after 0.17 s |
 
-Questions about how to use the app are answered with the answer_app_faq tool: this tool retrieves the relevant passage in the Markdown handbook with LlamaIndex and then summarizes it into one sentence; the vector index is automatically rebuilt when the handbook changes.
+Questions about how to use the app are answered with the answer_app_faq tool: this tool retrieves the relevant passage from the Markdown handbook with LlamaIndex and then summarizes it into one sentence; the vector index is automatically rebuilt when the handbook changes.
 
 ### 5.3.4. AI Provider Abstraction Layer and Fallback
 
@@ -61,11 +61,11 @@ The current configuration uses ElevenLabs (model eleven_v4_turbo, Southern femal
 
 ### 5.3.5. Silence Handling and Session End
 
-The agent handles silence according to Table 4.9; the 15-second threshold is raised to 60 seconds when the driver turns off the microphone to type text. The transcript and summary are sent to the Call Records Service with a timeout of 10 seconds and a limited number of retries; a sending error does not interrupt the session (sequence diagram S6).
+The agent handles silence according to Table 4.9; the 15-second threshold is raised to 60 seconds when the driver turns off the microphone to type text. The transcript and summary are sent to the Call Records Service with a timeout of 10 seconds and a limited number of retries; an error while sending does not interrupt the session (sequence diagram S6).
 
 ### 5.3.6. Session Quality Metrics
 
-Each session has its own metrics collector serving the daily operations report (FR-O01), which records the latency of each turn, HTTP calls, filler phrases, fallback switches, errors and tool results. The aggregate (number of turns, mean, P50, P95, tools and errors by name, number of fallbacks) and the per-turn latencies are sent along with the transcript, so the P95 of the whole day is computed directly over all turns of that day.
+Each session has its own metrics collector, which serves the daily operations report (FR-O01) and records the latency of each turn, HTTP calls, filler phrases, fallback switches, errors and tool results. The aggregate (number of turns, mean, P50, P95, tools and errors by name, number of fallbacks) and the per-turn latencies are sent along with the transcript, so the P95 of the whole day is computed directly over all turns of that day.
 
 ## 5.4. Implementation of the Backend Services
 
@@ -82,7 +82,7 @@ This service holds the master copy of the trip data and also initiates voice ses
 | Calls, messages | Call the customer, end background calls, look up the latest call, send SMS |
 | Earnings, status, reminders | Earnings today and by period; turn trip acceptance on/off; create reminders |
 
-Statuses that require the driver to be on site (arrived at the pickup point, picked up, completed) are recorded only when the driver's latest GPS position is no more than 200 m from the pickup point (for the completed status, the distance is measured to the drop-off point instead); this rule is applied even when the agent updates on behalf of the driver. Outside this radius, the API returns code 409 together with the remaining distance; only the customer call operation is still allowed.
+Statuses that require the driver to be on site (arrived at the pickup point, picked up, completed) are recorded only when the driver's latest GPS position is no more than 200 m from the pickup point (for the completed status, the distance is measured to the drop-off point instead); this rule is applied even when the agent updates the status on behalf of the driver. Outside this radius, the API returns code 409 together with the remaining distance; only the customer call operation is still allowed.
 
 The service also reminds the customer when the driver is about to arrive: if the driver has turned this option on and has just entered the chosen radius (500 m to 3 km, default 1 km) around the first stop of the optimized route, the service opens a background call to the customer (once per trip) and calls again at most twice, 60 seconds apart, if the customer does not answer.
 
@@ -113,7 +113,7 @@ The Operations Monitoring Service, intended only for the system administrator, p
 
 ### 5.4.4. Map Service Integration
 
-In the backend, only the Trip and Dispatch Service calls the external map services (Figure 4.1). The driver app only loads the base map layer directly from Goong (flow ㉕, Table E.1); address search, directions and the distance matrix all go through the backend (flow ㉓), which has adapters for both Goong and Google Maps Platform. In the experiments, the system used Goong.
+In the backend, only the Trip and Dispatch Service calls the external map services (Figure 4.1). The driver app loads only the base map layer directly from Goong (flow ㉕, Table E.1); address search, directions and the distance matrix all go through the backend (flow ㉓), which has adapters for both Goong and Google Maps Platform. In the experiments, the system used Goong.
 
 The map integration serves four functions: (1) finding and normalizing addresses; (2) getting the route and traffic conditions when a trip is created, stored with the trip for the get_trip_traffic tool (FR-T07); (3) ordering the stops to visit according to the road distance matrix with the nearest-neighbor heuristic, then improving it with 2-opt, under the constraint that the pickup point must come before the drop-off point of the same trip; the result is cached, updated according to the GPS position and shared by the stop card, the Trips tab and the assistant (get_optimal_route, suggest_next_stop, UC16); (4) displaying the map and directions in the app (Figure 5.1c), while the voice assistant does not read turn-by-turn directions (Section 3.5).
 
@@ -133,9 +133,9 @@ Figure 5.2 records a real trip acceptance by voice. The full-screen trip offer s
 
 **Figure 5.2.** Accepting a trip by voice: (a) D20 trip offer sheet, (b) D21 the assistant reads out the trip and the driver accepts by voice, (c) the 200 m rule refuses an arrival report while still far from the pickup point
 
-The assistant settings screen allows choosing the language, the default customer call mode and the customer reminder radius. The wake word is recognized on the device with the Vosk library; when it recognizes the wake word, the app opens a session just as when the driver taps the Czen button.
+The assistant settings screen allows the driver to choose the language, the default customer call mode and the customer reminder radius. The wake word is recognized on the device with the Vosk library; when it recognizes the wake word, the app opens a session just as when the driver taps the Czen button.
 
-The two web pages share the color palette with the driver app (Figure 5.3). On the dispatcher console, the dispatcher filters trips by status, assigns drivers and sends offers; on the monitoring console, the system administrator views each turn of a session: the speech, the request sent to the LLM, the tools called and the latency per stage. The other interface screenshots are presented in Appendix C.
+The two web pages share the driver app's color palette (Figure 5.3). On the dispatcher console, the dispatcher filters trips by status, assigns drivers and sends offers; on the monitoring console, the system administrator views each turn of a session: the speech, the request sent to the LLM, the tools called and the latency per stage. The other interface screenshots are presented in Appendix C.
 
 ![Figure 5.3|row=7.4](../../design/screens/dispatcher/A02_trip_board.jpg;../../design/screens/sysadmin/S08_traces.jpg)
 
@@ -191,7 +191,7 @@ Table 5.6 maps the design decisions in Chapter 4 to their implementation locatio
 
 ## 5.8. Demonstration Videos and Installation and Operation Guides
 
-Table 5.7 links to the videos and documents accompanying the thesis. The demonstration video was recorded on the real system, including a real phone call to the customer, and goes through a complete trip: the driver registers and turns on trip acceptance, the dispatcher creates a trip, the assistant reads out the trip and the driver accepts by voice, questions and answers, navigation, the assistant calls the customer on behalf of the driver, pickup and drop-off of the customer, and then the dispatcher console and the operations console; in the recording, the questions to the assistant were typed instead of spoken. The real voice interaction demo video complements this point: the student speaks directly to the assistant on the driver app, the assistant answers and makes a real phone call to the customer, and the subtitles in the video are taken from the system's conversation log; only the driving segments (simulated GPS position) are fast-forwarded and the waits between turns are cut, while within each question–answer turn the latency is kept unchanged. The user guide video goes through each of the driver's operations. The video on installing and running the system was recorded following exactly the order of the document docs/SETUP_AND_RUN.md, with commands and results actually run on the machine: the tools to install, the source code, dependencies, the environment file, the DynamoDB tables, starting each service with the launcher, checking health and JWT between services, the monitoring console and the dispatcher console at startup, the driver app on iOS Simulator, a smoke-test assistant session together with the session's record, and stopping the system; secret keys and passwords are masked in the video. The document docs/SETUP_AND_RUN.md also contains the table creation commands and a table of common troubleshooting issues; the recording scripts and timestamps of the videos are in the file docs/video/README.md. The four videos are published on YouTube as unlisted for online viewing; the original of each video is stored in the docs/video folder of the source code repository.
+Table 5.7 links to the videos and documents accompanying the thesis. The demonstration video was recorded on the real system, including a real phone call to the customer, and goes through a complete trip: the driver registers and turns on trip acceptance, the dispatcher creates a trip, the assistant reads out the trip and the driver accepts by voice, questions and answers, navigation, the assistant calls the customer on behalf of the driver, pickup and drop-off of the customer, and then the dispatcher console and the operations console; in the recording, the questions to the assistant were typed instead of spoken. The real voice interaction demo video complements this point: the student speaks directly to the assistant on the driver app, the assistant answers and makes a real phone call to the customer, and the subtitles in the video are taken from the system's conversation log; only the driving segments (simulated GPS position) are fast-forwarded and the waits between turns are cut, while within each question–answer turn the latency is kept unchanged. The user guide video goes through each of the driver's operations. The video on installing and running the system was recorded following the exact order of the document docs/SETUP_AND_RUN.md, with commands and results actually run on the machine: the tools to install, the source code, dependencies, the environment file, the DynamoDB tables, starting each service with the launcher, checking health and JWT between services, the monitoring console and the dispatcher console at startup, the driver app on iOS Simulator, a smoke-test assistant session together with the session's record, and stopping the system; secret keys and passwords are masked in the video. The document docs/SETUP_AND_RUN.md also contains the table creation commands and a troubleshooting table for common issues; the recording scripts and timestamps of the videos are in the file docs/video/README.md. The four videos are published on YouTube as unlisted videos for online viewing; the original of each video is stored in the docs/video folder of the source code repository.
 
 **Table 5.7.** Demonstration videos and installation and operation guides
 

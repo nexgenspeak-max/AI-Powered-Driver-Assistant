@@ -6,17 +6,17 @@ Each requirement, use case and criterion has an ID so that it can be traced to l
 
 - **FR** is a functional requirement. The letter after the hyphen indicates the group: T (trips), C (customer communication), W (waiting for pickup), I (incidents), E (earnings), F (usage questions), A (assistant activation), L (conversation session), K (customer), Q (dispatcher), S and O (system administrator).
 - **NFR** is a non-functional requirement, from NFR-01 to NFR-05.
-- **UC** is a use case, **AC** is an acceptance criterion, **CON** is an architectural constraint.
+- **UC** is a use case, **AC** is an acceptance criterion and **CON** is an architectural constraint.
 
 ## 3.1. Requirements Elicitation Method
 
 The requirements were identified in five steps:
 
 1. **User classes and personas** (Section 3.2): divide users into classes, choose the favored class (Wiegers & Beatty, 2013) and describe each class with a persona (Cooper et al., 2014).
-2. **Functional requirements by persona** (Sections 3.3.1 to 3.3.4): each task a user needs to do is a requirement with its own ID (Sommerville, 2016).
-3. **Use cases** (Section 3.3.5): because the ride-hailing business domain is already well understood, use cases are used to model the known requirements; each use case is one task the user wants to complete in full (Cockburn, 2001).
+2. **Functional requirements by persona** (Sections 3.3.1 to 3.3.4): each task that a user needs to perform is a requirement with its own ID (Sommerville, 2016).
+3. **Use cases** (Section 3.3.5): because the ride-hailing business domain is already well understood, use cases serve to model the known requirements; each use case is one task the user wants to complete in full (Cockburn, 2001).
 4. **Non-functional requirements** (Section 3.4): the constraints of the personas and the characteristics of the use cases are specified as quality attribute scenarios following ISO/IEC 25010 and Bass et al. (2021).
-5. **Acceptance criteria** (Table 3.8, Section 3.4.4): the main functional requirements, the five non-functional requirements and the speech recognition stage have criteria in Given – When – Then form (Section 2.4.4), which serve as the basis on which Chapter 6 concludes pass or fail.
+5. **Acceptance criteria** (Table 3.8, Section 3.4.4): the main functional requirements, the five non-functional requirements and the speech recognition stage have criteria in Given – When – Then form (Section 2.4.4), which serve as the basis for Chapter 6 to decide pass or fail.
 
 The requirements were drawn from four sources:
 
@@ -37,18 +37,18 @@ The system has four user classes (Section 2.4.1, Table 3.1), of which the driver
 |---|---|---|---|
 | Driver | Complete trips, communicate with customers, view earnings without needing to look at or touch the screen | Eyes on the road, hands on the steering wheel, noisy cabin | Voice in the app (WebRTC); trip offer call (SIP) |
 | Customer | Book a ride, communicate with the driver | No need to install an app; books through the call center | Phone call, SMS |
-| Dispatcher | Create and dispatch trips; manage drivers, customers, calls | Operations staff | Operations admin console |
+| Dispatcher | Create and dispatch trips; manage drivers, customers and calls | Operations staff | Operations admin console |
 | System administrator | Keep the system stable; monitor assistant quality | Technical operator | System monitoring console |
 
 The driver is the central subject of evaluation; the requirements of the other three personas are verified only at the functional testing level, and some have no dedicated acceptance criterion (Section 3.4.4).
 
 ## 3.3. Functional Requirements
 
-Functional requirements describe what the system must be able to do for each persona. The thesis has 38 functional requirements: 24 for the driver (Table 3.2), 4 for the customer (Table 3.3), 5 for the dispatcher (Table 3.4) and 5 for the system administrator (Table 3.5). The requirements are written from the user's point of view (allocation to each service is in Chapter 4) and follow three general rules: the assistant only presents data retrieved from the system; it confirms verbally only after the system has saved; actions that are hard to undo (canceling a trip, reporting a customer no-show, calling or texting a number outside the trip) must be confirmed by the driver.
+Functional requirements describe what the system must be able to do for each persona. The thesis has 38 functional requirements: 24 for the driver (Table 3.2), 4 for the customer (Table 3.3), 5 for the dispatcher (Table 3.4) and 5 for the system administrator (Table 3.5). The requirements are written from the user's point of view (allocation to each service is in Chapter 4) and follow three general rules: the assistant presents only data retrieved from the system; it confirms verbally only after the data has been saved; and actions that are hard to undo (canceling a trip, reporting a customer no-show, calling or texting a number outside the trip) must be confirmed by the driver.
 
 ### 3.3.1. Driver Functional Requirements
 
-The driver opens the assistant with a button or a wake word; a trip offer call opens a session that only allows accepting or declining. Table 3.2 divides the requirements into four groups: trips (FR-T), customer communication (FR-C, FR-A02), waiting for pickup – incidents – earnings – support (FR-W, FR-I, FR-E, FR-F) and conversation session (FR-A01, FR-L). Calling the customer has three modes: *agent call* (the conversational agent talks with the customer, the driver listens and can intervene), *direct talk* (the driver talks with the customer, ending with a prescribed phrase) and *background call* (the conversational agent calls in a separate room, the driver hears a summary afterward).
+The driver opens the assistant with a button or a wake word; a trip offer call opens a session that allows only accepting or declining. Table 3.2 divides the requirements into four groups: trips (FR-T), customer communication (FR-C, FR-A02), waiting for pickup – incidents – earnings – support (FR-W, FR-I, FR-E, FR-F) and conversation session (FR-A01, FR-L). Calling the customer has three modes: *agent call* (the conversational agent talks with the customer, the driver listens and can intervene), *direct talk* (the driver talks with the customer, ending with a prescribed phrase) and *background call* (the conversational agent calls in a separate room and the driver hears a summary afterward).
 
 **Table 3.2.** Driver functional requirements
 
@@ -60,18 +60,18 @@ The driver opens the assistant with a button or a wake word; a trip offer call o
 | Trips | FR-T04 | Accept/decline a new trip |
 | Trips | FR-T05 | Cancel an active trip (two steps) |
 | Trips | FR-T06 | Create a walk-up trip |
-| Trips | FR-T07 | Ask about the next stop, stop order, traffic conditions |
+| Trips | FR-T07 | Ask about the next stop, stop order and traffic conditions |
 | Customer communication | FR-C01 | Call the trip's customer (three modes) |
 | Customer communication | FR-C02 | Call another number or a contact (with confirmation) |
 | Customer communication | FR-C03 | Send an SMS to the customer or another number |
 | Customer communication | FR-C04 | Ask for the pickup location; send a trip confirmation |
 | Customer communication | FR-C05 | Hear a summary of the most recent call |
 | Customer communication | FR-A02 | End direct talk with a prescribed phrase |
-| Waiting for pickup | FR-W01 | Reminder before pickup time |
+| Waiting for pickup | FR-W01 | Receive a reminder before pickup time |
 | Waiting for pickup | FR-W02 | Extend the customer waiting time |
 | Incidents | FR-I01 | Report a customer no-show (with confirmation) |
 | Incidents | FR-I02 | Report an incident during the trip |
-| Earnings, status | FR-E01 | Ask about earnings, trip history, personal metrics |
+| Earnings, status | FR-E01 | Ask about earnings, trip history and personal metrics |
 | Earnings, status | FR-E02 | Turn trip acceptance on/off |
 | Usage questions | FR-F01 | Ask how to use the app according to the handbook |
 | Conversation session | FR-A01 | Open the assistant with a wake word |
@@ -81,16 +81,16 @@ The driver opens the assistant with a button or a wake word; a trip offer call o
 
 ### 3.3.2. Customer Functional Requirements
 
-The customer books a ride through the call center; the dispatcher creates the trip on the operations admin console, recording the booking channel and notes (FR-Q02). Self-booking by the customer on the web is only optional. After that, the customer interacts through an ordinary phone (Table 3.3). The assistant answers the customer only on the basis of trip data and the handbook, and sends a summary of the customer's request to the driver.
+The customer books a ride through the call center; the dispatcher creates the trip on the operations admin console, recording the booking channel and notes (FR-Q02). Self-booking by the customer on the web is merely an option. After that, the customer interacts by ordinary phone (Table 3.3). The assistant answers the customer only on the basis of trip data and the handbook, and sends a summary of the customer's request to the driver.
 
 **Table 3.3.** Customer functional requirements
 
 | ID | Requirement |
 |---|---|
-| FR-K01 | Receive the assistant's call, leave a request |
+| FR-K01 | Receive the assistant's call and leave a request |
 | FR-K02 | Talk directly with the driver |
 | FR-K03 | Receive a confirmation SMS or a message |
-| FR-K04 | Ask about trip information, services |
+| FR-K04 | Ask about trip information and services |
 
 ### 3.3.3. Dispatcher Functional Requirements
 
@@ -122,7 +122,7 @@ The system administrator monitors the technical health and the quality of the as
 
 ### 3.3.5. Use Case Model
 
-The requirements are organized into 18 use cases: 12 for the driver (Figure 3.1) and two for each of the other personas (Figure 3.2); the full specifications following Cockburn's (2001) template for five representative use cases are in the source code repository (file docs/thesis/supplement/chuong3_use_case_va_kich_ban_chat_luong.md). Here an "actor" is a person or external system, distinct from the "conversational agent"; the two supporting actors are the telephony system and the timer that generates the daily report.
+The requirements are organized into 18 use cases: 12 for the driver (Figure 3.1) and two for each of the other personas (Figure 3.2); the full specifications of five representative use cases, following Cockburn's (2001) template, are in the source code repository (file docs/thesis/supplement/chuong3_use_case_va_kich_ban_chat_luong.md). Here an "actor" is a person or external system, distinct from the "conversational agent"; the two supporting actors are the telephony system and the timer that generates the daily report.
 
 ![Figure 3.1|h=11](../diagrams/H3_1_usecase_driver.png)
 
@@ -145,16 +145,16 @@ Table 3.6 does not list FR-L01 (bilingual) because this requirement applies to e
 | UC05 | Driver | Cancel a trip in two steps | FR-T05 |
 | UC06 | Driver | Report a customer no-show or an incident | FR-I01, FR-I02 |
 | UC07 | Driver | Ask how to use the app | FR-F01 |
-| UC08 | Driver | View earnings, turn trip acceptance on/off | FR-E01, FR-E02 |
+| UC08 | Driver | View earnings and turn trip acceptance on/off | FR-E01, FR-E02 |
 | UC09 | Driver | End the assistant session | FR-L02 |
 | UC10 | Driver | Open the assistant with a wake word | FR-A01 |
 | UC15 | Driver | Wait for the customer at pickup | FR-W01, FR-W02, FR-C04 |
-| UC16 | Driver | Create a walk-up trip, ask about the route | FR-T06, FR-T07 |
+| UC16 | Driver | Create a walk-up trip and ask about the route | FR-T06, FR-T07 |
 | UC12 | Customer | Receive a call from the assistant or the driver | FR-K01, FR-K02, FR-K04 |
 | UC13 | Customer | Receive a trip confirmation message | FR-K03 |
 | UC14 | Dispatcher | Create a trip and offer it to a driver | FR-Q01, FR-Q02 |
-| UC17 | Dispatcher | Manage drivers, customers, calls | FR-Q03, FR-Q04, FR-Q05 |
-| UC18 | System administrator | Monitor services, configuration, logs | FR-S01, FR-S02, FR-S03 |
+| UC17 | Dispatcher | Manage drivers, customers and calls | FR-Q03, FR-Q04, FR-Q05 |
+| UC18 | System administrator | Monitor services, configuration and logs | FR-S01, FR-S02, FR-S03 |
 | UC11 | System administrator | View the daily operations report | FR-O01, FR-O02 |
 
 The five representative use cases summarized below (related requirements are listed in Table 3.6) comprise four use cases in the main business flow of a trip (UC14, UC02, UC04, UC12) and UC11; sample dialogues for UC02 and for an in-app question-and-answer session are in Appendix B.
@@ -169,7 +169,7 @@ The five representative use cases summarized below (related requirements are lis
 
 **UC11 – View the daily operations report.** At 00:15 Vietnam time, the timer generates the report for the previous day (metrics in Section 3.3.4) and grades a sample of answers; the administrator selects a date to view the report and the 7-day trend. If the API key of the grading model is missing, the report records that the sample has not been graded; if the selected date has no report yet, the system generates the report from the records.
 
-The use cases do not yet say how well the system must perform: UC02 and UC04 need to respond quickly enough; every use case must still be executable when a supporting service fails; customer data in UC12 and UC14 must be protected. These quality requirements are specified in Section 3.4.
+The use cases do not yet say how well the system must perform: UC02 and UC04 need to respond quickly enough; every use case must still be executable when a supporting service fails; and customer data in UC12 and UC14 must be protected. These quality requirements are specified in Section 3.4.
 
 ## 3.4. Non-functional Requirements
 
@@ -185,11 +185,11 @@ Non-functional requirements state how well the system must perform. The thesis h
 
 Each requirement is specified as a quality attribute scenario (Bass et al., 2021) and has an acceptance criterion with a measurement threshold in Table 3.8 (AC-14 to AC-18).
 
-For example, the quality attribute scenario of NFR-02 has all six parts (Section 2.4.3): the source of stimulus is the driver; the stimulus is the driver finishing an utterance; the environment is an open session under normal operating conditions; the artifact is the Real-time Conversational Communication Service; the response is the agent starting to play audio, either the answer or a filler phrase when the answer is not yet ready; the response measure is a P95 latency of no more than 2 seconds. The other four requirements are specified with the same structure; the full scenario table for all five requirements is in the supplementary file mentioned in Section 3.3.5, while Table 3.8 records them compactly: the Given column contains the source of stimulus and the environment, the When column is the stimulus, the Then column is the response with its measure.
+For example, the quality attribute scenario of NFR-02 has all six parts (Section 2.4.3): the source of stimulus is the driver; the stimulus is the driver finishing an utterance; the environment is an open session under normal operating conditions; the artifact is the Real-time Conversational Communication Service; the response is the agent starting to play audio, either the answer or a filler phrase when the answer is not yet ready; the response measure is a P95 latency of no more than 2 seconds. The other four requirements are specified with the same structure; the full scenario table for all five requirements is in the supplementary file mentioned in Section 3.3.5, while Table 3.8 records them compactly: the Given column contains the source of stimulus and the environment, the When column the stimulus and the Then column the response with its measure.
 
 ### 3.4.2. Architectural Constraints
 
-Table 3.7 lists four mandatory design constraints derived from the requirements, used as the basis for checking whether the source code complies with the design.
+Table 3.7 lists four mandatory design constraints derived from the requirements, which serve as the basis for checking whether the source code complies with the design.
 
 **Table 3.7.** Architectural constraints
 
@@ -202,19 +202,19 @@ Table 3.7 lists four mandatory design constraints derived from the requirements,
 
 ### 3.4.3. From Non-functional Requirements to Architectural Tactics
 
-The architectural tactics (Bass et al., 2021; Section 2.5) for each non-functional requirement are recorded in the second column of AC-14 to AC-18 (Table 3.8); the implementation mechanisms are presented in Chapter 4. The tactics of NFR-02 to NFR-05 require three structural decisions: separate the conversational agent from the business services; separate the supporting functions (messaging, call records) from the trip data so that failures do not spread; centralize identity in one service. The properties of microservices realize these tactics (Table 2.1). The tactics of NFR-01 alone reside in the conversational agent and therefore do not depend on the architectural style.
+The architectural tactics (Bass et al., 2021; Section 2.5) for each non-functional requirement are recorded in the second column of AC-14 to AC-18 (Table 3.8); the implementation mechanisms are presented in Chapter 4. The tactics of NFR-02 to NFR-05 require three structural decisions: separate the conversational agent from the business services; separate the supporting functions (messaging, call records) from the trip data so that failures do not spread; and centralize identity in one service. The properties of microservices realize these tactics (Table 2.1). The tactics of NFR-01 alone reside in the conversational agent and therefore do not depend on the architectural style.
 
 ### 3.4.4. Acceptance Criteria
 
-Acceptance criteria state when a requirement is considered met. Each criterion in Table 3.8 has three parts (Section 2.4.4): Given is the context before the test, taken from the use case; When is the user's action or the event that occurs; Then is the result that must be observable, with a measurement threshold if any. For example, AC-02 reads: when the driver has an accepted trip (Given) and says "đã đón khách" (picked up the customer) (When), the trip must move to the picked-up state and the assistant confirms only after the system has recorded it (Then).
+Acceptance criteria state when a requirement is considered met. Each criterion in Table 3.8 has three parts (Section 2.4.4): Given is the context before the test, taken from the use case; When is the user's action or the event that occurs; Then is the result that must be observable, with a measurement threshold where applicable. For example, AC-02 reads: when the driver has an accepted trip (Given) and says "đã đón khách" (picked up the customer) (When), the trip must move to the picked-up state and the assistant confirms only after the system has recorded it (Then).
 
 Table 3.8 has three groups of criteria:
 
-- **AC-01 to AC-13** test the functional requirements: AC-01 to AC-09 for the driver (AC-07 also covers the customer's FR-K04), AC-10 and AC-11 for the customer, AC-12 for the dispatcher, AC-13 for the system administrator. The result of each trial is correct or incorrect.
+- **AC-01 to AC-13** test the functional requirements: AC-01 to AC-09 for the driver (AC-07 also covers the customer's FR-K04), AC-10 and AC-11 for the customer, AC-12 for the dispatcher and AC-13 for the system administrator. The result of each trial is correct or incorrect.
 - **AC-14 to AC-18** test the five non-functional requirements. The second column additionally records the chosen architectural tactics (Section 3.4.3); the Then column records the quantitative threshold.
 - **AC-19** is a comparative measurement for the speech recognition stage, with no pass or fail threshold, because the thesis does not yet have a basis for setting a word error rate threshold for Vietnamese in the vehicle cabin.
 
-Chapter 6 concludes that a criterion passes when the measured result satisfies the Then column (Section 6.3). For AC-01 to AC-08, Chapter 6 reports the aggregate tool-calling accuracy and business task completion rate on the sample of graded turns (Section 6.6) instead of concluding on each criterion; AC-09 and AC-12 are functionally tested on real devices (Table 6.15). In the Given column, SC and RS are the IDs of the load test and fault injection scenarios, described in Sections 6.8 and 6.9. Eighteen functional requirements have no dedicated criterion: FR-T06, FR-T07, FR-C03 to FR-C05, FR-W01, FR-W02, FR-I02, FR-K02, FR-L01, FR-A02, FR-Q01, FR-Q03 to FR-Q05 and FR-S01 to FR-S03; they are implemented but not quantitatively evaluated, except that FR-C03 is tested together with AC-11 (Table 6.13) and FR-T07 is additionally measured (Table 6.14).
+Chapter 6 concludes that a criterion passes when the measured result satisfies the Then column (Section 6.3). For AC-01 to AC-08, Chapter 6 reports the aggregate tool-calling accuracy and business task completion rate on the sample of graded turns (Section 6.6) instead of reaching a conclusion on each criterion; AC-09 and AC-12 are functionally tested on real devices (Table 6.15). In the Given column, SC and RS are the IDs of the load test and fault injection scenarios, described in Sections 6.8 and 6.9. Eighteen functional requirements have no dedicated criterion: FR-T06, FR-T07, FR-C03 to FR-C05, FR-W01, FR-W02, FR-I02, FR-K02, FR-L01, FR-A02, FR-Q01, FR-Q03 to FR-Q05 and FR-S01 to FR-S03; they are implemented but not quantitatively evaluated, except that FR-C03 is tested together with AC-11 (Table 6.13) and FR-T07 is additionally measured (Table 6.14).
 
 **Table 3.8.** Architectural tactics and acceptance criteria by requirement
 
@@ -222,24 +222,24 @@ Chapter 6 concludes that a criterion passes when the measured result satisfies t
 |---|---|---|---|---|
 | **Functional requirements** | | | | |
 | AC-01 | FR-T01, FR-T02 | There are trips for the day | Ask about the number of trips, the current trip | Correct tool called; data matches |
-| AC-02 | FR-T03 | There is an accepted trip | Say "đã đón khách" (picked up the customer) | Moves to picked up; confirmed after recording |
+| AC-02 | FR-T03 | There is an accepted trip | Say "đã đón khách" (picked up the customer) | Trip moves to the picked-up state; confirmed after recording |
 | AC-03 | FR-T04, FR-L03 | There is a trip offer call | Say "nhận" (accept) / "không nhận" (decline) | Trip updated correctly; the session has no other functions |
-| AC-04 | FR-T05, FR-I01 | Trip is active | Cancel the trip or report a customer no-show | Asks for confirmation; records only when agreed |
+| AC-04 | FR-T05, FR-I01 | Trip is active | Cancel the trip or report a customer no-show | Asks for confirmation; records only after the driver agrees |
 | AC-05 | FR-C01, FR-C02 | Trip has the customer's number | "Gọi khách" (Call the customer) or read out another number | Calls the correct customer, default mode; another number dialed after confirmation |
 | AC-06 | FR-E01, FR-E02 | Earnings data exists | Ask about earnings; turn off trip acceptance | Figures match; status confirmed after recording |
-| AC-07 | FR-F01, FR-K04 | Handbook loaded | Ask how to use the app or an out-of-scope question | Answers correctly per the handbook; declines out-of-scope questions, points to the appropriate channel |
+| AC-07 | FR-F01, FR-K04 | Handbook loaded | Ask how to use the app or an out-of-scope question | Answers correctly per the handbook; declines out-of-scope questions and points to the appropriate channel |
 | AC-08 | FR-L02 | Session is open | Driver stays silent | Prompts once after about 15 seconds; if still silent, ends the session |
-| AC-09 | FR-A01 | Assistant not yet open | Say the wake word | Session opens as when pressing the button |
+| AC-09 | FR-A01 | Assistant not yet open | Say the wake word | Session opens as when the button is pressed |
 | AC-10 | FR-K01 | Agent is calling on the driver's behalf | Customer asks for more waiting time | Records it, sends a summary to the driver; does not make up a fare or arrival time |
 | AC-11 | FR-K03 | Trip has the customer's number | Request a trip confirmation | Customer receives the correct SMS; assistant reports the result |
 | AC-12 | FR-Q02 | Assigned driver is online | Dispatcher sends the offer | Driver receives the trip offer call or notification |
-| AC-13 | FR-O01, FR-O02 | There are records for one day | 00:15 arrives or regeneration is requested | Report has all metrics, records the sample size, can be displayed |
+| AC-13 | FR-O01, FR-O02 | There are records for one day | 00:15 arrives or regeneration is requested | Report has all metrics, records the sample size and can be displayed |
 | **Non-functional requirements** | | | | |
-| AC-14 | NFR-01. Support the user: cancel; maintain task, user and system models | Driver is driving, UC01–UC06, UC09 | Risky action | 100% have confirmation; passes every driving-behavior check item |
+| AC-14 | NFR-01. Support the user: cancel; maintain task, user and system models | Driver is driving, UC01–UC06, UC09 | Risky action | 100% have a confirmation step; passes every driving-behavior check item |
 | AC-15 | NFR-02. Control resource demand: reduce overhead (preload context), bound execution times. Manage resources: introduce concurrency (filler phrases), maintain multiple copies of data (session state), increase resources (dedicated container) | UC01, UC03, UC04, UC07 | End of utterance | P95 ≤ 2 s, measured to the agent's first audio; when the answer is not yet ready, the first audio is a filler phrase |
 | AC-16 | NFR-03. Manage resources: increase resources, multiple agent replicas independent of the API | Simulation; SC-01, SC-02 (sessions); SC-03 (API, reference only) | Sessions 1 → 20 | P95 increase ≤ 20%; failed sessions < 1% |
-| AC-17 | NFR-04. Detect faults: monitor, heartbeat, exception. Recover: redundancy (AI provider, replicas), retry, graceful degradation | Session running; RS-01–RS-05 | Inject faults into API, supporting services, AI provider; stop one replica | 100% of sessions do not end abnormally; failed action reported clearly; recovery time recorded |
-| AC-18 | NFR-05. Resist attacks: identify, authenticate, authorize; limit exposure, encrypt. Recover: audit trail (audit) | Source code, configuration, logs | Run the security checklist | 100% of items pass: only the Identity Service issues login JWTs; no secrets in code; logs contain no full phone numbers or tokens |
+| AC-17 | NFR-04. Detect faults: monitor, heartbeat, exception. Recover: redundancy (AI provider, replicas), retry, graceful degradation | Session running; RS-01–RS-05 | Inject faults into the API, supporting services and AI provider; stop one replica | 100% of sessions end normally; failed action reported clearly; recovery time recorded |
+| AC-18 | NFR-05. Resist attacks: identify, authenticate, authorize; limit exposure, encrypt. Recover: audit trail | Source code, configuration, logs | Run the security checklist | 100% of items pass: only the Identity Service issues login JWTs; no secrets in code; logs contain no full phone numbers or tokens |
 | **Measurement** | | | | |
 | AC-19 | Speech recognition | Fixed reference sentence set | Read aloud in quiet conditions and with vehicle cabin noise | Compare the word error rate between the two conditions |
 
@@ -247,7 +247,7 @@ Chapter 6 concludes that a criterion passes when the measured result satisfies t
 
 **In scope:** the functional requirements of the driver (FR-T, FR-C, FR-W, FR-I, FR-E, FR-F, FR-A, FR-L), the customer (FR-K), the dispatcher (FR-Q), the system administrator (FR-S, FR-O) and the five non-functional requirements NFR-01 to NFR-05.
 
-**Out of scope** (supplementing Section 1.5.3): turn-by-turn voice navigation (the map directions in the app in Section 5.4.4 are only supportive); payment, refunds, insurance, disputes; changes to profile, license plate, password recovery; other ride-hailing platforms; the customer web self-booking channel (optional, present in the source code but not evaluated).
+**Out of scope** (supplementing Section 1.5.3): turn-by-turn voice navigation (the map directions in the app in Section 5.4.4 are only supportive); payment, refunds, insurance and disputes; profile changes, license plate changes and password recovery; other ride-hailing platforms; the customer web self-booking channel (optional, present in the source code but not evaluated).
 
 ## Chapter Summary
 
