@@ -97,20 +97,20 @@ def figure_width_cm(img_path: Path, max_w: float = FIG_MAX_W_CM, max_h: float = 
 CONCLUSION_PARAS = [
     "The thesis has completed all the steps of design science research: specifying requirements for four user groups, reasoning about the architecture from five non-functional requirements through architectural tactics, implementing a usable prototype in the driver app (WebRTC) and over phone calls (SIP), and evaluating it against 19 acceptance criteria (all 19 criteria were evaluated; AC-09 and AC-12 passed in functional testing on real devices).",
     "Answers to the research questions (details in Section 6.12):",
-    "- RQ1: The microservices architecture achieves resilience at the component level (none of the 200 fault injections broke the conversation flow), but running sessions are lost when an agent replica is stopped. With simulated AI providers, latency did not increase as the number of concurrent sessions grew from 1 to 40; the limiting factor is memory (each additional session requires 150–430 MB, depending on load; a 2 GB task can hold only two to three sessions). AC-16 passed in the simulated environment but has not been verified on AWS with real AI providers.",
-    "- RQ2: In the first measurement run (120 turns, 15/11/2026), the P95 latency to first audio was 2.58 s, missing the 2 s threshold. After the filler phrase mechanism was fixed, over 200 turns the P50 was 1.79 s and the P95 was 1.99 s, narrowly meeting the threshold; the filler phrase was played in 44.5% of turns, while the time to the real answer did not decrease (P95 2.90 s). Two stages dominate latency in nearly equal measure, each taking about 1 s at the median: waiting for STT to return the final result of the utterance and waiting for the LLM to generate its first token; both are performed by external AI providers.",
+    "- RQ1: The microservices architecture achieves resilience at the component level (none of the 200 fault injections broke the conversation flow), but in-progress sessions are lost when an agent replica is stopped. With simulated AI providers, latency did not increase as the number of concurrent sessions grew from 1 to 40; the limiting factor is memory (each additional session requires 150–430 MB, depending on load; a task with 2 GB of memory can hold only two to three sessions). AC-16 passed in the simulated environment but has not been verified on AWS with real AI providers.",
+    "- RQ2: In the first measurement run (120 turns, 15 November 2026), the P95 latency to first audio was 2.58 s, missing the 2 s threshold. After the filler phrase mechanism was fixed, over 200 turns the P50 was 1.79 s and the P95 was 1.99 s, narrowly meeting the threshold; the filler phrase was played in 44.5% of turns, while the time to the actual answer did not decrease (P95 2.90 s). Two stages dominate latency in nearly equal measure, each taking about 1 s at the median: waiting for STT to return the final result of the utterance and waiting for the LLM to generate its first token; both are performed by external AI providers.",
     "- RQ3: The word error rate rose from 3.1% to 7.3% under simulated cabin noise; with one reader and 22 sentences, this result only indicates a trend.",
-    "- RQ4: In 37/43 turns (86.0%) the agent selected the correct tool, and 32/43 (74.4%) were completed correctly on the first attempt; the confidence intervals are wide because of the small sample size, and there was only one grader. The main errors were choosing the wrong action (caused by a shortcut branch that has since been removed), using wrong parameters and replying without actually performing the action. For usability (AC-14), 100% of risky actions have a confirmation step; the checklist of behaviors while driving reached 6/6 after one round of fixes.",
-    "Main contributions: a reference architecture derived from the non-functional requirements; a conversational agent developed by the author on top of LiveKit Agents (Section 4.6.1); an open-source prototype, together with a set of UI designs and screen flows for each user group (design/ folder, Section 4.8), a demonstration video and an installation guide (Section 5.8); an evaluation framework tied to the acceptance criteria; and evidence that latency is dominated by two stages performed by the AI providers (the final STT result and the first LLM token), while the way the services are divided adds almost no latency as the number of sessions grows (in the simulated environment).",
+    "- RQ4: In 37/43 turns (86.0%) the agent selected the correct tool, and 32/43 (74.4%) were completed correctly on the first attempt; the confidence intervals are wide because of the small sample size, and there was only one grader. The main errors were choosing the wrong action (caused by a shortcut branch that has since been removed), using incorrect parameters and replying without actually performing the action. For usability (AC-14), 100% of risky actions have a confirmation step; the driving behavior checklist reached 6/6 after one round of fixes.",
+    "Main contributions: a reference architecture derived from the non-functional requirements; a conversational agent developed by the author on top of LiveKit Agents (Section 4.6.1); an open-source prototype, together with a set of UI designs and screen flows for each user group (the design/ folder, Section 4.8), a demonstration video and an installation guide (Section 5.8); an evaluation framework tied to the acceptance criteria; and evidence that latency is dominated by two stages performed by the AI providers (the final STT result and the first LLM token), while the way the services are divided adds almost no latency as the number of sessions grows (in the simulated environment).",
     "Limitations and future work:",
-    "- Latency only narrowly meets the threshold, and only thanks to the filler phrase (NFR-02): try an STT provider that returns final results faster, a faster language model or an end-to-end speech model to shorten the time to the real answer; repeat the measurement on other days, with real speakers and with turns that place calls, send SMS messages or change trip status.",
+    "- Latency only narrowly meets the threshold, and only thanks to the filler phrase (NFR-02): try an STT provider that returns final results faster, a faster language model or an end-to-end speech model to shorten the time to the actual answer; repeat the measurement on other days, with real speakers and with turns that place calls, send SMS messages or change trip status.",
     "- Scalability has only been measured in a simulated environment (NFR-03): repeat SC-01 and SC-02 on LiveKit Cloud and Fargate with real AI providers; configure auto-scaling based on memory usage or the number of sessions.",
-    "- Hang faults make the driver wait 6–8 s, and running sessions are lost when a replica is stopped (NFR-04): shorten the timeouts, keep at least two replicas, request a new token automatically and measure the end-to-end recovery path.",
+    "- Hang faults make the driver wait 6–8 s, and in-progress sessions are lost when a replica is stopped (NFR-04): shorten the timeouts, keep at least two replicas, request a new token automatically and measure the end-to-end recovery path.",
     "- Two implementation defects (logs containing full phone numbers, error messages exposing technical information) were fixed and passed re-testing (Table 6.12, Table 6.9); the old logs need to be deleted and the log-scanning step automated.",
     "- The system has not been fully deployed on AWS (Section 5.6.1): deploy all the stacks and re-measure on Lambda, API Gateway and Fargate.",
     "- Small sample sizes, with only one reader (RQ3) and one grader (RQ4): add more readers and noise levels; use two independent graders and report the inter-rater agreement coefficient.",
     "- Recording the video with real voices (Section 5.8) revealed two weaknesses in turn-taking: when the driver pauses for breath mid-sentence, one request is split into two turns, and if the second part arrives just as the agent is switching to the customer call, the call is canceled. The end-of-turn timeout can now be adjusted through configuration without changing the default measured in Chapter 6; an end-of-turn detector that supports Vietnamese and a mechanism that prevents interruptions during call handoff are still needed.",
-    "- SMS messages have not yet been delivered to Vietnamese subscribers (AC-11 has passed only at the testing level): register a sender ID with Twilio; verify the X-Twilio-Signature header at the webhook (Section 6.13).",
+    "- SMS messages have not yet been delivered to Vietnamese subscribers (AC-11 has passed only in testing): register a sender ID with Twilio; verify the X-Twilio-Signature header at the webhook (Section 6.13).",
     "- AC-09 (wake word) and AC-12 (dispatcher sending a trip offer to a driver) passed in functional testing on real devices but have no quantitative measurements yet, and the English language pack has not been evaluated quantitatively either: measure the correct-wake and false-wake rates, automate testing of the trip offer flow and measure the word error rate and latency in English.",
     "- There is no user study yet (the requirements have only been checked through informal conversations with drivers, Section 3.1): run a structured survey to validate the requirement set; conduct a controlled experiment with drivers in a simulated driving scenario, measuring task completion time, the number of glances at the screen and cognitive load.",
 ]
@@ -136,7 +136,7 @@ APPENDIX_A_TOOLS = [
     ("call_custom_number", "Step 1: repeat the number read out by the driver for confirmation."),
     ("confirm_call_custom_number", "Step 2: call the read-out number after the driver confirms."),
     ("find_contact", "Step 1: find a contact by name to call."),
-    ("select_contact_match", "Choose the right person when contact names are duplicated."),
+    ("select_contact_match", "Choose the right person when several contacts share the same name."),
     ("confirm_contact_call", "Final step: call the confirmed person in the contacts."),
     ("send_sms_to_customer", "Send an SMS to the customer of the active trip."),
     ("send_sms_to_custom_number", "Step 1: repeat the number and SMS content read out by the driver for confirmation."),
@@ -156,7 +156,7 @@ APPENDIX_A_TOOLS = [
     ("check_trip_history", "Count completed/canceled trips today, yesterday or over the past 7 days."),
     ("get_driver_stats", "Driver statistics: rating, acceptance rate, completion rate."),
     ("get_active_bonuses", "Read out the bonuses and incentives currently in effect."),
-    ("get_driver_status", "Tell whether the driver is online or offline (view only)."),
+    ("get_driver_status", "Report whether the driver is online or offline (view only)."),
     ("get_vehicle_info", "Read out the registered vehicle type, license plate and vehicle name."),
     ("report_customer_no_show", "Report that the customer did not show up at the pickup point."),
     ("report_trip_issue", "Report an issue during the trip."),
@@ -164,8 +164,8 @@ APPENDIX_A_TOOLS = [
     ("set_driver_status", "Switch the driver status between online and offline."),
     ("confirm_trip", "Accept the new trip being offered."),
     ("reject_trip", "Decline the new trip being offered."),
-    ("book_trip", "Customer books a new trip (customer self-booking web session)."),
-    ("get_my_trip", "Customer views the current trip: status, driver, estimated time."),
+    ("book_trip", "Book a new trip for the customer (customer self-booking web session)."),
+    ("get_my_trip", "Show the customer the current trip: status, driver, estimated time."),
     ("request_cancel_my_trip", "Step 1: ask for confirmation before the customer cancels the trip."),
     ("confirm_cancel_my_trip", "Step 2: cancel the trip after the customer confirms."),
     ("get_driver_eta", "Driver's estimated arrival time and location (customer session)."),
@@ -175,9 +175,9 @@ APPENDIX_A_TOOLS = [
 ]
 
 APPENDIX_B_INTRO = (
-    "This appendix quotes verbatim several turns from session logs to illustrate the STT → LLM tool call → TTS "
+    "This appendix quotes several turns verbatim from session logs to illustrate the STT → LLM tool call → TTS "
     "flow and the filler phrase. Scenario B.1 is taken from a session of the second latency measurement run on "
-    "15/11/2026 (Section 6.4), in which the speaker was a virtual driver and the test account had no trips that day. "
+    "15 November 2026 (Section 6.4), in which the speaker was a virtual driver and the test account had no trips that day. "
     "Notes in square brackets state what the agent did in that turn and the time from when the driver finished "
     "speaking to the agent's first audio."
 )
@@ -185,28 +185,28 @@ APPENDIX_B_INTRO = (
 # Utterances stay in Vietnamese in quotes, followed by an English translation in parentheses.
 APPENDIX_B_DIALOGUES = [
     (
-        "Scenario B.1 — Questions and answers with a filler phrase (in-app session, 15/11/2026)",
+        "Scenario B.1 — Questions and answers with a filler phrase (in-app session, 15 November 2026)",
         [
-            "Assistant: “Chào bạn, mình là Czen, trợ lý AI của bạn.” (Hello, I'm Czen, your AI assistant.)",
-            "Assistant: “Hôm nay bạn chưa có chuyến nào, thu nhập đang là 0đ. Cần gì bạn cứ nói nhé.” (You don't have any trips yet today, and your earnings are 0đ. Just tell me if you need anything.)",
-            "Driver: “Hôm nay có thưởng không?” (Are there any bonuses today?)  [tool call to look up incentives; 1.58 s]",
-            "Assistant: “Đang có một ưu đãi: Vùng trung tâm — tăng giá 1.2x, 20%, đến 23:59 hôm nay.” (There is one incentive: Central zone — 1.2x surge, 20%, until 23:59 today.)",
-            "Driver: “Bạn có thể giúp gì?” (What can you help with?)  [the LLM produced its first token before 1.6 s, so no filler phrase was played, but the audio arrived slightly late; 2.01 s]",
-            "Assistant: “Mình xem chuyến, điểm đón, giao thông, thu nhập, thưởng và hỗ trợ thao tác gọi nhắn khách trong app nha.” (I can check trips, pickup points, traffic, earnings and bonuses, and help you call or message customers in the app.)",
-            "Driver: “Làm sao để gọi khách?” (How do I call a customer?)  [the LLM had produced no token by 1.6 s, so the reply began with a filler phrase; 1.79 s]",
-            "Assistant: “Đợi mình một chút… Bạn mở chuyến đang chạy, bấm Gọi khách rồi chọn gọi bằng ứng dụng; nếu muốn mình gọi hộ, nói ‘gọi khách’.” (Give me a moment… Open the ongoing trip, tap ‘Gọi khách’ (Call customer), then choose to call through the app; if you want me to call for you, say ‘gọi khách’ (call customer).)",
-            "Driver: “Tôi hủy chuyến thì làm thế nào?” (How do I cancel a trip?)  [filler phrase, then a tool call to look up the user guide; 1.80 s]",
-            "Assistant: “Đợi mình một chút… Bạn có thể hủy chuyến bằng cách nhấn nút hủy trên ứng dụng hoặc nói với AI ‘Tôi muốn hủy chuyến’. AI sẽ hỏi xác nhận trước khi thực hiện hủy.” (Give me a moment… You can cancel a trip by tapping the cancel button in the app or by telling the AI ‘Tôi muốn hủy chuyến’ (I want to cancel the trip). The AI will ask for confirmation before canceling.)",
-            "Driver: “Trời mưa lái sao cho an toàn?” (How do I drive safely in the rain?)  [out of scope; the LLM declines and asks a follow-up question; 1.78 s]",
-            "Assistant: “Mình chưa hỗ trợ tư vấn an toàn giao thông; bạn xem hướng dẫn trên ứng dụng bản đồ hoặc gọi hotline, bạn đang hỏi để chuẩn bị cho chuyến nào?” (I can't give traffic safety advice yet; please check the guidance in your map app or call the hotline. Which trip are you preparing for?)",
+            "Assistant: \"Chào bạn, mình là Czen, trợ lý AI của bạn.\" (Hello, I'm Czen, your AI assistant.)",
+            "Assistant: \"Hôm nay bạn chưa có chuyến nào, thu nhập đang là 0đ. Cần gì bạn cứ nói nhé.\" (You don't have any trips yet today, and your earnings are 0đ. Just tell me if you need anything.)",
+            "Driver: \"Hôm nay có thưởng không?\" (Are there any bonuses today?) [tool call to look up incentives; 1.58 s]",
+            "Assistant: \"Đang có một ưu đãi: Vùng trung tâm — tăng giá 1.2x, 20%, đến 23:59 hôm nay.\" (There is one incentive: Central zone — 1.2x surge, 20%, until 23:59 today.)",
+            "Driver: \"Bạn có thể giúp gì?\" (What can you help with?) [the LLM produced its first token before 1.6 s, so no filler phrase was played, but the audio arrived slightly late; 2.01 s]",
+            "Assistant: \"Mình xem chuyến, điểm đón, giao thông, thu nhập, thưởng và hỗ trợ thao tác gọi nhắn khách trong app nha.\" (I can check trips, pickup points, traffic, earnings and bonuses, and help you call or message customers in the app.)",
+            "Driver: \"Làm sao để gọi khách?\" (How do I call a customer?) [the LLM had produced no token by 1.6 s, so the reply began with a filler phrase; 1.79 s]",
+            "Assistant: \"Đợi mình một chút… Bạn mở chuyến đang chạy, bấm Gọi khách rồi chọn gọi bằng ứng dụng; nếu muốn mình gọi hộ, nói 'gọi khách'.\" (Give me a moment… Open the ongoing trip, tap 'Gọi khách' (Call customer), then choose to call through the app; if you want me to call for you, say 'gọi khách' (call customer).)",
+            "Driver: \"Tôi hủy chuyến thì làm thế nào?\" (How do I cancel a trip?) [filler phrase, then a tool call to look up the user guide; 1.80 s]",
+            "Assistant: \"Đợi mình một chút… Bạn có thể hủy chuyến bằng cách nhấn nút hủy trên ứng dụng hoặc nói với AI 'Tôi muốn hủy chuyến'. AI sẽ hỏi xác nhận trước khi thực hiện hủy.\" (Give me a moment… You can cancel a trip by tapping the cancel button in the app or by telling the AI 'Tôi muốn hủy chuyến' (I want to cancel the trip). The AI will ask for confirmation before canceling.)",
+            "Driver: \"Trời mưa lái sao cho an toàn?\" (How do I drive safely in the rain?) [out of scope; the LLM declined and asked a follow-up question; 1.78 s]",
+            "Assistant: \"Mình chưa hỗ trợ tư vấn an toàn giao thông; bạn xem hướng dẫn trên ứng dụng bản đồ hoặc gọi hotline, bạn đang hỏi để chuẩn bị cho chuyến nào?\" (I can't give traffic safety advice yet; please check the guidance in your map app or call the hotline. Which trip are you preparing for?)",
         ],
     ),
     (
         "Scenario B.2 — Accepting a trip through a trip offer phone call (a session with only the two tools for accepting and declining trips)",
         [
-            "Assistant: “Có chuyến mới đón tại 88 Pasteur, Quận 3. Bạn có nhận chuyến này không?” (There is a new trip with a pickup at 88 Pasteur, District 3. Will you accept this trip?)",
-            "Driver: “Xác nhận nhận chuyến.” (Confirmed, I accept the trip.)  [tool call to accept the trip]",
-            "Assistant: “Đã nhận chuyến. Chúc bạn đi đường an toàn.” (Trip accepted. Have a safe drive.)",
+            "Assistant: \"Có chuyến mới đón tại 88 Pasteur, Quận 3. Bạn có nhận chuyến này không?\" (There is a new trip with a pickup at 88 Pasteur, District 3. Will you accept this trip?)",
+            "Driver: \"Xác nhận nhận chuyến.\" (Confirmed, I accept the trip.) [tool call to accept the trip]",
+            "Assistant: \"Đã nhận chuyến. Chúc bạn đi đường an toàn.\" (Trip accepted. Have a safe drive.)",
         ],
     ),
 ]
@@ -226,7 +226,7 @@ APPENDIX_D_ENV = [
     ("STT_LANGUAGE", "Recognition language (BCP-47)", "vi-VN"),
     ("LLM_PROVIDER", "Language model provider", "openai (alternatives: gemini / kimi)"),
     ("LLM_MODEL", "Language model", "gpt-5.6-luna"),
-    ("TTS_PROVIDER", "Speech synthesis provider", "elevenlabs, model eleven_v4_turbo, voice Kiều Linh (female, Southern accent); the 05–06/09/2026 measurement run used google (alternatives: gemini / openai)"),
+    ("TTS_PROVIDER", "Speech synthesis provider", "elevenlabs, model eleven_v4_turbo, voice Kiều Linh (female, Southern accent); the 5–6 September 2026 measurement run used google (alternatives: gemini / openai)"),
     ("GOOGLE_TTS_VOICE", "Vietnamese voice of Google TTS (fallback)", "vi-VN-Chirp3-HD-Kore"),
     ("GOOGLE_TTS_SPEAKING_RATE", "Speaking rate", "0.95"),
     ("GOOGLE_TTS_PITCH", "Voice pitch", "-2.0"),
@@ -255,11 +255,11 @@ APPENDIX_C_FIGURES = [
     ("thesis_screenshots/admin/khachhang.png", "Figure C.15. Admin console: customer list."),
     ("thesis_screenshots/admin/nhatkicuocgoi.png", "Figure C.16. Admin console: call log with summaries."),
     ("thesis_screenshots/superadmin/tongquan2.png", "Figure C.17. Monitoring console: status of the backend services (6/6)."),
-    ("thesis_screenshots/superadmin/config.png", "Figure C.18. Monitoring console: STT – LLM – TTS chain configuration by language package."),
+    ("thesis_screenshots/superadmin/config.png", "Figure C.18. Monitoring console: STT – LLM – TTS chain configuration by language pack."),
     ("thesis_screenshots/superadmin/logs.png", "Figure C.19. Monitoring console: real-time logs, with TTFB latency."),
     ("thesis_screenshots/superadmin/cuocgoi.png", "Figure C.20. Monitoring console: call records and summaries."),
-    ("thesis_screenshots/superadmin/baocaongay.png", "Figure C.21. Monitoring console: daily operations report, aggregate metrics (data from 18/10/2026)."),
-    ("thesis_screenshots/superadmin/baocaongay_xuhuong.png", "Figure C.22. Monitoring console: answers scored as incorrect and the 7-day trend (data from 18/10/2026)."),
+    ("thesis_screenshots/superadmin/baocaongay.png", "Figure C.21. Monitoring console: daily operations report, aggregate metrics (data from 18 October 2026)."),
+    ("thesis_screenshots/superadmin/baocaongay_xuhuong.png", "Figure C.22. Monitoring console: answers scored as incorrect and the 7-day trend (data from 18 October 2026)."),
 ]
 APPENDIX_A_GROUPS = [
     ("Trips and schedule (driver)", ["check_upcoming_trips", "create_walkup_trip", "refresh_latest_data", "get_current_trip_info",
@@ -298,23 +298,23 @@ _DESIGN = "../../design/screens/"
 APPENDIX_C_FIGURES = [
     (_DESIGN + p, f"{FIGURE_LABEL} C.{i}. {c}")
     for i, (p, c) in enumerate([
-        ("driver/D02_login.jpg", "D02 – Login."),
-        ("driver/D03_register.jpg", "D03 – Driver registration."),
-        ("driver/D05_home_navigation.jpg", "D05 – Turn-by-turn navigation."),
-        ("driver/D07_add_trip.jpg", "D07 – Adding a walk-up trip."),
-        ("driver/D08_earnings.jpg", "D08 – Earnings by period."),
-        ("driver/D09_profile.jpg", "D09 – Profile and operating metrics."),
-        ("driver/D10_assistant_settings.jpg", "D10 – Assistant settings."),
-        ("driver/D21b_qa_and_status.jpg", "D21 – Asking about the number of trips and earnings."),
-        ("driver/D21d_arrived_after_moving.jpg", "D21 – Reporting arrival after reaching the pickup point."),
-        ("dispatcher/A04_create_trip.jpg", "A04 – Dispatcher console: creating a trip from a customer request."),
-        ("dispatcher/A03_live_map.jpg", "A03 – Dispatcher console: map of online drivers."),
-        ("dispatcher/A07_call_logs.jpg", "A07 – Dispatcher console: call log with summaries."),
-        ("sysadmin/S02_overview.jpg", "S02 – Monitoring console: status of the six services."),
-        ("sysadmin/S07_logs.jpg", "S07 – Monitoring console: logs by service and room."),
-        ("sysadmin/S06_daily_report.jpg", "S06 – Monitoring console: daily operations report."),
+        ("driver/D02_login.jpg", "D02 – Login"),
+        ("driver/D03_register.jpg", "D03 – Driver registration"),
+        ("driver/D05_home_navigation.jpg", "D05 – Turn-by-turn navigation"),
+        ("driver/D07_add_trip.jpg", "D07 – Adding a walk-up trip"),
+        ("driver/D08_earnings.jpg", "D08 – Earnings by period"),
+        ("driver/D09_profile.jpg", "D09 – Profile and operating metrics"),
+        ("driver/D10_assistant_settings.jpg", "D10 – Assistant settings"),
+        ("driver/D21b_qa_and_status.jpg", "D21 – Asking about the number of trips and earnings"),
+        ("driver/D21d_arrived_after_moving.jpg", "D21 – Reporting arrival after reaching the pickup point"),
+        ("dispatcher/A04_create_trip.jpg", "A04 – Dispatcher console: creating a trip from a customer request"),
+        ("dispatcher/A03_live_map.jpg", "A03 – Dispatcher console: map of online drivers"),
+        ("dispatcher/A07_call_logs.jpg", "A07 – Dispatcher console: call log with summaries"),
+        ("sysadmin/S02_overview.jpg", "S02 – Monitoring console: status of the six services"),
+        ("sysadmin/S07_logs.jpg", "S07 – Monitoring console: logs by service and room"),
+        ("sysadmin/S06_daily_report.jpg", "S06 – Monitoring console: daily operations report"),
         ("../../docs/thesis/thesis_screenshots/superadmin/baocaongay_xuhuong.png",
-         "S06 – Monitoring console: answers scored as incorrect and the 7-day trend (data from 18/10/2026)."),
+         "S06 – Monitoring console: answers scored as incorrect and the 7-day trend (data from 18 October 2026)"),
     ], 1)
 ]
 
@@ -322,7 +322,7 @@ APPENDIX_C_FIGURES = [
 APPENDIX_C_PHONE = [(p, c) for p, c in APPENDIX_C_FIGURES if "/driver/" in p]
 APPENDIX_C_WEB = [(p, c) for p, c in APPENDIX_C_FIGURES if "/driver/" not in p]
 APPENDIX_C_BACKUP_LINK = (
-    "This appendix also shows screens beyond those in the main body (Figure 5.1 to Figure 5.3); the screen codes (D, A, S) match the screen flow diagram in Figure 4.13. "
+    "This appendix also shows screens beyond those in the main body (Figures 5.1–5.3); the screen codes (D, A, S) match the screen flow diagram in Figure 4.13. "
     "All 43 screens at original resolution and the flow diagrams of the four user groups are in the design folder "
     "of the source repository (https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/tree/master/design) "
     "and on Figma (https://www.figma.com/design/LpzMSR0au7GgBAxSu5NkZ7)."
@@ -336,7 +336,7 @@ APPENDIX_E_RTM = [
     ("FR-T04", "RQ4", "Trip and Dispatch Service; LiveKit SIP", "S4", "confirm_trip, reject_trip; dispatchService.ts", "UC02", "Table 6.7"),
     ("FR-T05", "RQ4", "Agent; Trip and Dispatch Service", "S3", "request_cancel_trip, confirm_cancel_trip", "UC05", "Table 6.9"),
     ("FR-T06, FR-T07", "RQ4", "Trip and Dispatch Service; map service", "S3 (tool call pattern)", "create_walkup_trip; suggest_next_stop, get_optimal_route, get_trip_traffic; routeOptimizationService.ts", "UC16", "Automated tests passed: test_create_walkup_trip (2 cases), traffic in test_f7_f12_driver_tools and test_f1_f12_text_checklist; stop order: Table 6.14"),
-    ("FR-C01, FR-C02", "RQ4", "Agent; Trip and Dispatch Service; LiveKit SIP", "S5", "call_customer, call_custom_number; callService.ts", "UC04", "Table 6.7, Table 6.13"),
+    ("FR-C01, FR-C02", "RQ4", "Agent; Trip and Dispatch Service; LiveKit SIP", "S5", "call_customer, call_custom_number; callService.ts", "UC04", "Tables 6.7 and 6.13"),
     ("FR-C03", "RQ4", "Trip and Dispatch Service; Messaging Service", "S5", "send_sms_to_customer; smsService.ts", "UC04", "Table 6.13 (tests passed); Table 6.11 (RS-04); no real message delivered to Vietnamese subscribers yet (Section 6.13)"),
     ("FR-C04", "RQ4", "Trip and Dispatch Service", "S3 (tool call pattern)", "get_customer_location", "UC15", "Table 6.12"),
     ("FR-C05", "RQ4", "Call Records Service", "S6", "summarize_last_call; conversation_service.py", "UC04", "Table 6.13"),
@@ -352,12 +352,12 @@ APPENDIX_E_RTM = [
     ("FR-K01, FR-K04", "RQ4", "Agent (background customer call, agent-call mode); Call Records Service", "S5", "Room custcall-…; test_customer_outbound_opening, test_record_customer_request, test_customer_call_faq", "UC12", "Table 6.13"),
     ("FR-K02", "RQ4", "Agent; LiveKit SIP", "S5", "Direct-talk (bridge) mode; test_outbound_call_modes", "UC12", "Table 6.13"),
     ("FR-K03", "RQ4", "Trip and Dispatch Service; Messaging Service", "S5", "confirm_trip_with_customer, send_sms_to_customer", "UC13", "Table 6.11 (RS-04, error path)"),
-    ("FR-Q01 to FR-Q05", "Outside the RQs (compliance check)", "Operations admin console; Trip and Dispatch Service; Identity Service; Call Records Service", "S4", "admin-panel: TripBoardPage, CreateTripPage, DriversPage, CustomerPage, CallLogsPage", "UC14, UC17", "Figure C.12 to C.16"),
-    ("FR-S01 to FR-S03", "Outside the RQs (compliance check)", "System monitoring console; Operations Monitoring Service", "Flow ⑰ (Table E.1)", "super-admin-panel: OverviewPage, AgentPage, LogsPage", "UC18", "Figure C.17 to C.19"),
+    ("FR-Q01 to FR-Q05", "Outside the RQs (compliance check)", "Operations admin console; Trip and Dispatch Service; Identity Service; Call Records Service", "S4", "admin-panel: TripBoardPage, CreateTripPage, DriversPage, CustomerPage, CallLogsPage", "UC14, UC17", "Figures C.12–C.16"),
+    ("FR-S01 to FR-S03", "Outside the RQs (compliance check)", "System monitoring console; Operations Monitoring Service", "Flow ⑰ (Table E.1)", "super-admin-panel: OverviewPage, AgentPage, LogsPage", "UC18", "Figures C.17–C.19"),
     ("FR-O01, FR-O02", "Outside the RQs (compliance check)", "Operations Monitoring Service; Call Records Service; agent", "S7", "session_metrics.py; ops-service/src/services/reports; ReportsPage.tsx", "UC11", "Table 6.13"),
     ("NFR-01", "RQ4", "Agent", "S3", "Session classification; actions awaiting confirmation; error messages (test_call_error_message)", "Behavior checklist", "Table 6.9 (passed after one round of fixes)"),
-    ("NFR-02", "RQ2", "Agent; AI providers", "S2, S3", "turn_filler.py; prefetch.py; context_store.py", "UC01, UC03, UC04, UC07", "Table 6.3, Table 6.4"),
-    ("NFR-03", "RQ1", "Agent (ECS); the Lambdas; DynamoDB", "S2 (agent replica assignment)", "infra/llm-orchestrator/cfn.yaml (DesiredCount); infra/*/sam.yaml", "SC-01 to SC-03", "Table 6.10 (passed in the simulated environment)"),
+    ("NFR-02", "RQ2", "Agent; AI providers", "S2, S3", "turn_filler.py; prefetch.py; context_store.py", "UC01, UC03, UC04, UC07", "Tables 6.3 and 6.4"),
+    ("NFR-03", "RQ1", "Agent (ECS); Lambda functions; DynamoDB", "S2 (agent replica assignment)", "infra/llm-orchestrator/cfn.yaml (DesiredCount); infra/*/sam.yaml", "SC-01 to SC-03", "Table 6.10 (passed in the simulated environment)"),
     ("NFR-04", "RQ1", "Agent; Call Records Service; AI providers", "S3, S6", "providers/fallback.py; backend_api.py; conversation_service.py", "RS-01 to RS-05", "Table 6.11"),
     ("NFR-05", "Outside the RQs (compliance check)", "Identity Service; all services", "S1", "tokenService.ts; JWT verification middleware; NoEcho parameters; phone number masking in logger/format", "Security checklist", "Table 6.12 (passed after one round of fixes)"),
     ("CON-01", "Outside the RQs (compliance check)", "Agent", "S3", "backend_api.py", "Source code review", "Table 6.12"),
@@ -375,9 +375,9 @@ APPENDIX_F_INTRO = (
     "environment (simulated database, fake AWS credentials, simulated phone numbers), without calling AWS or external providers."
 )
 APPENDIX_F_ROWS = [
-    ("Response latency and per-stage latency (Table 6.3, 6.4)",
+    ("Response latency and per-stage latency (Tables 6.3 and 6.4)",
      "docs/thesis/experiments/latency_20261115: audio_probe.py (measurement); python3 analyze.py turns_inline_filler.jsonl agent_metrics_inline_filler.txt (recomputes the second run)",
-     "Two runs of the virtual driver on 15/11/2026 (120 and 200 turns); metric lines extracted from the agent log",
+     "Two runs of the virtual driver on 15 November 2026 (120 and 200 turns); metric lines extracted from the agent log",
      "P50, P90, P95 by three measurement methods; per-stage latency"),
     ("Word error rate (Table 6.6)",
      "python3 docs/thesis/compute_wer.py --room <room ID> --label A|B",
@@ -402,7 +402,7 @@ APPENDIX_F_ROWS = [
     ("RS-03 – stopping an agent replica (Table 6.11)",
      "python3 docs/thesis/experiments/rs03_replica_kill.py --trials 10 (run in src/backend/llm-orchestrator, same environment as SC-01)",
      "Two agent replicas; SIGKILL of the replica serving the session",
-     "New sessions served; running sessions retained; replica recovery time"),
+     "New sessions served; in-progress sessions retained; replica recovery time"),
     ("Re-checking logs after phone number masking (Table 6.12, row 4)",
      ".venv/bin/python docs/thesis/experiments/log_masking_check.py --trials 20 (run in src/backend/llm-orchestrator)",
      "Re-run RS-01, RS-02, RS-04 with DEBUG-level logs; replay old logs through the masking function",
@@ -411,9 +411,9 @@ APPENDIX_F_ROWS = [
      "node docs/thesis/experiments/route_opt_quality.js (run in src/backend/external-api-service)",
      "600 randomly generated stop sets, seed 20261013",
      "Share of optimal solutions; distance gap versus the optimum and versus list order"),
-    ("Tool call accuracy, completion rate and error classification (Table 6.7, 6.8)",
+    ("Tool call accuracy, completion rate and error classification (Tables 6.7 and 6.8)",
      "Manual scoring according to docs/thesis/ch6_manual_scoring.md (criteria, per-session scoring sheet)",
-     "Agent logs agent.*.log 05–06/09/2026, 13 sessions, 43 turns; one grader",
+     "Agent logs agent.*.log from 5–6 September 2026, 13 sessions, 43 turns; one grader",
      "Correct tool; completed on the first attempt; error code"),
     ("Tool choice evaluation with the real model (Section 6.11)",
      ".venv/bin/python -m app.voicebot.testing.tool_choice_eval [number of runs] (run in src/backend/llm-orchestrator; requires OPENAI_API_KEY)",
@@ -436,10 +436,10 @@ APPENDIX_G_TERMS = [
     ("Availability", "Tính sẵn sàng", "ISO/IEC (2023)"),
     ("Bounded context", "Ngữ cảnh giới hạn", "Newman (2021)"),
     ("Cold start", "Khởi động nguội", "Jonas et al. (2019)"),
-    ("Hallucination", "Bịa thông tin (the model produces information that is not in the data)", "Section 2.1"),
+    ("Hallucination", "Bịa thông tin (information produced by the model that is not in the data)", "Section 2.1"),
     ("System prompt", "Lời nhắc hệ thống", "Section 4.5.3"),
     ("Token", "Token (the basic unit of text that a language model processes and generates)", "Section 2.1"),
-    ("Webhook", "Webhook (an external service calls back into the system to report an event)", "Section 4.5.5"),
+    ("Webhook", "Webhook (a callback from an external service into the system to report an event)", "Section 4.5.5"),
     ("Cascaded pipeline", "Chuỗi xử lý theo tầng", "Section 2.1"),
     ("Conclusion validity", "Độ tin cậy của kết luận", "Wohlin et al. (2012)"),
     ("Construct validity", "Độ tin cậy cấu trúc", "Wohlin et al. (2012)"),
@@ -451,7 +451,7 @@ APPENDIX_G_TERMS = [
     ("Fault", "Lỗi", "Bass et al. (2021)"),
     ("Fault injection", "Tiêm lỗi", "Section 6.2.2"),
     ("Fault tolerance", "Khả năng chịu lỗi", "ISO/IEC (2023)"),
-    ("Filler utterance", "Câu đệm", "Section 2.8"),
+    ("Filler phrase", "Câu đệm", "Section 2.8"),
     ("Flexibility", "Tính linh hoạt", "ISO/IEC (2023)"),
     ("Function calling", "Gọi công cụ", "Schick et al. (2023)"),
     ("Graceful degradation", "Suy giảm có kiểm soát", "Bass et al. (2021)"),
@@ -464,7 +464,7 @@ APPENDIX_G_TERMS = [
     ("Recoverability", "Khả năng khôi phục", "ISO/IEC (2023)"),
     ("Redundant spare", "Dự phòng thay thế", "Bass et al. (2021)"),
     ("Reliability", "Độ tin cậy", "ISO/IEC (2023)"),
-    ("Resilience", "Khả năng phục hồi (comprises availability, fault tolerance and recoverability)", "Section 2.4.2"),
+    ("Resilience", "Khả năng phục hồi (comprising availability, fault tolerance and recoverability)", "Section 2.4.2"),
     ("Scalability", "Khả năng mở rộng", "ISO/IEC (2023)"),
     ("Sensitivity point", "Điểm nhạy", "Kazman et al. (2000)"),
     ("Technology heterogeneity", "Đa dạng công nghệ", "Newman (2021)"),
@@ -916,18 +916,18 @@ def soft_breaks(text: str, width_cm: float) -> str:
 
 # English translation of the Vietnamese "Tóm tắt" section, printed as "Summary".
 SUMMARY_PARAS = [
-    "Ride-hailing drivers often have to operate their phones while driving to view trips, update status and contact customers, which takes their eyes off the road and their hands off the steering wheel. This situation is most evident at taxi companies that take bookings through a call center and have dispatchers create the trips. Applying the design science research methodology, the thesis builds, deploys and evaluates an AI voice assistant that helps drivers perform these tasks without using their hands.",
-    "Functional requirements are specified for four user groups (driver, customer, dispatcher, system administrator). Five non-functional requirements (usability, performance, scalability, resilience, security) are classified according to ISO/IEC 25010 and specified with quality attribute scenarios and 19 acceptance criteria in Given – When – Then form. Starting from these requirements and applying architectural tactics, the thesis derives and selects a microservices architecture targeting AWS. The Real-time Conversational Communication Service is separated from the business services and processes each turn through a chain of speech recognition (STT) – large language model (LLM) with tool calls – speech synthesis (TTS), with fallback providers and filler phrases (short phrases signaling that processing is under way). The conversational agent in this service is developed in this thesis on top of the open-source LiveKit Agents library: the thesis designs its own prompts, the 42 driver tools, the turn controller and the mechanism for handing off from the driver's agent to the agents used when calling customers. The prototype runs in the driver app (WebRTC) and over phone calls (SIP).",
-    "All 19 acceptance criteria have been evaluated. Resilience and scalability were tested in a local simulated environment with simulated AI providers. None of the 200 component-level fault injections broke the conversation flow, but hang faults made the driver wait 6–8 s; when an agent replica was abruptly stopped, new sessions were still served, while all running sessions were lost (0/10 sessions retained). Latency did not increase as the number of concurrent sessions grew from 1 to 40; the limiting factor is memory, with each additional session costing about 150–430 MB depending on load. Latency to first audio had a P95 of 2.58 s in the first measurement run (120 turns), missing the 2 s threshold; after a fix that made the filler phrase play earlier, the median over 200 turns was 1.79 s and the P95 was 1.99 s, narrowly meeting the threshold, but the time to the real answer did not decrease (P95 2.90 s). Latency is dominated in nearly equal measure by two stages, each about 1 s: waiting for the final recognition result of the utterance and waiting for the language model's first token. Both are performed by external AI providers, so latency depends more on the providers than on how the services are divided. The word error rate (WER) rose from 3.1% to 7.3% under simulated cabin noise (22 sentences, one reader). Of 43 conversation turns scored by one grader, the agent selected the correct tool in 37 (86.0%), and 32 (74.4%) were completed correctly on the first attempt. Two implementation defects in usability and security (an error message exposing technical information, logs recording full phone numbers) were fixed and passed re-testing. On simulated data with 2–4 trips, the stop order proposed by the system was on average 1.2–6.3% longer than the optimal solution.",
-    "The results show that the proposed architecture is technically feasible at the prototype level. Response latency is the hardest criterion to meet: it meets the threshold only narrowly, and only thanks to the filler phrase. The system has not yet been tested with real drivers or validated on AWS with real AI providers.",
+    "Ride-hailing drivers often have to operate their phones while driving to view trips, update status and contact customers, which takes their eyes off the road and their hands off the steering wheel. This situation is most evident at transport operators that take bookings through a call center and have dispatchers create the trips. Applying the design science research methodology, the thesis builds, deploys and evaluates an AI voice assistant that helps drivers perform these tasks without using their hands.",
+    "Functional requirements are specified for four user groups (driver, customer, dispatcher, system administrator). Five non-functional requirements (usability, performance, scalability, resilience, security) are classified according to ISO/IEC 25010 and specified with quality attribute scenarios and 19 acceptance criteria in Given–When–Then form. Starting from these requirements and applying architectural tactics, the thesis derives and selects a microservices architecture targeting Amazon Web Services (AWS). The Real-time Conversational Communication Service is separated from the business services and processes each turn through a chain of speech recognition (STT) – large language model (LLM) with tool calls – speech synthesis (TTS), with fallback providers and filler phrases (short phrases signaling that processing is under way). The conversational agent in this service is developed in this thesis on top of the open-source LiveKit Agents library: the thesis designs its own prompts, the 42 driver tools, the turn controller and the mechanism for handing off from the driver's agent to the agents used when calling customers. The prototype runs in the driver app (Web Real-Time Communication, WebRTC) and over phone calls (Session Initiation Protocol, SIP).",
+    "All 19 acceptance criteria were evaluated. Resilience and scalability were tested in a local simulated environment with simulated AI providers. None of the 200 component-level fault injections broke the conversation flow, but hang faults made the driver wait 6–8 s; when an agent replica was abruptly stopped, new sessions were still served, while all in-progress sessions were lost (0/10 sessions retained). Latency did not increase as the number of concurrent sessions grew from 1 to 40; the limiting factor was memory, with each additional session costing about 150–430 MB depending on load. The 95th-percentile (P95) latency to first audio was 2.58 s in the first measurement run (120 turns), missing the 2 s threshold; after a fix that made the filler phrase play earlier, the median over 200 turns was 1.79 s and the P95 was 1.99 s, narrowly meeting the threshold, but the time to the actual answer did not decrease (P95 2.90 s). Latency was dominated in nearly equal measure by two stages, each about 1 s: waiting for the final recognition result of the utterance and waiting for the language model's first token. Both are performed by external AI providers, so latency depends more on the providers than on how the services are divided. The word error rate (WER) rose from 3.1% to 7.3% under simulated cabin noise (22 sentences, one reader). Of 43 conversation turns scored by one grader, the agent selected the correct tool in 37 (86.0%), and 32 (74.4%) were completed correctly on the first attempt. Two implementation defects in usability and security (an error message exposing technical information, logs recording full phone numbers) were fixed and passed re-testing. On simulated data with 2–4 trips, the stop order proposed by the system was on average 1.2–6.3% longer than the optimal solution.",
+    "The results show that the proposed architecture is technically feasible at the prototype level. Response latency is the hardest criterion to meet: it reaches the threshold only narrowly, and only thanks to the filler phrase. The system has not yet been tested with real drivers or validated on AWS with real AI providers.",
     "Keywords: AI voice assistant, ride-hailing driver, microservices architecture, architectural tactics, ISO/IEC 25010, tool calling, design science research.",
 ]
 
 ABSTRACT_EN_PARAS = [
-    "Ride-hailing drivers often operate their phones while driving to check trips, update trip status and contact passengers, which takes their eyes off the road and their hands off the wheel. The problem is most acute at operators where customers book by hotline and a dispatcher creates the trips. Following the design science research methodology, this thesis designs, implements and evaluates a voice-based AI assistant that lets drivers perform these tasks hands-free.",
-    "Functional requirements are specified for four user classes (driver, customer, dispatcher, system administrator). Five non-functional requirements (usability, performance, scalability, resilience, security) are classified according to ISO/IEC 25010 and specified as quality attribute scenarios and 19 Given–When–Then acceptance criteria. Reasoning from these requirements through architectural tactics, the thesis adopts a microservices architecture targeting AWS. A real-time conversational service, separated from the business services, processes each turn through a speech-to-text (STT) – large language model (LLM) with tool calling – text-to-speech (TTS) pipeline, with provider fallback and filler utterances (short phrases signaling that processing is under way). The conversational agent in this service is developed by the thesis on top of the open-source LiveKit Agents library: the prompts, the 42 driver tools, the turn controller and the handoff from the driver agent to the agents used during customer calls are the thesis's own design. The prototype runs in the driver app (WebRTC) and over phone calls (SIP).",
-    "All 19 acceptance criteria were evaluated. Resilience and scalability were tested in a local simulation environment with simulated AI providers. All 200 component-level fault injections left the conversation flow intact, although hang faults made the driver wait 6–8 seconds; when an agent replica was abruptly terminated, new sessions were still served but all in-progress sessions were lost (0/10 retained). Latency did not increase as concurrent sessions grew from 1 to 40; the limiting factor was memory, with each additional session costing about 150–430 MB depending on load. Latency to first audio had a P95 of 2.58 seconds in the first run (120 turns), missing the 2-second target; after the filler was changed to play earlier, over 200 turns the median was 1.79 seconds and the P95 was 1.99 seconds, narrowly meeting the target, although time to the actual answer did not improve (P95 2.90 seconds). Two stages dominated latency in roughly equal measure, at about one second each: waiting for the final speech recognition result of the utterance, and the language model's time to first token. Both are performed by external AI providers, so latency depends more on the providers than on how the services are divided. Word error rate (WER) rose from 3.1% to 7.3% under simulated cabin noise (22 sentences, one speaker). Of 43 conversation turns scored by one grader, 37 (86.0%) selected the correct tool and 32 (74.4%) completed the task correctly on the first attempt. Two implementation defects in usability and security (an error message exposing technical details, full phone numbers in logs) were fixed and passed re-testing. On simulated data with two to four trips, the stop ordering proposed by the system was on average 1.2–6.3% longer than the optimal route.",
-    "The results show that the proposed architecture is technically feasible at the prototype level. Response latency is the hardest criterion to meet: it passes only narrowly, and only thanks to the filler. The system has not yet been tested with real drivers or validated on AWS with real AI providers.",
+    "Ride-hailing drivers often operate their phones while driving to check trips, update trip status and contact customers, which takes their eyes off the road and their hands off the wheel. The problem is most acute at operators where customers book by hotline and a dispatcher creates the trips. Following the design science research methodology, this thesis designs, implements and evaluates an AI voice assistant that lets drivers perform these tasks hands-free.",
+    "Functional requirements are specified for four user groups (driver, customer, dispatcher, system administrator). Five non-functional requirements (usability, performance, scalability, resilience, security) are classified according to ISO/IEC 25010 and specified as quality attribute scenarios and 19 Given–When–Then acceptance criteria. Reasoning from these requirements through architectural tactics, the thesis adopts a microservices architecture targeting Amazon Web Services (AWS). The Real-time Conversational Communication Service, separated from the business services, processes each turn through a speech recognition (STT) – large language model (LLM) with tool calling – speech synthesis (TTS) pipeline, with fallback providers and filler phrases (short phrases signaling that processing is under way). The conversational agent in this service is developed in this thesis on top of the open-source LiveKit Agents library: the prompts, the 42 driver tools, the turn controller and the handoff from the driver agent to the agents used during customer calls were all designed by the author. The prototype runs in the driver app (Web Real-Time Communication, WebRTC) and over phone calls (Session Initiation Protocol, SIP).",
+    "All 19 acceptance criteria were evaluated. Resilience and scalability were tested in a local simulated environment with simulated AI providers. All 200 component-level fault injections left the conversation flow intact, although hang faults made the driver wait 6–8 s; when an agent replica was abruptly stopped, new sessions were still served but all in-progress sessions were lost (0/10 retained). Latency did not increase as the number of concurrent sessions grew from 1 to 40; the limiting factor was memory, with each additional session costing about 150–430 MB depending on load. The 95th-percentile (P95) latency to first audio was 2.58 s in the first measurement run (120 turns), missing the 2 s threshold; after the filler phrase was changed to play earlier, the median over 200 turns was 1.79 s and the P95 was 1.99 s, narrowly meeting the threshold, although the time to the actual answer did not decrease (P95 2.90 s). Two stages dominated latency in roughly equal measure, at about 1 s each: waiting for the final speech recognition result of the utterance and waiting for the language model's first token. Both are performed by external AI providers, so latency depends more on the providers than on how the services are divided. The word error rate (WER) rose from 3.1% to 7.3% under simulated cabin noise (22 sentences, one reader). Of 43 conversation turns scored by one grader, the agent selected the correct tool in 37 (86.0%), and 32 (74.4%) were completed correctly on the first attempt. Two implementation defects in usability and security (an error message exposing technical information, full phone numbers in logs) were fixed and passed re-testing. On simulated data with 2–4 trips, the stop order proposed by the system was on average 1.2–6.3% longer than the optimal solution.",
+    "The results show that the proposed architecture is technically feasible at the prototype level. Response latency is the hardest criterion to meet: it passes only narrowly, and only thanks to the filler phrase. The system has not yet been tested with real drivers or validated on AWS with real AI providers.",
     "Keywords: AI voice assistant, ride-hailing driver, microservices architecture, architectural tactics, ISO/IEC 25010, tool calling, design science research.",
 ]
 
@@ -967,9 +967,9 @@ ABBREVIATIONS_EN = [
     ("LLM", "Large Language Model", ""),
     ("NFR", "Non-Functional Requirement", ""),
     ("NHTSA", "National Highway Traffic Safety Administration", "United States"),
-    ("P50", "50th percentile (median)", "half of the measurements are at or below this value"),
-    ("P90", "90th percentile", "90% of the measurements are at or below this value"),
-    ("P95", "95th percentile", "95% of the measurements are at or below this value; only the slowest 5% exceed it"),
+    ("P50", "50th Percentile", "median; half of the measurements are at or below this value"),
+    ("P90", "90th Percentile", "90% of the measurements are at or below this value"),
+    ("P95", "95th Percentile", "95% of the measurements are at or below this value; only the slowest 5% exceed it"),
     ("PSTN", "Public Switched Telephone Network", ""),
     ("RAG", "Retrieval-Augmented Generation", "answer generation with knowledge retrieval"),
     ("REST", "Representational State Transfer", "an API architectural style"),
@@ -978,23 +978,24 @@ ABBREVIATIONS_EN = [
     ("SDK", "Software Development Kit", ""),
     ("SIP", "Session Initiation Protocol", "protocol for setting up voice sessions"),
     ("SMS", "Short Message Service", ""),
-    ("STT", "Speech-to-Text", ""),
+    ("STT", "Speech-to-Text", "speech recognition"),
     ("TTFB", "Time to First Byte", "time until the first byte (of audio) is received"),
     ("TTL", "Time to Live", "lifetime of a record or token"),
-    ("TTS", "Text-to-Speech", ""),
+    ("TTS", "Text-to-Speech", "speech synthesis"),
     ("UC", "Use Case", ""),
     ("URL", "Uniform Resource Locator", "address of a resource on the network"),
     ("UUID", "Universally Unique Identifier", ""),
     ("VAD", "Voice Activity Detection", ""),
     ("VPC", "Virtual Private Cloud", "private network on AWS"),
     ("WebRTC", "Web Real-Time Communication", "real-time communication on the web and in apps"),
-    ("WER", "Word Error Rate", "for speech recognition, relative to the reference sentence"),
+    ("WER", "Word Error Rate", "speech recognition errors relative to the reference sentence"),
     ("WSS", "WebSocket Secure", "encrypted WebSocket"),
 ]
 
 # Front-matter metadata (academic cover — do not clone the English UofT-style template)
 THESIS_TITLE = (
-    "DEVELOPING AN AI VOICE ASSISTANT TO SUPPORT RIDE-HAILING DRIVERS"
+    # Explicit break so the line never splits inside "RIDE-HAILING".
+    "DEVELOPMENT OF AN AI VOICE ASSISTANT\nTO SUPPORT RIDE-HAILING DRIVERS"
 )
 AUTHOR_NAME = "Trương Bá Chính"
 DEGREE_EN = "Master of Software Engineering"
@@ -1016,28 +1017,28 @@ def _supervisors_phrase() -> str:
 
 
 THANKS_PARAS = [
-    "First of all, I would like to express my deep gratitude to "
+    "First of all, I would like to express my sincere and deep gratitude to "
     f"{_supervisors_phrase()}, "
-    "my supervisor, who guided me wholeheartedly, provided professional direction and gave me valuable feedback throughout this thesis.",
+    "my supervisor, who guided me with dedication, gave me academic direction and offered valuable feedback throughout my work on this thesis.",
     "I sincerely thank the Board of Rectors, the lecturers and all the staff of "
-    "FPT School of Business & Technology (FSB) for creating favorable conditions for my studies and research.",
+    "FPT School of Business & Technology (FSB) for providing a supportive environment for my studies and research.",
     "I would also like to thank my colleagues and friends, who were always ready to share their experience, "
     "offer professional support and encourage me while I was building the prototype system.",
-    "Above all, I am deeply grateful to my family, my steadfast source of support, who always encouraged "
+    "In particular, I am deeply grateful to my family, my steadfast source of support, who always encouraged "
     "me and made it possible for me to complete this thesis.",
-    "Although I have devoted considerable time and effort to this work, the thesis inevitably has shortcomings. "
-    "I welcome comments from the lecturers and readers so that it can be further improved.",
+    "Although I have devoted considerable time and effort to this work, the thesis inevitably still contains some shortcomings. "
+    "I would welcome comments from the lecturers and readers so that it can be further improved.",
     "With sincere thanks.",
 ]
 
 DECLARATION_PARAS = [
     (
-        "I hereby declare that this is my own research work, carried out under the supervision of "
-        f"{_supervisors_phrase()}. The data and results presented in this thesis are authentic and have not been "
-        "submitted in any other work for the award of a degree; all sources are fully cited."
+        "I hereby declare that this thesis is my own research work, carried out under the supervision of "
+        f"{_supervisors_phrase()}. The data and results presented in this thesis are truthful and have not been "
+        "published in any other work submitted for a degree; all sources have been fully cited."
     ),
     (
-        "I take full responsibility to the University for the authenticity of this thesis."
+        "I am fully accountable to the University for the authenticity of this thesis."
     ),
 ]
 
@@ -1852,7 +1853,7 @@ def build() -> Path:
     ]
     TABLE_A1_CAPTION = f"{TABLE_LABEL} A.1. Tools of the Vietnamese language pack by functional group (48 tools)"
     TABLE_D1_CAPTION = f"{TABLE_LABEL} D.1. English–Vietnamese glossary"
-    TABLE_E1_CAPTION = f"{TABLE_LABEL} E.1. The 29 behavioral flows numbered in {FIGURE_LABEL} E.1 through {FIGURE_LABEL} E.4"
+    TABLE_E1_CAPTION = f"{TABLE_LABEL} E.1. The 29 behavioral flows numbered in {FIGURE_LABEL}s E.1–E.4"
 
     add_heading1_new_page("List of Figures", bookmark="ds_hinh")
     for caption in collect_captions(FIGURE_LABEL) + [c for _p, c in APPENDIX_C_PHONE + APPENDIX_C_WEB] + [
@@ -2037,7 +2038,7 @@ def build() -> Path:
         "The appendices comprise: A — tool catalog; B — sample dialogue scenarios; C — main UI screenshots; "
         "D — English–Vietnamese glossary; E — behavioral flow models by user group. The environment configuration, "
         "the commands for reproducing the results and all UI screenshots are in the docs/thesis/supplement folder of the source repository. The full requirements traceability matrix is not printed; traceability is shown through "
-        "Table 4.11 (non-functional requirements – design), Table 5.6 (design – implementation), and Tables 6.1 and 6.15 (requirements – evaluation results).",
+        "Table 4.11 (non-functional requirements – design), Table 5.6 (design – implementation) and Tables 6.1 and 6.15 (requirements – evaluation results).",
         "Normal",
         first_line_indent=True,
     )
@@ -2098,7 +2099,7 @@ def build() -> Path:
         r for r in APPENDIX_G_TERMS
         if r[0].split("(")[0].strip().lower() in _lower_text
     ]
-    add_bordered_table([["Original term", "Vietnamese"]] + [[r[0], r[1]] for r in sorted(_used_terms, key=lambda r: r[0].lower())])
+    add_bordered_table([["Original term", "Vietnamese term"]] + [[r[0], r[1]] for r in sorted(_used_terms, key=lambda r: r[0].lower())])
 
     # ---- Appendix E: behavioral flow models by user group (moved from Section 4.3.2) ----
     add_styled("Appendix E. Behavioral Flow Models by User Group", "Heading 2", first_line_indent=False)
@@ -2116,34 +2117,34 @@ def build() -> Path:
     add_table_caption(TABLE_E1_CAPTION)
     add_bordered_table([
         ["No.", "From → To", "Protocol", "Purpose", "Figure", "Sequence diagram"],
-        ["①", "Driver app → API Gateway → Identity", "HTTPS", "Log in, refresh the token", "E.1", "S1"],
-        ["②", "Identity → DynamoDB (accounts, driver-settings)", "AWS SDK", "Read accounts, store refresh token hashes", "E.1, E.3, E.4", "S1"],
-        ["③", "Driver app → API Gateway → Trip and Dispatch", "HTTPS", "Request a voice token, look up trips", "E.1", "S2"],
-        ["④", "Trip and Dispatch → LiveKit Cloud", "HTTPS", "Create rooms, assign agents, place SIP calls", "E.1, E.2, E.3", "S2, S4, S5"],
-        ["⑤", "Driver app ↔ LiveKit Cloud", "WebRTC", "Two-way audio", "E.1", "S2, S3"],
-        ["⑥", "LiveKit Cloud ↔ conversational agent", "WebRTC, WebSocket", "Dispatch jobs to the agent; carry audio", "E.1, E.2", "S2, S3"],
-        ["⑦", "Conversational agent → AI providers (primary, fallback)", "HTTPS, gRPC", "Speech recognition, response generation, speech synthesis", "E.1, E.2", "S3"],
-        ["⑧", "Conversational agent → API Gateway → Trip and Dispatch", "HTTPS", "Register the session, load context, call business tools", "E.1, E.2", "S2–S5"],
+        ["①", "Driver app → API Gateway → Identity", "HTTPS", "Log in and refresh the token", "E.1", "S1"],
+        ["②", "Identity → DynamoDB (accounts, driver-settings)", "AWS SDK", "Read accounts and store refresh token hashes", "E.1, E.3, E.4", "S1"],
+        ["③", "Driver app → API Gateway → Trip and Dispatch", "HTTPS", "Request a voice token and look up trips", "E.1", "S2"],
+        ["④", "Trip and Dispatch → LiveKit Cloud", "HTTPS", "Create rooms, assign agents and place SIP calls", "E.1, E.2, E.3", "S2, S4, S5"],
+        ["⑤", "Driver app ↔ LiveKit Cloud", "WebRTC", "Carry two-way audio", "E.1", "S2, S3"],
+        ["⑥", "LiveKit Cloud ↔ conversational agent", "WebRTC, WebSocket", "Dispatch jobs to the agent and carry audio", "E.1, E.2", "S2, S3"],
+        ["⑦", "Conversational agent → AI providers (primary, fallback)", "HTTPS, gRPC", "Recognize speech, generate responses and synthesize speech", "E.1, E.2", "S3"],
+        ["⑧", "Conversational agent → API Gateway → Trip and Dispatch", "HTTPS", "Register the session, load context and call business tools", "E.1, E.2", "S2–S5"],
         ["⑨", "Trip and Dispatch → DynamoDB (trips, ws-connections)", "AWS SDK", "Read and write trips and WebSocket connections", "E.1, E.2, E.3", "S3, S4"],
-        ["⑩", "Trip and Dispatch → API Gateway WebSocket → driver app", "WSS", "Push notifications when a trip changes", "E.1", "S4"],
-        ["⑪", "LiveKit Cloud → Twilio (SIP trunk) → phone", "SIP, telephone network", "Trip offer calls to drivers; calls to customers", "E.1, E.2, E.3", "S4, S5"],
+        ["⑩", "Trip and Dispatch → API Gateway WebSocket → driver app", "WSS", "Push a notification when a trip changes", "E.1", "S4"],
+        ["⑪", "LiveKit Cloud → Twilio (SIP trunk) → phone", "SIP, telephone network", "Place trip offer calls to drivers and calls to customers", "E.1, E.2, E.3", "S4, S5"],
         ["⑫", "Trip and Dispatch → Messaging → Twilio → customer's phone", "HTTPS, SMS", "Send SMS messages to customers", "E.1, E.2", "S5"],
-        ["⑬", "Twilio → API Gateway → Messaging", "HTTPS (webhook)", "Call status; SMS delivery status", "E.1, E.2", "S5"],
+        ["⑬", "Twilio → API Gateway → Messaging", "HTTPS (webhook)", "Report call status and SMS delivery status", "E.1, E.2", "S5"],
         ["⑭", "Conversational agent → API Gateway → Call Records", "HTTPS", "Write the transcript and summary when the session ends", "E.1, E.2", "S6"],
         ["⑮", "Trip and Dispatch → API Gateway → Call Records", "HTTPS", "Read the summary of the most recent call", "E.1", "S6"],
         ["⑯", "Call Records → DynamoDB (call-records)", "AWS SDK", "Store and read call records", "E.1–E.4", "S6"],
-        ["⑰", "Admin console, monitoring console → API Gateway → services", "HTTPS", "Dispatch trips, manage accounts, view call logs; view service status, logs and reports", "E.3, E.4", "S7"],
+        ["⑰", "Admin console, monitoring console → API Gateway → services", "HTTPS", "Dispatch trips, manage accounts and view call logs; view service status, logs and reports", "E.3, E.4", "S7"],
         ["⑱", "All services and the agent → CloudWatch Logs", "AWS SDK", "Write logs tagged with the room ID (CON-04)", "E.1, E.2, E.4", "All diagrams"],
         ["⑲", "EventBridge Scheduler → Operations Monitoring", "Lambda invocation", "Trigger the daily report at 00:15", "E.4", "S7"],
         ["⑳", "Operations Monitoring → API Gateway → Call Records", "HTTPS", "Read one day's conversation transcripts", "E.4", "S7"],
         ["㉑", "Operations Monitoring → DynamoDB (daily-reports)", "AWS SDK", "Store the daily report", "E.4", "S7"],
         ["㉒", "Messaging → DynamoDB (channel-events)", "AWS SDK", "Store Twilio events and SMS sending results", "E.1, E.2", "S5"],
-        ["㉓", "Trip and Dispatch → map service", "HTTPS", "Geocoding, directions, arrival times, distance matrix (Section 5.4.4)", "E.1, E.3", "None"],
-        ["㉔", "Trip and Dispatch → Redis (optional)", "TLS", "Cache between Lambda invocations: open sessions, pending notifications, context", "E.1, E.3", "S2"],
+        ["㉓", "Trip and Dispatch → map service", "HTTPS", "Geocode addresses; get directions, arrival times and the distance matrix (Section 5.4.4)", "E.1, E.3", "None"],
+        ["㉔", "Trip and Dispatch → Redis (optional)", "TLS", "Cache open sessions, pending notifications and context between Lambda invocations", "E.1, E.3", "S2"],
         ["㉕", "Driver app → map service", "HTTPS", "Load base map tiles for display", "E.1", "None"],
         ["㉖", "Trip and Dispatch → API Gateway → Identity", "HTTPS, service JWT", "Read the driver's account and settings when loading context", "E.1, E.3", "S2"],
         ["㉗", "Operations Monitoring → API Gateway → services", "HTTPS", "Check the status of each service", "E.4", "None"],
-        ["㉘", "Operations Monitoring → AI providers", "HTTPS", "A model scores a sample of answers when the daily report is built", "E.4", "S7"],
+        ["㉘", "Operations Monitoring → AI providers", "HTTPS", "Have a model score a sample of answers when building the daily report", "E.4", "S7"],
         ["㉙", "Operations Monitoring → CloudWatch Logs, Amazon ECS", "AWS SDK", "Read logs and the number of running agent tasks", "E.4", "None"],
     ])
 
