@@ -851,26 +851,27 @@ def _font(bold: bool):
     return _TNR[bold]
 
 
-def text_cm(text: str, bold: bool = False) -> float:
-    """Width of one line of text at TABLE_PT (11 pt), in cm."""
+def text_cm(text: str, bold: bool = False, pt: float = 11) -> float:
+    """Width of one line of text at `pt` points (default TABLE_PT, 11 pt), in cm."""
     font = _font(bold)
     if font is None:
-        return len(text) * 0.21
-    return font.getlength(text) / 10 / 72 * 2.54
+        return len(text) * 0.21 * pt / 11
+    return font.getlength(text) / 10 / 72 * 2.54 * pt / 11
 
 
-def table_layout(rows: list[list[str]], usable_cm: float) -> tuple[list[float], list[bool]]:
+def table_layout(rows: list[list[str]], usable_cm: float, pt: float = 11) -> tuple[list[float], list[bool], bool]:
+    """Column widths, short-column flags, and whether the longest words do not fit at this size."""
     n = max(len(r) for r in rows)
     cols = [[(r[c] if c < len(r) else "") for r in rows] for c in range(n)]
     one_line, min_word, weight = [], [], []
     for col in cols:
         head, body = col[0], (col[1:] or [""])
-        body_line = max(text_cm(x) for x in body)
-        head_word = max((text_cm(w, True) for w in head.split()), default=0.0)
-        body_word = max((text_cm(w) for x in body for w in x.split()), default=0.0)
+        body_line = max(text_cm(x, pt=pt) for x in body)
+        head_word = max((text_cm(w, True, pt) for w in head.split()), default=0.0)
+        body_word = max((text_cm(w, pt=pt) for x in body for w in x.split()), default=0.0)
         one_line.append(max(body_line, head_word) + CELL_PAD_CM)
         min_word.append(min(max(body_word, head_word), 4.0) + CELL_PAD_CM)
-        weight.append(max(sum(text_cm(x) for x in body) / len(body), 1.5) ** 0.75)
+        weight.append(max(sum(text_cm(x, pt=pt) for x in body) / len(body), 1.5) ** 0.75)
     short = [one_line[i] <= SHORT_MAX_CM + CELL_PAD_CM for i in range(n)]
     # Too many short columns squeeze the text columns: turn the widest short column into a text column.
     while sum(one_line[i] for i in range(n) if short[i]) > usable_cm * 0.6 and any(short):
@@ -878,7 +879,7 @@ def table_layout(rows: list[list[str]], usable_cm: float) -> tuple[list[float], 
         short[widest] = False
     if all(short):
         scale = usable_cm / sum(one_line)
-        return [w * scale for w in one_line], short
+        return [w * scale for w in one_line], short, scale < 1 and sum(min_word) > usable_cm
     widths = [one_line[i] if short[i] else 0.0 for i in range(n)]
     free = usable_cm - sum(widths)
     # Iterative split: a column whose share is smaller than its longest word is pinned at that width,
@@ -895,10 +896,20 @@ def table_layout(rows: list[list[str]], usable_cm: float) -> tuple[list[float], 
             widths[i] = min_word[i]
             free -= min_word[i]
             pending.remove(i)
+    crowded = False
     total = sum(widths)
-    if total > usable_cm:  # only happens with tables that have too many columns: shrink evenly
-        widths = [w * usable_cm / total for w in widths]
-    return widths, short
+    if total > usable_cm:
+        # Too many columns: take the excess from the slack above each column's longest word first,
+        # so no word is split mid-word; shrink evenly only if even the longest words do not fit.
+        floor = [min(widths[i], min_word[i]) for i in range(n)]
+        slack = sum(widths[i] - floor[i] for i in range(n))
+        excess = total - usable_cm
+        if slack >= excess:
+            widths = [floor[i] + (widths[i] - floor[i]) * (1 - excess / slack) for i in range(n)]
+        else:
+            widths = [f * usable_cm / sum(floor) for f in floor]
+            crowded = True
+    return widths, short, crowded
 
 
 _BREAK_AFTER = re.compile(r"([/_.?&,=-])")
@@ -1666,7 +1677,11 @@ def build() -> Path:
         cols = max(len(r) for r in data_rows)
         data_rows = [r + [""] * (cols - len(r)) for r in data_rows]
         usable_cm = 21.0 - MARGIN_LEFT_CM - MARGIN_RIGHT_CM
-        widths, short = table_layout(data_rows, usable_cm)
+        widths, short, crowded = table_layout(data_rows, usable_cm)
+        cell_pt = TABLE_PT
+        if crowded:  # too many columns for 11 pt: set this table in 10 pt so no word splits mid-word
+            cell_pt = 10
+            widths, short, _ = table_layout(data_rows, usable_cm, pt=cell_pt)
         table = new.add_table(rows=len(data_rows), cols=cols)
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.autofit = False
@@ -1742,7 +1757,7 @@ def build() -> Path:
                     if r_idx == 0:
                         p.paragraph_format.keep_with_next = True   # header row stays with the first row
                     for run in p.runs:
-                        set_run_font(run, TABLE_PT, bold=(r_idx == 0))
+                        set_run_font(run, cell_pt, bold=(r_idx == 0))
                     if r_idx > 0 and re.fullmatch(r"https?://\S+", val.strip()):
                         wrap_runs_in_external_link(p, val.strip())
         return table
@@ -1837,10 +1852,10 @@ def build() -> Path:
         return found
 
     APPENDIX_E_FIGURES = [
-        ("../diagrams/H4_1_aws_architecture_driver.png", f"{FIGURE_LABEL} E.1. Behavioral flow model: driver functional group"),
-        ("../diagrams/H4_1_aws_architecture_customer.png", f"{FIGURE_LABEL} E.2. Behavioral flow model: customer functional group"),
-        ("../diagrams/H4_1_aws_architecture_dispatcher.png", f"{FIGURE_LABEL} E.3. Behavioral flow model: dispatcher functional group"),
-        ("../diagrams/H4_1_aws_architecture_sysadmin.png", f"{FIGURE_LABEL} E.4. Behavioral flow model: system administrator functional group"),
+        ("../diagrams/H4_1_aws_architecture_driver_thesis_en.png", f"{FIGURE_LABEL} E.1. Behavioral flow model: driver functional group"),
+        ("../diagrams/H4_1_aws_architecture_customer_thesis_en.png", f"{FIGURE_LABEL} E.2. Behavioral flow model: customer functional group"),
+        ("../diagrams/H4_1_aws_architecture_dispatcher_thesis_en.png", f"{FIGURE_LABEL} E.3. Behavioral flow model: dispatcher functional group"),
+        ("../diagrams/H4_1_aws_architecture_sysadmin_thesis_en.png", f"{FIGURE_LABEL} E.4. Behavioral flow model: system administrator functional group"),
     ]
     TABLE_A1_CAPTION = f"{TABLE_LABEL} A.1. Tools of the Vietnamese language pack by functional group (48 tools)"
     TABLE_D1_CAPTION = f"{TABLE_LABEL} D.1. English–Vietnamese glossary"
@@ -1952,7 +1967,7 @@ def build() -> Path:
                     cell_w = float(opts["row"]) if opts["row"] else ROW_CELL_W_CM
                     add_figure_row([p.strip() for p in path.split(";") if p.strip()], cell_w_cm=cell_w)
                     continue
-                if path.endswith("H4_1_aws_architecture.png"):
+                if path.endswith(("H4_1_aws_architecture.png", "H4_1_aws_architecture_thesis_en.png")):
                     # Figure 4.1 is printed on its own landscape A4 page (figure area 24.7 × 14.5 cm).
                     section_break(landscape=False)
                     landscape_open = True

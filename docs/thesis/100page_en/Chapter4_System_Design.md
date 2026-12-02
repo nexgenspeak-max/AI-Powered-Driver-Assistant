@@ -69,7 +69,7 @@ Following the distinction Bass et al. (2021) draw between static structure and d
 
 Figure 4.1 is drawn following the AWS architecture diagram conventions: six layers are arranged in six columns along the path of a request, the seventh column holds the external services, and shared components lie in the Cross-cutting Concerns band. Dashed lines are auxiliary connections, and gray boxes with dashed borders are systems outside AWS.
 
-![Figure 4.1](../diagrams/H4_1_aws_architecture.png)
+![Figure 4.1](../diagrams/H4_1_aws_architecture_thesis_en.png)
 
 **Figure 4.1.** Overall microservices architecture of the system on AWS
 
@@ -121,7 +121,7 @@ Seven sequence diagrams, labeled S1 to S7, describe the seven main flows in Sect
 
 ### 4.5.1. Login
 
-![Figure 4.2](../diagrams/H4_S1_identity_login.png)
+![Figure 4.2](../diagrams/H4_S1_identity_login_thesis_en.png)
 
 **Figure 4.2.** Sequence diagram S1: driver login and JWT issuance
 
@@ -129,7 +129,7 @@ The app sends the role, phone number and password; the service verifies the pass
 
 ### 4.5.2. Initializing an Assistant Session in the App
 
-![Figure 4.3](../diagrams/H4_S2_voice_session.png)
+![Figure 4.3](../diagrams/H4_S2_voice_session_thesis_en.png)
 
 **Figure 4.3.** Sequence diagram S2: initializing an assistant session in the app
 
@@ -137,7 +137,7 @@ When the app requests a voice token, the service reuses the open session or crea
 
 ### 4.5.3. Processing a Conversation Turn
 
-![Figure 4.4](../diagrams/H4_S3_voice_turn.png)
+![Figure 4.4](../diagrams/H4_S3_voice_turn_thesis_en.png)
 
 **Figure 4.4.** Sequence diagram S3: a conversation turn with a tool call, a filler phrase and a fallback
 
@@ -145,7 +145,7 @@ When the driver reports having picked up the customer, the agent sends the conve
 
 ### 4.5.4. Trip Offer by Phone Call
 
-![Figure 4.5](../diagrams/H4_S4_trip_offer.png)
+![Figure 4.5](../diagrams/H4_S4_trip_offer_thesis_en.png)
 
 **Figure 4.5.** Sequence diagram S4: offering a trip to a driver by phone call
 
@@ -153,7 +153,7 @@ When the dispatcher assigns a trip to a driver who has an open session, the new 
 
 ### 4.5.5. Calling the Customer and Sending Messages
 
-![Figure 4.6](../diagrams/H4_S5_customer_call.png)
+![Figure 4.6](../diagrams/H4_S5_customer_call_thesis_en.png)
 
 **Figure 4.6.** Sequence diagram S5: calling the customer in three modes and sending SMS messages
 
@@ -161,7 +161,7 @@ In *agent-call* and *direct-talk* modes, the customer is connected to the driver
 
 ### 4.5.6. Call Logging and Summarization
 
-![Figure 4.7](../diagrams/H4_S6_call_records.png)
+![Figure 4.7](../diagrams/H4_S6_call_records_thesis_en.png)
 
 **Figure 4.7.** Sequence diagram S6: saving the conversation record and looking up call summaries
 
@@ -169,7 +169,7 @@ When the session ends, the agent sends the record, the LLM-generated summary and
 
 ### 4.5.7. Generating the Daily Operations Report
 
-![Figure 4.8](../diagrams/H4_S7_daily_report.png)
+![Figure 4.8](../diagrams/H4_S7_daily_report_thesis_en.png)
 
 **Figure 4.8.** Sequence diagram S7: generating the daily operations report from records and session metrics
 
@@ -179,7 +179,7 @@ EventBridge Scheduler triggers the service every day at 00:15 Vietnam time (the 
 
 The driver uses the assistant through two channels, and the two channels differ only in the connection layer (Figure 4.9). In the app, audio travels between the driver's phone and LiveKit Cloud over WebRTC. For phone calls (calling a driver with a trip offer in S4, calling the customer in S5), LiveKit dials out through Twilio's SIP trunk, and the call is connected to the room over SIP. Both paths lead into one LiveKit room, where the conversational agent takes part as one of the room's participants.
 
-![Figure 4.9|h=6.5](../diagrams/H4_3_channels.png)
+![Figure 4.9|h=6.5](../diagrams/H4_3_channels_en.png)
 
 **Figure 4.9.** Two connection channels (WebRTC and SIP) leading to the same LiveKit room and the same conversational agent
 
@@ -204,7 +204,7 @@ The conversational agent, called the agent for short, is the program that runs i
 | Observation | ⑧ | – | Session metrics, records, logs tagged with the room ID (Section 5.3.6) |
 | AI provider layer | ⑨ | The providers' STT, LLM, TTS; FallbackAdapter | Configuration-based factory functions; fallback chain for each stage (Section 5.3.4) |
 
-![Figure 4.10|h=11](../diagrams/H4_agent_components.png)
+![Figure 4.10|h=11](../diagrams/H4_agent_components_thesis_en.png)
 
 **Figure 4.10.** Components of the conversational agent: the existing runtime framework and the nine components developed in this thesis
 
@@ -218,7 +218,7 @@ The lifecycle of a session consists of four steps. (1) When the room is created,
 
 Each utterance goes through the pipeline of STT, LLM with tool calls and TTS (Figure 4.11). If the LLM has not generated anything 1.6 s after the driver stops speaking, the agent opens the answer with a short filler phrase and then continues with the content when it is available. The filler phrase is chosen at random from five phrases such as "Đợi mình một chút" (Give me a moment), "Để mình xem nhé" (Let me take a look) and "Mình kiểm tra ngay" (I'll check right away), and it never repeats the phrase just used, so that the driver does not hear the same monotonous phrase on every slow turn. If the LLM answers before this mark, no filler phrase is played. Filler phrases contain no business data and are played at most once per turn. Besides this main mechanism, each turn also schedules a backup filler phrase at the 1.8 s mark, played as a separate utterance; the backup filler phrase cancels itself when the main filler phrase has already been played or when the answer has already started. The 1.6 s mark was chosen so that the audio of the filler phrase arrives before the 2 s threshold of NFR-02 (Section 6.4). The session context and the language pack are preloaded so that the first turn is not slow.
 
-![Figure 4.11](../diagrams/H4_2_turn_pipeline.png)
+![Figure 4.11](../diagrams/H4_2_turn_pipeline_thesis_en.png)
 
 **Figure 4.11.** Processing pipeline of one turn: STT, LLM with tool calls, TTS, filler phrase, fallback
 
@@ -294,7 +294,7 @@ Usability (NFR-01) is addressed in the design at two levels: the architectural l
 
 The full set of interfaces and the screen flows for each user group (actor) of the system are organized in the design folder of the repository (https://github.com/nexgenspeak-max/AI-Powered-Driver-Assistant/tree/master/design), together with a README.md file. The same set of screenshots and these four flow diagrams are arranged by user group on Figma (https://www.figma.com/design/LpzMSR0au7GgBAxSu5NkZ7) for online viewing. Each screen has a code: the driver app has 21 screens (D01–D21, including two overlays, namely the trip offer sheet and the assistant panel), the dispatcher's admin console has 7 screens (A01–A07), and the system administrator's monitoring console has 10 screens (S01–S10). Within the scope of the thesis, customers do not use an app but interact through phone calls and SMS, so the customer flow is drawn as the states of a call (C1–C6). In the diagrams of the three applications, each arrow corresponds to a navigation command in the source code; the customer diagram shows the states of a call, because customers do not use an app. Figure 4.13 is the screen flow of the driver app; the diagrams of the other three groups and the screenshot of each screen are in the design folder.
 
-![Figure 4.13|h=17](../../design/flows/screen_flow_driver.png)
+![Figure 4.13|h=17](../../design/flows/screen_flow_driver_en.png)
 
 **Figure 4.13.** Screen flow of the driver app (D01–D21)
 

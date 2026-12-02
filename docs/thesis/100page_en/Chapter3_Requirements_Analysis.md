@@ -124,11 +124,11 @@ The system administrator monitors the technical health and the quality of the as
 
 The requirements are organized into 18 use cases: 12 for the driver (Figure 3.1) and two for each of the other personas (Figure 3.2); the full specifications of five representative use cases, following Cockburn's (2001) template, are in the source code repository (file docs/thesis/supplement/chuong3_use_case_va_kich_ban_chat_luong.md). Here an "actor" is a person or external system, distinct from the "conversational agent"; the two supporting actors are the telephony system and the timer that generates the daily report.
 
-![Figure 3.1|h=11](../diagrams/H3_1_usecase_driver.png)
+![Figure 3.1|h=11](../diagrams/H3_1_usecase_driver_thesis_en.png)
 
 **Figure 3.1.** Use case diagram for the driver
 
-![Figure 3.2|h=9](../diagrams/H3_2_usecase_others.png)
+![Figure 3.2|h=9](../diagrams/H3_2_usecase_others_thesis_en.png)
 
 **Figure 3.2.** Use case diagram for the customer, dispatcher and system administrator
 

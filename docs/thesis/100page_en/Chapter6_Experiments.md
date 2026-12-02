@@ -77,7 +77,7 @@ Measure B is available for only 173 turns, because in the remaining 27 turns the
 | LLM generates first token | 1.11 | 1.69 | Attributable to the LLM provider |
 | TTS to first audio | 0.18 | 0.21 | Negligible |
 
-![P50 P95 latency chart before and after the filler phrase fix|h=8](thesis_screenshots/H6_1_latency.png)
+![P50 P95 latency chart before and after the filler phrase fix|h=8](thesis_screenshots/H6_1_latency_en.png)
 
 **Figure 6.1.** P50 and P95 response latency: measure A before and after the filler phrase fix; measures B and C after the fix (15 November 2026)
 
@@ -113,7 +113,7 @@ This section measures the word error rate (criterion AC-19) and answers research
 | B — Simulated car cabin noise | 22 / 192 | 3 / 5 / 6 | 7.3% |
 | Difference B − A | Same utterance set | +2 / 0 / +6 | +4.2 percentage points |
 
-![WER chart for conditions A and B|h=8](thesis_screenshots/H6_2_wer.png)
+![WER chart for conditions A and B|h=8](thesis_screenshots/H6_2_wer_en.png)
 
 **Figure 6.2.** Word error rate in the quiet condition and the simulated car cabin noise condition
 
