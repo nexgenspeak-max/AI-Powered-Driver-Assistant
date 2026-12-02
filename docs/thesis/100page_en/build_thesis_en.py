@@ -914,14 +914,8 @@ def soft_breaks(text: str, width_cm: float) -> str:
         out.append(word)
     return " ".join(out)
 
-# English translation of the Vietnamese "Tóm tắt" section, printed as "Summary".
-SUMMARY_PARAS = [
-    "Ride-hailing drivers often have to operate their phones while driving to view trips, update status and contact customers, which takes their eyes off the road and their hands off the steering wheel. This situation is most evident at transport operators that take bookings through a call center and have dispatchers create the trips. Applying the design science research methodology, the thesis designs, implements and evaluates an AI voice assistant that helps drivers perform these tasks without using their hands.",
-    "Functional requirements are specified for four user groups (driver, customer, dispatcher, system administrator). Five non-functional requirements (usability, performance, scalability, resilience, security) are classified according to ISO/IEC 25010 and specified with quality attribute scenarios and 19 acceptance criteria in Given–When–Then form. Starting from these requirements and applying architectural tactics, the thesis derives and selects a microservices architecture targeting Amazon Web Services (AWS). The Real-time Conversational Communication Service is separated from the business services and processes each turn through a pipeline of speech recognition (STT), then a large language model (LLM) with tool calling, then speech synthesis (TTS), with fallback providers and filler phrases (short phrases signaling that processing is under way). The conversational agent in this service is developed in this thesis on top of the open-source LiveKit Agents library: the thesis itself designs the prompts, the 42 driver tools, the turn controller and the mechanism for handing off from the driver agent to the agents used when calling customers. The prototype runs in the driver app (Web Real-Time Communication, WebRTC) and over phone calls (Session Initiation Protocol, SIP).",
-    "All 19 acceptance criteria were evaluated. Resilience and scalability were tested in a local simulated environment with simulated AI providers. None of the 200 component-level fault injections broke the conversation flow, but hang faults made the driver wait 6–8 s; when an agent replica was abruptly stopped, new sessions were still served, while all in-progress sessions were lost (0/10 sessions retained). Latency did not increase as the number of concurrent sessions grew from 1 to 40; the limiting factor was memory, with each additional session costing about 150–430 MB depending on load. The 95th-percentile (P95) latency to first audio was 2.58 s in the first measurement run (120 turns), missing the 2 s threshold; after a fix that made the filler phrase play earlier, the median over 200 turns was 1.79 s and the P95 was 1.99 s, narrowly meeting the threshold, but the time to the actual answer did not decrease (P95 2.90 s). Latency was dominated in nearly equal measure by two stages, each about 1 s: waiting for the final recognition result of the utterance and waiting for the language model's first token. Both are performed by external AI providers, so latency depends more on the providers than on how the services are divided. The word error rate (WER) rose from 3.1% to 7.3% under simulated cabin noise (22 sentences, one reader). Of 43 conversation turns scored by one grader, the agent selected the correct tool in 37 (86.0%), and 32 (74.4%) were completed correctly on the first attempt. Two implementation defects in usability and security (an error message exposing technical information, logs recording full phone numbers) were fixed, and the fixes passed re-testing. On simulated data with 2–4 trips, the route following the stop order proposed by the system was on average 1.2–6.3% longer than that of the optimal solution.",
-    "The results show that the proposed architecture is technically feasible at the prototype level. Response latency is the hardest criterion to meet: it reaches the threshold only narrowly, and only thanks to the filler phrase. The system has not yet been tested with real drivers or validated on AWS with real AI providers.",
-    "Keywords: AI voice assistant, ride-hailing driver, microservices architecture, architectural tactics, ISO/IEC 25010, tool calling, design science research.",
-]
+# The English edition prints only the Abstract: the Vietnamese "Tóm tắt" duplicates it in English,
+# so its translation (formerly "Summary") was dropped by the author's decision.
 
 ABSTRACT_EN_PARAS = [
     "Ride-hailing drivers often operate their phones while driving to check trips, update trip status and contact customers, which takes their eyes off the road and their hands off the wheel. The problem is most acute at operators where customers book through a call center and a dispatcher creates the trips. Following the design science research methodology, this thesis designs, implements and evaluates an AI voice assistant that lets drivers perform these tasks hands-free.",
@@ -1821,10 +1815,6 @@ def build() -> Path:
         justify=False,
         space_after=6,
     )
-
-    add_heading1_new_page("Summary", bookmark="tom_tat")
-    for para in SUMMARY_PARAS:
-        add_styled(para, "Normal", first_line_indent=True)
 
     add_heading1_new_page("Abstract", bookmark="abstract")
     for para in ABSTRACT_EN_PARAS:
