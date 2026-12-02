@@ -14,7 +14,5 @@ passing round were also fixed.
 
 ## Decisions
 - 2026-12-02: the English edition keeps only the Abstract; the Summary (translation of "Tóm tắt") was removed as a near-duplicate.
-
-## Open content notes for the author (also present in the Vietnamese thesis)
-- The hang timeout is written as "6 s" in the text but as "5 s + 1 s" in Table 6.11.
-- Section 5.8 names the consoles "operations page" and "dispatch board", unlike the other chapters.
+- 2026-12-02: the primary-LLM hang wait is written as 6 s everywhere (Table 6.11 no longer splits it into 5 s + 1 s), in both editions.
+- 2026-12-02: Section 5.8 uses the same console names as the other chapters (dispatcher console, monitoring console), in both editions.

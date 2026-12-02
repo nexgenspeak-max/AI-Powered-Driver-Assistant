@@ -201,7 +201,7 @@ This section checks the resilience requirement NFR-04 (criterion AC-17), which i
 | RS-04 | Messaging channel returns an error | Reports that the message could not be sent | 20/20 (84–100%) | < 0.01 s | Passed |
 | RS-04 | Call initiation returns an error | Reports that the call could not be made | 20/20 (84–100%) | < 0.01 s | Passed (technical details exposed, Section 6.7) |
 | RS-05 | Primary LLM returns an error immediately | Switch to fallback | 30/30 (89–100%) | First token 1.05 s (baseline 1.00 s) | Passed |
-| RS-05 | Primary LLM hangs | Same as above | 30/30 (89–100%) | First token 6.00 s (5 s timeout + 1 s fallback) | Passed (budget exceeded) |
+| RS-05 | Primary LLM hangs | Same as above | 30/30 (89–100%) | First token 6.00 s | Passed (budget exceeded) |
 
 In the 200 component-level fault injection turns, no turn let an exception escape into the conversation flow; this result confirms the non-risk NR-1 (Table 4.12) and matches the real failure on 6 September 2026, when SMS returned 503 and the session still continued (Table 5.2). The area for improvement is that when a hang occurs, the driver must wait until the timeout expires (8 s for the business API; 6 s for the primary LLM), a wait that exceeds the 2 s budget of NFR-02. These are the two tradeoff points TP-2 and TP-3 in Table 4.12: shortening the timeout would increase false error reports when the network is slow.
 

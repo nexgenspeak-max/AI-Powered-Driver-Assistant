@@ -201,7 +201,7 @@ Mục này kiểm tra yêu cầu khả năng phục hồi NFR-04 (tiêu chí AC-
 | RS-04 | Kênh tin nhắn trả lỗi | Báo không gửi được | 20/20 (84–100%) | < 0,01 s | Đạt |
 | RS-04 | Khởi tạo cuộc gọi trả lỗi | Báo không gọi được | 20/20 (84–100%) | < 0,01 s | Đạt (lộ chi tiết kỹ thuật, mục 6.7) |
 | RS-05 | LLM chính trả lỗi ngay | Chuyển dự phòng | 30/30 (89–100%) | Token đầu 1,05 s (cơ sở 1,00 s) | Đạt |
-| RS-05 | LLM chính treo | Như trên | 30/30 (89–100%) | Token đầu 6,00 s (5 s chờ + 1 s dự phòng) | Đạt (vượt ngân sách) |
+| RS-05 | LLM chính treo | Như trên | 30/30 (89–100%) | Token đầu 6,00 s | Đạt (vượt ngân sách) |
 
 Trong 200 lượt tiêm lỗi mức thành phần, không lượt nào để ngoại lệ thoát ra luồng hội thoại; kết quả này xác nhận điểm không rủi ro NR-1 (Bảng 4.12) và khớp với lỗi thật ngày 06/09/2026, khi SMS trả 503 mà phiên vẫn tiếp tục (Bảng 5.2). Điểm cần cải thiện là khi gặp lỗi treo, tài xế phải chờ đến khi hết thời gian chờ (8 giây với API nghiệp vụ; 6 giây với LLM chính), vượt ngân sách 2 giây của NFR-02. Đây là hai điểm đánh đổi TP-2 và TP-3 ở Bảng 4.12: rút ngắn thời gian chờ sẽ tăng báo lỗi giả khi mạng chậm.
 
