@@ -39,7 +39,7 @@ Each quality requirement is specified by a six-part scenario: source of stimulus
 
 ### 2.4.4. Acceptance Criteria
 
-An acceptance criterion is a condition that a product must satisfy to be accepted by stakeholders; criteria must be testable and give a clear pass/fail result (ISTQB, n.d.). The thesis writes criteria in the Given – When – Then form of behavior-driven development (North, 2006). In terms of a quality attribute scenario, Given corresponds to the source of stimulus and the environment, When corresponds to the stimulus and Then corresponds to the response together with the response measure.
+An acceptance criterion is a condition that a product must satisfy to be accepted by stakeholders; criteria must be testable and give a clear pass/fail result (ISTQB, n.d.). The thesis writes criteria in the Given–When–Then form of behavior-driven development (North, 2006). In terms of a quality attribute scenario, Given corresponds to the source of stimulus and the environment, When corresponds to the stimulus and Then corresponds to the response together with the response measure.
 
 ## 2.5. Architectural Tactics
 

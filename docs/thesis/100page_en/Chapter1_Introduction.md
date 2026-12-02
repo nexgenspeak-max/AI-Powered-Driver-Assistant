@@ -40,7 +40,7 @@ Four research questions (RQs) are mapped to the objectives and chapters in Table
 
 | No. | Specific objective | Question | Target criterion / metric | Chapter |
 |---|---|---|---|---|
-| 1 | Requirements analysis | Basis for RQ1–RQ4 | FR by user group; NFR according to ISO/IEC 25010; Given – When – Then criteria | 3 |
+| 1 | Requirements analysis | Basis for RQ1–RQ4 | FR by user group; NFR according to ISO/IEC 25010; Given–When–Then criteria | 3 |
 | 2 | Architecture proposal | RQ1 | Microservices derived from NFRs through architectural tactics; structural and behavioral models | 4 |
 | 3 | Prototype implementation | RQ1 | Backend, conversational agent, driver app, infrastructure as code | 5 |
 | 4 | Evaluation | RQ1–RQ4 | Scalability, resilience (RQ1); P95 ≤ 2 s (RQ2); WER (RQ3); tool calling, business task completion (RQ4) | 6 |
@@ -71,7 +71,7 @@ The four contributions below are positioned against related work and systems in 
 
 1. **A reference architecture for a voice assistant that executes business operations:** microservices targeting AWS, derived from five non-functional requirements, together with trade-off and risk analysis (Chapters 3 and 4).
 2. **An end-to-end prototype with public source code:** a conversational agent developed in this thesis on the open-source LiveKit Agents framework (Section 4.6.1), with an STT – tool-calling LLM – TTS pipeline, filler phrases (played before the 2-second mark when the answer is not yet ready) and fallback providers. The agent serves drivers through the app (WebRTC) and through phone calls (SIP) (Chapter 5).
-3. **An evaluation framework tied to acceptance criteria:** 19 Given – When – Then criteria together with traceability from requirements to results (Chapters 3 and 6).
+3. **An evaluation framework tied to acceptance criteria:** 19 Given–When–Then criteria together with traceability from requirements to results (Chapters 3 and 6).
 4. **Experimental evidence on the limits of the cascaded processing pipeline:** waiting for STT to return the final result of an utterance and waiting for the LLM to generate the first token each take about 1 s, so the cascaded pipeline has almost no headroom left within the 2-second budget. The P95 latency to first audio was 2.58 s in the first measurement run and only came close to the threshold (1.99 s) after the filler phrase was changed to play earlier; the time to the actual answer still exceeded 2 s in most turns. Meeting the threshold therefore depends more on the AI providers than on how the services are divided (Chapter 6).
 
 ## 1.8. Thesis Structure

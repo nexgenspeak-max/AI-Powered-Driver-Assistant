@@ -16,7 +16,7 @@ The requirements were identified in five steps:
 2. **Functional requirements by persona** (Sections 3.3.1 to 3.3.4): each task that a user needs to perform is a requirement with its own ID (Sommerville, 2016).
 3. **Use cases** (Section 3.3.5): because the ride-hailing business domain is already well understood, use cases serve to model the known requirements; each use case is one task the user wants to complete in full (Cockburn, 2001).
 4. **Non-functional requirements** (Section 3.4): the constraints of the personas and the characteristics of the use cases are specified as quality attribute scenarios following ISO/IEC 25010 and Bass et al. (2021).
-5. **Acceptance criteria** (Table 3.8, Section 3.4.4): the main functional requirements, the five non-functional requirements and the speech recognition stage have criteria in Given – When – Then form (Section 2.4.4), on which Chapter 6 bases its pass or fail decisions.
+5. **Acceptance criteria** (Table 3.8, Section 3.4.4): the main functional requirements, the five non-functional requirements and the speech recognition stage have criteria in Given–When–Then form (Section 2.4.4), on which Chapter 6 bases its pass or fail decisions.
 
 The requirements were drawn from four sources:
 
