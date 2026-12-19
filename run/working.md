@@ -12,6 +12,9 @@ bash run/demo.sh                 # dựng tất cả (26–64 s)
 bash run/demo.sh trip            # điều phối viên tạo chuyến demo
 bash run/demo.sh gps pickup      # GPS Simulator tới điểm đón của chuyến đang mở (dropoff | far)
 bash run/demo.sh status | logs | reset | stop
+bash run/demo.sh auto            # tự chạy 6 bước demo (~2 phút); người trình bày chỉ nghe máy khi Czen gọi
+bash run/demo.sh auto --step     # dừng chờ Enter trước mỗi bước; --no-call: bỏ bước gọi điện khi tập
+
 ```
 
 ## macOS / Linux: `run/start-all-mac.sh`

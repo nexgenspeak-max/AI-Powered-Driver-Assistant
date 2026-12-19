@@ -8,6 +8,7 @@
 #   bash run/demo.sh reset      # close leftover open trips of the demo driver (done automatically on start)
 #   bash run/demo.sh trip       # dispatcher creates the demo trip (customer = DEMO_CUSTOMER_PHONE from run/demo.local.env)
 #   bash run/demo.sh gps <place>  # move the simulator: pickup | dropoff | far | "lat,lon"
+#   bash run/demo.sh auto [--step] [--no-call]  # play the six demo steps by itself; presenter only answers the phone
 #   bash run/demo.sh stop       # stop everything
 #
 # Options (environment):
@@ -274,9 +275,10 @@ case "${1:-up}" in
     gps) gps "${2:-}"; exit;;
     trip) node "$REPO/run/demo-trip.mjs"; exit;;
     reset) node "$REPO/run/demo-trip.mjs" reset; exit;;
+    auto) shift; exec node "$REPO/run/demo-auto.mjs" "$@";;
     stop) stop; exit;;
     up) ;;
-    *) sed -n 2,17p "$0"; exit 1;;
+    *) sed -n 2,18p "$0"; exit 1;;
 esac
 
 START=$(date +%s)
