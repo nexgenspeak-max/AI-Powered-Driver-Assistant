@@ -122,6 +122,24 @@ def swap_fit(slide, name: str, image: Path):
                         nw / E, nh / E)
 
 
+def add_table_rows(table, rows: list[list[str]], before: int) -> None:
+    """Insert rows (copies of an existing body row, so the styling is kept) before row index `before`."""
+    tbl = table._tbl
+    proto = tbl.tr_lst[2]
+    anchor = tbl.tr_lst[before]
+    for values in rows:
+        tr = copy.deepcopy(proto)
+        anchor.addprevious(tr)
+        for tc, v in zip(tr.tc_lst, values):
+            ps = tc.txBody.p_lst
+            for extra in ps[1:]:
+                tc.txBody.remove(extra)
+            runs = ps[0].r_lst
+            for extra in runs[1:]:
+                ps[0].remove(extra)
+            runs[0].t.text = v
+
+
 def renumber_ids(slide) -> None:
     """Give every shape on the slide a unique id (copies made with deepcopy share ids)."""
     nid, remap = 2, {}
@@ -308,6 +326,24 @@ STEPS = [
 def main() -> None:
     prs = source_deck()
     s10, s17 = prs.slides[9], prs.slides[16]
+
+    # --- research gap: the product rows of Bảng 2.3 (Grab, Android Auto / CarPlay), as in mục 2.9.2 ---
+    gap = prs.slides[6]
+    tb = next(sh for sh in gap.shapes if sh.has_table)
+    add_table_rows(tb.table, [
+        ["Android Auto, CarPlay", "Có", "Một phần (dẫn đường)", "Không (người lái chung)", "Không", "Không công bố"],
+        ["Grab Driver AI Assistant", "Có (nói hoặc gõ)", "Một phần (tư vấn)", "Có", "Không công bố", "Không công bố"],
+    ], before=len(tb.table.rows) - 1)
+    for r in list(tb.table.rows)[2:]:
+        r.height = Inches(0.33)
+    tb.height = sum(r.height for r in tb.table.rows)
+    shape(gap, "Shape 2").height = tb.height + Inches(0.02)
+    shape(gap, "Text 3").top = Inches(1.97) + tb.height + Inches(0.10)
+    notes(gap, gap.notes_slide.notes_text_frame.text.strip() + " Hai dòng sản phẩm lấy từ mục 2.9.2: Grab đã có Driver AI "
+          "Assistant cho tài xế, nói hoặc gõ để được tư vấn và soạn tin nhắn, nhưng bài công bố không nêu việc nhận chuyến "
+          "hay cập nhật trạng thái chuyến; Green SM có Trợ lý Tài xế dạng gợi ý, cảnh báo trong ứng dụng, không nhắc tới "
+          "giọng nói. Các sản phẩm này chạy với số lượng lớn tài xế, điều luận văn chưa có; khác biệt là luận văn dùng giọng "
+          "nói để thực hiện nghiệp vụ chuyến đi qua công cụ, có cả kênh điện thoại cho hãng nhận chuyến qua tổng đài.")
 
     # --- animated figures in place of static ones (gen_slide_gifs.py) -----------
     notes(s10, s10.notes_slide.notes_text_frame.text.strip() + " Hình động trên slide lần lượt sáng bảy chặng mà "
