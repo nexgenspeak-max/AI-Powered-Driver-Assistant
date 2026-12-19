@@ -105,6 +105,23 @@ def swap_picture(slide, name: str, image: Path, left=None, top=None, width=None,
     return new
 
 
+def swap_fit(slide, name: str, image: Path):
+    """Swap a picture, fitting the new image inside the old box (centered, aspect kept, no crop)."""
+    from PIL import Image as PILImage
+
+    old = shape(slide, name)
+    with PILImage.open(image) as im:
+        ar = im.width / im.height
+    w, h = old.width, old.height
+    if w / h > ar:
+        nw, nh = int(h * ar), h
+    else:
+        nw, nh = w, int(w / ar)
+    E = 914400
+    return swap_picture(slide, name, image, (old.left + (w - nw) / 2) / E, (old.top + (h - nh) / 2) / E,
+                        nw / E, nh / E)
+
+
 def renumber_ids(slide) -> None:
     """Give every shape on the slide a unique id (copies made with deepcopy share ids)."""
     nid, remap = 2, {}
@@ -281,6 +298,27 @@ def main() -> None:
     for p_ in pics:
         p_.crop_top = p_.crop_bottom = 0
 
+    # --- step-by-step figures and real phone clips (gen_static_gifs.py) ---------------
+    swap_fit(prs.slides[10], "Image 0", MEDIA / "tac_nhan_mo_dun.gif")  # agent design
+    swap_fit(prs.slides[11], "Image 0", MEDIA / "co_che_luot.gif")      # turn and session handling
+    swap_fit(prs.slides[12], "Image 0", MEDIA / "luong_man_hinh.gif")   # screen flow
+    proto = prs.slides[14]  # prototype: three clips from the real-voice demo instead of screenshots
+    for n, gif in (("Image 0", "app_ban_do.gif"), ("Image 1", "app_moi_chuyen.gif"), ("Image 2", "app_hoi_dap.gif")):
+        swap_fit(proto, n, MEDIA / gif)
+    for n in ("Shape 2", "Shape 4", "Shape 6"):  # outline frames sit on top of the pictures; drop them
+        el = shape(proto, n)._element
+        el.getparent().remove(el)
+    set_text(shape(proto, "Text 7"), "Hỏi đáp với Czen")
+    for s_, extra in ((prs.slides[10], " Hình động trên slide lần lượt sáng khung dùng lại rồi chín mô-đun tự phát "
+                       "triển, mỗi mô-đun một dòng chú thích."),
+                      (prs.slides[11], " Hình động đi theo đúng thứ tự một lượt: STT, LLM, gọi API, ngữ cảnh, dịch vụ "
+                       "Chuyến đi, quay lại LLM, câu đệm và TTS."),
+                      (prs.slides[12], " Hình động đi theo luồng chính của tài xế: đăng nhập, trang chủ, bảng mời nhận "
+                       "chuyến, khung trợ lý Czen, tab Chuyến, dẫn đường và Thu nhập."),
+                      (proto, " Ba đoạn trên slide cắt từ video demo giọng thật: bản đồ, bảng mời nhận chuyến đếm "
+                       "ngược và một đoạn hỏi đáp tua nhanh ba lần.")):
+        notes(s_, s_.notes_slide.notes_text_frame.text.strip() + extra)
+
     # --- A: animated flow, after the architecture slide (10) ---------------------
     a = clone_slide(prs, s10, {"Text 0", "Text 1", "Shape 2", "Text 3", "Text 4", "Text 5"})
     set_text(shape(a, "Text 1"), "Một lượt hội thoại đi qua hệ thống")
@@ -350,7 +388,25 @@ def main() -> None:
     for s in prs.slides[1].shapes:
         if s.has_text_frame and s.text_frame.text == "Nguyên mẫu, một lần chạy thật, video minh họa":
             set_text(s, "Nguyên mẫu, video 60 giây, demo trực tiếp")
+        elif s.has_text_frame and s.text_frame.text == "Khoảng trống nghiên cứu so với các công trình liên quan":
+            set_text(s, "Chuỗi xử lý theo tầng, gọi công cụ, khoảng trống nghiên cứu")
     notes(prs.slides[17], NOTES_LINKS)
+
+    # --- theory slide into the main deck, list of links into backup ---------------
+    # Section 02 had only the research-gap table; the cascaded-pipeline slide carries the theory
+    # the design decisions rest on. The links slide is reference material, kept for questions.
+    links, theory = prs.slides[17], prs.slides[28]
+    foot = shape(theory, "Text 20")
+    foot.left, foot.width = Inches(11.79), Inches(0.65)
+    set_text(foot, "0 / 0")  # renumbered below with the other main slides
+    notes(theory, theory.notes_slide.notes_text_frame.text.strip() + " (khoảng 40 giây)")
+    foot = shape(links, "Text 20")
+    foot.left, foot.width = Inches(10.97), Inches(1.47)
+    set_text(foot, "Dự phòng · 1 / 8")
+    notes(links, "Nếu Hội đồng hỏi về tài liệu đi kèm: video demo giọng thật, video hướng dẫn sử dụng, bộ thiết kế "
+                 "giao diện và video cài đặt; đường dẫn ở trên slide.")
+    move(prs, theory, 6)   # theory first, then the research gap it leads to
+    move(prs, links, 28)   # first backup slide, after "Em xin cảm ơn"
 
     pat = re.compile(r"^(\d+) / (\d+)$")
     totals = {int(pat.match(sh.text_frame.text.strip()).group(2))
