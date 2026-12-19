@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 from pptx import Presentation
-from pptx.util import Inches
+from pptx.util import Inches, Pt
 
 HERE = Path(__file__).parent
 REPO = HERE.parents[2]
@@ -259,6 +259,42 @@ NOTES_LINKS = (
     "bộ thiết kế giao diện và video cài đặt. Hội đồng có thể xem lại sau buổi bảo vệ qua các đường dẫn này. "
     "Tiếp theo em xin chiếu video 60 giây rồi demo trực tiếp. (khoảng 20 giây)"
 )
+NOTES_CORE = (
+    "Đây là phần lõi khó nhất của trợ lý giọng nói thời gian thực: nối LiveKit, STT, LLM và TTS lại với nhau thì "
+    "chưa thành một cuộc hội thoại tự nhiên. Một câu nói của tài xế đi qua tám khâu. Trên điện thoại, chế độ "
+    "voiceChat của iOS khử tiếng vọng và tiếng ồn bằng WebRTC; bộ lọc BVCTelephony chỉ bật cho cuộc gọi điện thoại, "
+    "vì trong ứng dụng nó cắt mất cả tiếng nói. Silero VAD tách đoạn có tiếng nói; im lặng từ 0,25 đến 0,55 giây "
+    "thì coi là hết lượt. Mô hình nhận biết hết lượt của LiveKit chưa hỗ trợ tiếng Việt, nên em dựa vào VAD cùng "
+    "điểm ngắt của Google STT. LLM bắt đầu sinh câu trả lời ngay khi có bản ghi cuối, gọi công cụ, và TTS phát ngay "
+    "từ đoạn văn bản đầu tiên. Đường phía dưới là chen ngang: tài xế nói đè lên Czen từ 0,5 giây thì Czen dừng để "
+    "nghe. Các tham số này em chỉnh theo số đo ở Chương 6: hết lượt P50 0,97 giây, token đầu của LLM P50 1,11 giây. "
+    "(khoảng 60 giây)"
+)
+NOTES_HARD = (
+    "Slide này trả lời bốn câu hỏi mà trợ lý giọng nói nào cũng phải giải quyết. Thứ nhất, tiếng ồn: xử lý ngay "
+    "trên điện thoại, thêm lọc ồn cho cuộc gọi và bỏ các bản ghi không phải lời nói; dù vậy tỷ lệ lỗi từ vẫn tăng "
+    "từ 3,1 lên 7,3% khi có nhiễu khoang xe, em ghi nhận đây là hạn chế. Thứ hai, biết khi nào tài xế nói xong: "
+    "VAD cộng điểm ngắt của STT với cửa sổ im lặng 0,25 đến 0,55 giây, đủ ngắn để kịp ngưỡng 2 giây. Thứ ba, nói "
+    "ngập ngừng: cửa sổ ngắn dễ cắt câu sớm, nên LLM chỉ sinh trước; nếu tài xế nói tiếp thì bản nháp bị bỏ và câu "
+    "được gộp lại. Đây là đánh đổi giữa độ trễ và cắt câu sớm; khi quay demo với giọng tự nhiên em nới cửa sổ lên "
+    "0,7 đến 1,4 giây. Thứ tư, chen ngang: ngưỡng 0,5 giây, vì ở 0,3 giây tiếng vọng từ loa và tiếng xe làm Czen tự "
+    "ngắt bốn lần trong một câu dài; sau 0,5 giây không ra chữ thì Czen nói tiếp thay vì im 2 giây như mặc định. "
+    "Riêng câu xác nhận chuyến và câu chào tạm biệt thì không cho ngắt. (khoảng 75 giây)"
+)
+HARD = [
+    ("Ồn, tiếng vọng: nghe sao cho đúng?",
+     "Trên máy: iOS voiceChat khử vọng, khử ồn, tự cân âm lượng. Cuộc gọi SIP: thêm BVCTelephony. Bỏ bản ghi "
+     "không phải lời nói (“nhạc chuông”, “tút tút”). Hạn chế: WER 3,1% → 7,3% khi có nhiễu khoang xe."),
+    ("Khi nào tài xế đã nói hết câu?",
+     "Silero VAD + điểm ngắt của Google STT: im lặng 0,25–0,55 s là hết lượt. Mô hình turn detector của LiveKit "
+     "chưa hỗ trợ tiếng Việt nên không dùng. Đo được: hết lượt P50 0,97 s."),
+    ("Nói ngập ngừng “à… ừm…”?",
+     "LLM sinh trước khi tưởng đã hết câu; tài xế nói tiếp thì bản nháp bị bỏ, câu được gộp lại. Quá 1,6 s chưa "
+     "có token thì phát câu đệm “Ừm, chờ mình xíu…”. Bản demo nới cửa sổ lên 0,7–1,4 s."),
+    ("Tài xế chen ngang khi Czen đang nói?",
+     "Nói đè ≥ 0,5 s thì Czen dừng để nghe; 0,5 s không ra chữ thì coi là ngắt giả và nói tiếp (mặc định LiveKit "
+     "2 s). Ngưỡng 0,3 s từng tự ngắt 4 lần trong một câu. Câu xác nhận chuyến không cho ngắt."),
+]
 STEPS = [
     ("Điều phối viên tạo chuyến", "Ứng dụng nhận lời mời qua WebSocket; Czen tự mở phiên và đọc chuyến"),
     ("“Nhận chuyến này nhé”", "Tác nhân gọi confirm_trip; trạng thái chuyển sang đã nhận"),
@@ -408,10 +444,37 @@ def main() -> None:
     move(prs, theory, 6)   # theory first, then the research gap it leads to
     move(prs, links, 28)   # first backup slide, after "Em xin cảm ơn"
 
+    # --- real-time core: pipeline GIF + the four hard cases, after "Cơ chế xử lý lượt và phiên" ---
+    core = clone_slide(prs, s10, {sh.name for sh in s10.shapes if sh.top < Inches(1.95) or sh.top >= Inches(6.7)
+                                  or sh.name == "Shape 2"})
+    set_text(shape(core, "Text 1"), "Lõi thời gian thực: một câu nói đi qua tám khâu")
+    fr = shape(core, "Shape 2")
+    gw_, gh_ = 11.32, 11.32 * 600 / 1600
+    fr.left, fr.top, fr.width, fr.height = Inches(0.89), Inches(1.95), Inches(gw_ + 0.24), Inches(gh_ + 0.24)
+    core.shapes.add_picture(str(MEDIA / "loi_thoi_gian_thuc.gif"), Inches(1.01), Inches(2.07), width=Inches(gw_))
+    notes(core, NOTES_CORE)
+    hard = clone_slide(prs, s17, {"Text 0", "Text 1", "Text 19", "Text 20"})
+    set_text(shape(hard, "Text 0"), shape(core, "Text 0").text_frame.text)
+    set_text(shape(hard, "Text 1"), "Bốn tình huống khó của hội thoại giọng nói")
+    foot = shape(hard, "Text 20")  # cloned from the links slide, which already carries its backup footer
+    foot.left, foot.width = Inches(11.79), Inches(0.65)
+    set_text(foot, "0 / 0")
+    cw, ch = 5.65, 2.18
+    for i, (h, t) in enumerate(HARD):
+        x, y = 0.89 + (i % 2) * (cw + 0.25), 1.99 + (i // 2) * (ch + 0.20)
+        dup(hard, card, x, y, cw, ch)
+        dup(hard, head, x + 0.23, y + 0.20, cw - 0.46, 0.29, f"{i + 1}  {h}")
+        b_ = dup(hard, body, x + 0.23, y + 0.62, cw - 0.46, ch - 0.76, t)
+        for r in b_.text_frame.paragraphs[0].runs:
+            r.font.size = Pt(14)
+    notes(hard, NOTES_HARD)
+    move(prs, core, 14)
+    move(prs, hard, 15)
+
     pat = re.compile(r"^(\d+) / (\d+)$")
     totals = {int(pat.match(sh.text_frame.text.strip()).group(2))
               for s in prs.slides for sh in s.shapes if sh.has_text_frame and pat.match(sh.text_frame.text.strip())}
-    main_total = max(totals) + 3
+    main_total = max(totals) + 5
     n = 0
     for i, s in enumerate(prs.slides, 1):
         for sh in s.shapes:

@@ -160,7 +160,98 @@ def phone_clip(name, start, dur, speed):
     print(name, frames[0].size, len(frames))
 
 
+def core_pipeline():
+    """Slide "Lõi thời gian thực": one utterance through the eight stages, with the real settings."""
+    W, H, BAR = 1600, 600, 150
+    PAPER, GREY, MUTED = (247, 245, 240), (205, 208, 214), (120, 128, 140)
+    stages = [
+        ("Micro", "iOS voiceChat",
+         "Ngay trên điện thoại: chế độ voiceChat của iOS bật khử vọng, khử ồn, tự cân âm lượng (WebRTC)"),
+        ("Lọc ồn", "chỉ cuộc gọi SIP",
+         "Cuộc gọi điện thoại: BVCTelephony. Trong ứng dụng tắt đi vì nó cắt mất cả tiếng nói từ mic điện thoại"),
+        ("VAD", "Silero",
+         "Silero VAD tách đoạn có tiếng nói khỏi tiếng động cơ, tiếng gió"),
+        ("Hết lượt", "VAD + STT",
+         "Im lặng 0,25–0,55 s là hết câu; mô hình nhận biết hết lượt của LiveKit chưa hỗ trợ tiếng Việt"),
+        ("STT", "Google",
+         "Bỏ các dòng không phải lời nói như “nhạc chuông”, “tút tút” trước khi tính là một lượt"),
+        ("LLM", "+ 42 công cụ",
+         "Sinh trả lời ngay khi có bản ghi cuối; tài xế nói tiếp thì bỏ bản nháp. Quá 1,6 s → câu đệm"),
+        ("TTS", "ElevenLabs",
+         "Phát âm thanh ngay từ đoạn văn bản đầu tiên, không chờ LLM sinh hết câu"),
+        ("Chen ngang", "tài xế nói đè",
+         "Nói đè ≥ 0,5 s thì Czen dừng; sau 0,5 s không ra chữ thì coi là ngắt giả và nói tiếp"),
+    ]
+    ft = ImageFont.truetype(FB, 34)
+    fs = ImageFont.truetype(F, 24)
+    fcap = ImageFont.truetype(F, 34)
+    fnum = ImageFont.truetype(FB, 30)
+    n = 7
+    gap, x0, top, bh = 26, 40, 70, 170
+    bw = (W - 2 * x0 - gap * (n - 1)) / n
+    boxes = [(x0 + i * (bw + gap), top, x0 + i * (bw + gap) + bw, top + bh) for i in range(n)]
+    loop_y = top + bh + 120  # barge-in path under the row, from TTS back to the mic
+
+    def draw(lit, caption, num):
+        im = Image.new("RGB", (W, H), PAPER)
+        d = ImageDraw.Draw(im)
+        for i, b in enumerate(boxes):
+            on = i in lit
+            d.rounded_rectangle(b, 16, fill=NAVY if on else WHITE, outline=ACCENT if on else GREY, width=4)
+            cx = (b[0] + b[2]) / 2
+            d.text((cx, b[1] + 62), stages[i][0], font=ft, fill=WHITE if on else NAVY, anchor="mm")
+            d.text((cx, b[1] + 112), stages[i][1], font=fs, fill=(220, 226, 236) if on else MUTED, anchor="mm")
+            if i < n - 1:
+                ax = b[2] + 3
+                d.line([ax, top + bh / 2, ax + gap - 6, top + bh / 2], fill=MUTED, width=4)
+                d.polygon([(ax + gap - 4, top + bh / 2), (ax + gap - 14, top + bh / 2 - 8),
+                           (ax + gap - 14, top + bh / 2 + 8)], fill=MUTED)
+        on = 7 in lit
+        col, w = (ACCENT, 6) if on else (GREY, 4)
+        xa, xb = (boxes[0][0] + boxes[0][2]) / 2, (boxes[6][0] + boxes[6][2]) / 2
+        d.line([xb, top + bh, xb, loop_y], fill=col, width=w)
+        d.line([xb, loop_y, xa, loop_y], fill=col, width=w)
+        d.line([xa, loop_y, xa, top + bh + 10], fill=col, width=w)
+        d.polygon([(xa, top + bh + 4), (xa - 11, top + bh + 22), (xa + 11, top + bh + 22)], fill=col)
+        lab = "Chen ngang: tài xế nói đè lên Czen"
+        tw = d.textlength(lab, font=fs) + 30
+        d.rounded_rectangle([(xa + xb) / 2 - tw / 2, loop_y - 22, (xa + xb) / 2 + tw / 2, loop_y + 22], 10,
+                            fill=NAVY if on else PAPER, outline=col, width=3)
+        d.text(((xa + xb) / 2, loop_y), lab, font=fs, fill=WHITE if on else MUTED, anchor="mm")
+        d.rectangle([0, H - BAR, W, H], fill=NAVY)
+        x = 36
+        if num:
+            d.ellipse([x, H - BAR / 2 - 24, x + 48, H - BAR / 2 + 24], fill=ACCENT)
+            d.text((x + 24, H - BAR / 2), str(num), font=fnum, fill=WHITE, anchor="mm")
+            x += 70
+        # wrap the caption on two lines if needed
+        words, lines, cur = caption.split(), [], ""
+        for wd in words:
+            t = (cur + " " + wd).strip()
+            if d.textlength(t, font=fcap) > W - x - 36 and cur:
+                lines.append(cur); cur = wd
+            else:
+                cur = t
+        lines.append(cur)
+        y = H - BAR / 2 - (len(lines) - 1) * 22
+        for ln in lines:
+            d.text((x, y), ln, font=fcap, fill=WHITE, anchor="lm"); y += 44
+        return im
+
+    frames, durs = [], []
+    frames.append(draw([], "Một câu nói của tài xế đi qua tám khâu, mỗi khâu một tham số đã chỉnh khi đo", 0))
+    durs.append(2200)
+    for i, st in enumerate(stages):
+        frames.append(draw([i], st[2], i + 1)); durs.append(2600)
+    frames.append(draw(list(range(8)), "Đo ở Chương 6: hết lượt P50 0,97 s · token đầu LLM P50 1,11 s · P95 cả lượt 1,99 s", 0))
+    durs.append(4200)
+    out = MEDIA / "loi_thoi_gian_thuc.gif"
+    frames[0].save(out, save_all=True, append_images=frames[1:], duration=durs, loop=0, optimize=True)
+    print(out.name, frames[0].size, len(frames))
+
+
 if __name__ == "__main__":
+    core_pipeline()
     agent_modules()
     turn_mechanism()
     screen_flow()
