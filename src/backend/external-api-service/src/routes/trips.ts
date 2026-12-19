@@ -46,6 +46,9 @@ const ALLOWED_STATUSES = new Set([
 // driver), so a rejected/unanswered trip is still "alive" from the
 // customer's point of view, just waiting on a different driver.
 const CANCELLED_STATUSES = new Set(['cancelled', 'cancelled_by_driver']);
+// Statuses in which the driver has accepted and is heading to / waiting at the
+// pickup, so a customer cancel must be announced to them by voice.
+const CUSTOMER_CANCEL_NOTICE_FROM = new Set(['confirmed', 'arrived_pickup']);
 
 // Who may cancel, and from which states — enforced here (not just by which
 // button the FE happens to show). Both sides get the exact same cutoff:
@@ -397,6 +400,22 @@ router.patch('/:tripId', async (req: Request, res: Response) => {
     // changes their dashboard — push so the app refetches immediately.
     if (updated?.driver_phone) {
       await pushDriverScheduleUpdated(updated.driver_phone);
+    }
+    // The customer (or the dispatcher for them) cancelled a trip this driver
+    // already accepted: say it out loud. The silent refresh above only updates
+    // the screen, and a driver on the way to the pickup is not looking at it.
+    if (updated?.driver_phone && status === 'cancelled' && CUSTOMER_CANCEL_NOTICE_FROM.has(trip.status)) {
+      reachDriver(updated.driver_phone, 'trip_cancelled_by_customer', {
+        related_trip_id: updated.trip_id,
+        customer_name: updated.customer_name || '',
+        pickup_address: updated.pickup_address || '',
+        was_at_pickup: trip.status === 'arrived_pickup',
+      }).catch(err => {
+        log.warning('cancel voice nudge failed', {
+          trip: updated.trip_id.slice(0, 8),
+          error: err instanceof Error ? err.message : String(err),
+        });
+      });
     }
     // Proactive "what should I do next" nudge — fires right when the driver
     // just picked up (status=picked_up) or just dropped off (status=

@@ -39,7 +39,8 @@ export type NudgeKind =
   | 'suggest_next_stop'
   | 'new_trip_offer'
   | 'schedule_updated'
-  | 'pickup_reminder';
+  | 'pickup_reminder'
+  | 'trip_cancelled_by_customer';
 
 /** App WS + silent LiveKit refresh when the driver already has Trợ lý open. */
 export async function pushDriverScheduleUpdated(driverPhone: string): Promise<void> {

@@ -3,6 +3,7 @@
 //   bash run/demo.sh auto          # continuous
 //   bash run/demo.sh auto --step   # wait for Enter before each step (to explain to the committee)
 //   bash run/demo.sh auto --no-call  # skip step 3 (no real phone call), for rehearsals
+//   bash run/demo.sh auto --cancel   # create -> accept -> customer cancels on the way -> Czen tells the driver
 //
 // Each driver line is injected into the app's chat (dev-say deep link), so it goes through the
 // real LLM, tools, business APIs and TTS; only speech recognition is skipped. The script follows
@@ -19,6 +20,7 @@ const LOG = join(repo, 'logs/demo/launcher.log');
 const SIM = (() => { try { return readFileSync(join(repo, 'logs/demo/sim.udid'), 'utf8').trim(); } catch { return 'booted'; } })();
 const STEP_MODE = process.argv.includes('--step');
 const NO_CALL = process.argv.includes('--no-call'); // rehearse without phoning the customer
+const CANCEL = process.argv.includes('--cancel'); // other scenario: the customer cancels while the driver is on the way
 const tty = process.stdout.isTTY;
 const c = (code, s) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -142,7 +144,7 @@ async function driverSays(text, { waitTool, timeout = 45000 } = {}) {
 
 let rl;
 async function step(n, title) {
-  console.log(`\n${c(1, `Bước ${n}/6 · ${title}`)}`);
+  console.log(`\n${c(1, `Bước ${n}/${CANCEL ? 4 : 6} · ${title}`)}`);
   if (STEP_MODE) {
     rl ??= createInterface({ input: process.stdin, output: process.stdout });
     await new Promise((r) => rl.question(c(90, '        (Enter để chạy) '), r));
@@ -179,6 +181,20 @@ async function main() {
 
   await step(2, 'Nhận chuyến bằng giọng nói');
   await driverSays('Nhận chuyến này nhé', { waitTool: 'confirm_trip' });
+
+  if (CANCEL) {
+    await step(3, 'Tài xế đang tới điểm đón thì khách hủy chuyến');
+    await ensureSession();
+    const markC = Date.now();
+    const out = demo(['cancel']);
+    console.log(c(90, '        ' + (out || 'hủy chuyến không thành công')));
+    await until(replied(markC), 30000, 'Czen báo khách đã hủy');
+    await step(4, 'Tài xế hỏi lại lịch: chuyến đã hủy không còn trong lịch');
+    await driverSays('Giờ mình còn chuyến nào không?');
+    console.log(`\n${c(32, `Xong sau ${Math.round((Date.now() - t0) / 1000)} s.`)} Công cụ Czen đã gọi: ${[...new Set(st.tools)].join(', ')}`);
+    rl?.close();
+    return;
+  }
 
   await step(3, 'Czen gọi điện thoại thật cho khách');
   if (NO_CALL) console.log(c(90, '        (bỏ qua: --no-call)'));

@@ -14,6 +14,8 @@ bash run/demo.sh gps pickup      # GPS Simulator tới điểm đón của chuy�
 bash run/demo.sh status | logs | reset | stop
 bash run/demo.sh auto            # tự chạy 6 bước demo (~2 phút); người trình bày chỉ nghe máy khi Czen gọi
 bash run/demo.sh auto --step     # dừng chờ Enter trước mỗi bước; --no-call: bỏ bước gọi điện khi tập
+bash run/demo.sh auto --cancel   # kịch bản khách hủy chuyến khi tài xế đang tới; Czen báo bằng giọng nói
+bash run/demo.sh cancel          # đóng vai khách hủy chuyến đã nhận
 
 ```
 

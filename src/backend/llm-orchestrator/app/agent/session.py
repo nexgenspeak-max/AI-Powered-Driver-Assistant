@@ -35,7 +35,12 @@ from app.voicebot.processors import context_store
 from app.voicebot.processors.call_state import CallAwareUserData
 from app.voicebot.processors.agent_state import publish_agent_state
 from app.voicebot.processors.handback import BACKGROUND_CALL_SUMMARY_TOPIC
-from app.voicebot.processors.nudge import DRIVER_NUDGE_TOPIC, SILENT_NUDGE_KINDS, build_nudge_message
+from app.voicebot.processors.nudge import (
+    DRIVER_NUDGE_TOPIC,
+    NO_LAST_TRIP_KINDS,
+    SILENT_NUDGE_KINDS,
+    build_nudge_message,
+)
 from app.voicebot.processors.sip_call_watch import (
     complete_isolated_call,
     register_customer_room_sip_watchers,
@@ -964,7 +969,7 @@ async def entrypoint(ctx: JobContext) -> None:
                 # ranking, see proximityService.ts's 200m arrival trigger).
                 # Setting it again here from payload would silently overwrite
                 # that with the wrong trip.
-                if nudge_kind not in ("suggest_next_stop", "new_trip_offer", "schedule_updated"):
+                if nudge_kind not in NO_LAST_TRIP_KINDS:
                     related_trip_id = payload.get("related_trip_id", "")
                     if related_trip_id:
                         context_store.set_last_nudge_trip(session.userdata, related_trip_id)

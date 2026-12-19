@@ -118,3 +118,52 @@ async def test_new_trip_offer_long_address_has_no_double_period():
         )
     assert "Quán Thánh" in text
     assert ".." not in text and "…." not in text
+
+
+async def test_customer_cancel_on_the_way_tells_driver_not_to_go():
+    userdata = {"driver_phone": "0900000001"}
+    with patch(
+        "app.voicebot.processors.nudge.backend_api.get_driver_context",
+        new_callable=AsyncMock,
+        return_value=_three_trips(),
+    ):
+        text = await build_nudge_message(
+            "trip_cancelled_by_customer",
+            {"related_trip_id": "t9", "customer_name": "Chính", "pickup_address": "Chợ Bến Thành", "was_at_pickup": False},
+            userdata=userdata,
+        )
+    assert text == "Khách Chính vừa hủy chuyến đón ở Chợ Bến Thành. Bạn không cần tới điểm đón nữa."
+    assert len(context_store.get_schedule_trips(userdata)) == 3  # schedule reloaded
+
+
+async def test_customer_cancel_at_pickup_lets_driver_leave():
+    with patch(
+        "app.voicebot.processors.nudge.backend_api.get_driver_context",
+        new_callable=AsyncMock,
+        return_value=_three_trips(),
+    ):
+        text = await build_nudge_message(
+            "trip_cancelled_by_customer",
+            {"customer_name": "Chính", "pickup_address": "Chợ Bến Thành", "was_at_pickup": True},
+            userdata={"driver_phone": "0900000001"},
+        )
+    assert "đang chờ ở điểm đón" in text and "rời đi" in text
+
+
+async def test_cancelled_trip_is_not_kept_as_last_nudge_trip():
+    from app.voicebot.processors.nudge import speak_nudges
+
+    session = AsyncMock()
+    userdata = {"driver_phone": "0900000001"}
+    with patch(
+        "app.voicebot.processors.nudge.backend_api.get_driver_context",
+        new_callable=AsyncMock,
+        return_value=_three_trips(),
+    ), patch("app.voicebot.processors.nudge.context_store.set_last_nudge_trip") as set_last:
+        said = await speak_nudges(
+            session,
+            [{"nudge_kind": "trip_cancelled_by_customer", "related_trip_id": "t9", "customer_name": "Chính"}],
+            userdata=userdata,
+        )
+    assert said is True
+    set_last.assert_not_called()

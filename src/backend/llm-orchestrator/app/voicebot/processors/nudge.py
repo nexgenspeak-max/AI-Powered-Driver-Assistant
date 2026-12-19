@@ -24,6 +24,9 @@ DRIVER_NUDGE_TOPIC = "driver_proactive_nudge"
 
 # Reload context_store only — no spoken line (see session.py live push).
 SILENT_NUDGE_KINDS = frozenset({"schedule_updated"})
+# Nudges whose related_trip_id must NOT become the "that trip" of a follow-up
+# ("gọi khách đi"): exclusion targets, unaccepted offers, cancelled trips.
+NO_LAST_TRIP_KINDS = frozenset({"suggest_next_stop", "new_trip_offer", "schedule_updated", "trip_cancelled_by_customer"})
 
 
 async def _refresh_schedule(userdata: dict) -> None:
@@ -147,6 +150,23 @@ async def build_nudge_message(
             return f"Reminder: it's almost time to pick up {customer}."
         return f"Nhắc bạn: sắp đến giờ đón {customer}."
 
+    if nudge_kind == "trip_cancelled_by_customer":
+        # Sent by trips.ts when a trip the driver had accepted (confirmed /
+        # arrived_pickup) is cancelled by the customer or dispatcher. Reload
+        # first so the next "lịch hôm nay" no longer lists it.
+        if userdata is not None:
+            await _refresh_schedule(userdata)
+        customer = payload.get("customer_name") or ("the customer" if lang == "en" else "khách")
+        pickup = short_address(payload.get("pickup_address") or "", 40).rstrip(".…").rstrip()
+        if payload.get("was_at_pickup"):
+            if lang == "en":
+                return f"{customer} has just cancelled the trip while you were waiting at the pickup. You can leave now."
+            return f"Khách {customer} vừa hủy chuyến trong lúc bạn đang chờ ở điểm đón. Bạn có thể rời đi."
+        pickup_bit = (f" at {pickup}" if lang == "en" else f" ở {pickup}") if pickup else ""
+        if lang == "en":
+            return f"{customer} has just cancelled the pickup{pickup_bit}. You don't need to go there anymore."
+        return f"Khách {customer} vừa hủy chuyến đón{pickup_bit}. Bạn không cần tới điểm đón nữa."
+
     if nudge_kind == "schedule_updated":
         if userdata is not None:
             await _refresh_schedule(userdata)
@@ -162,6 +182,7 @@ async def build_nudge_message(
 # suggestion can't be computed.
 _NUDGE_ORDER = {
     "schedule_updated": -1,
+    "trip_cancelled_by_customer": 0,
     "new_trip_offer": 0,
     "pickup_reminder": 0,
     "proximity_pickup": 1,
@@ -202,7 +223,8 @@ async def speak_nudges(
         # the announced one — next_stop.py sets last_nudge_trip itself there.
         # new_trip_offer uses related_trip_id for the NEW booking; pointing
         # last_nudge_trip at it would send "gọi khách" at an unconfirmed offer.
-        if kind not in ("suggest_next_stop", "new_trip_offer", "schedule_updated") and userdata is not None:
+        # A cancelled trip must not become the target of a later "gọi khách".
+        if kind not in NO_LAST_TRIP_KINDS and userdata is not None:
             related_trip_id = payload.get("related_trip_id", "")
             if related_trip_id:
                 context_store.set_last_nudge_trip(userdata, related_trip_id)

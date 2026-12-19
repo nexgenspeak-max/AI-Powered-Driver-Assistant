@@ -70,6 +70,33 @@ if (process.argv[2] === 'reset') {
   process.exit(closed === open.length ? 0 : 1);
 }
 
+// `node run/demo-trip.mjs cancel` plays the customer cancelling the demo driver's newest accepted
+// trip (same PATCH the customer-support voice session sends). Czen then tells the driver by voice.
+if (process.argv[2] === 'cancel') {
+  const r = await fetch(`${base}/api/v1/trips?driver_phone=${encodeURIComponent(driverPhone)}&limit=20`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const trips = r.ok ? await r.json() : [];
+  const trip = (Array.isArray(trips) ? trips : trips.items || [])
+    .filter((t) => /^(confirmed|arrived_pickup)$/i.test(t.status || ''))
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+  if (!trip) {
+    console.error('Không có chuyến đã nhận (confirmed / arrived_pickup) để khách hủy');
+    process.exit(2);
+  }
+  const p = await fetch(`${base}/api/v1/trips/${trip.trip_id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ status: 'cancelled' }),
+  });
+  if (!p.ok) {
+    console.error(`Hủy chuyến lỗi (HTTP ${p.status}):`, (await p.json().catch(() => ({}))).detail || '');
+    process.exit(1);
+  }
+  console.log(`Khách ${trip.customer_name || ''} đã hủy chuyến ${trip.trip_id.slice(0, 8)} (đang ở trạng thái ${trip.status})`);
+  process.exit(0);
+}
+
 const pickupTime = new Date(Date.now() + 15 * 60_000)
   .toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
 
