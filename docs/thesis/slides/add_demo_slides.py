@@ -313,6 +313,30 @@ HARD = [
      "Nói đè ≥ 0,5 s thì Czen dừng để nghe; 0,5 s không ra chữ thì coi là ngắt giả và nói tiếp (mặc định LiveKit "
      "2 s). Ngưỡng 0,3 s từng tự ngắt 4 lần trong một câu. Câu xác nhận chuyến không cho ngắt."),
 ]
+WHY = [
+    ("Thao tác sai thì mất tiền → RQ4",
+     "Nhận nhầm, hủy nhầm chuyến ảnh hưởng thu nhập và khách. Gọi công cụ chưa ổn định: gpt-4o hoàn thành dưới 50% "
+     "nhiệm vụ τ-bench (Yao et al., 2024). Luận văn: xác nhận hai bước, quy tắc 200 m; đo 86,0% chọn đúng công cụ."),
+    ("Độ trễ cộng dồn → RQ2",
+     "Khoảng lặng tự nhiên giữa hai lượt nói chỉ 0–200 ms (Stivers et al., 2009), còn STT → LLM → TTS cộng dồn hàng "
+     "giây. Luận văn: sinh trước, câu đệm; P95 1,99 s, sát ngưỡng 2 s."),
+    ("Tiếng Việt trong khoang xe ồn → RQ3",
+     "Tiếng động cơ, còi, gió làm sai chữ số địa chỉ, tên riêng: đúng các thông tin nghiệp vụ cần. Luận văn đo WER "
+     "tăng từ 3,1% lên 7,3% khi có nhiễu khoang xe."),
+    ("Chi phí khi có hàng triệu tài xế → RQ1",
+     "Mỗi lượt gọi STT, LLM, TTS; mỗi phiên giữ một kết nối âm thanh. Luận văn đo 150–430 MB RAM mỗi phiên, tác vụ "
+     "1 vCPU, 2 GB chỉ chứa 2–3 phiên."),
+]
+NOTES_WHY = (
+    "Một câu hỏi tự nhiên là: nếu hữu ích như vậy, sao Grab hay Green SM chưa làm? Theo tài liệu công bố, các hãng đã có "
+    "trợ lý cho tài xế nhưng dừng ở mức tư vấn và soạn tin nhắn. Các hãng không công bố lý do; đây là phân tích của em. "
+    "Để giọng nói thực hiện nghiệp vụ thật thì phải vượt bốn rủi ro. Một, thao tác sai thì mất tiền: gọi công cụ của LLM "
+    "chưa ổn định, nên luận văn có xác nhận hai bước và quy tắc 200 mét. Hai, độ trễ: người nói chuyện với nhau chỉ ngắt "
+    "0 đến 200 mili-giây, còn chuỗi STT, LLM, TTS cộng dồn hàng giây. Ba, tiếng Việt trong xe ồn làm sai đúng những chữ "
+    "số và tên riêng mà nghiệp vụ cần. Bốn, chi phí: mỗi phiên tốn bộ nhớ và lượt gọi AI, nhân với hàng triệu tài xế. "
+    "Bốn rủi ro này chính là bốn câu hỏi nghiên cứu của luận văn, và Chương 6 đo từng rủi ro trên nguyên mẫu. "
+    "(khoảng 50 giây)"
+)
 STEPS = [
     ("Điều phối viên tạo chuyến", "Ứng dụng nhận lời mời qua WebSocket; Czen tự mở phiên và đọc chuyến"),
     ("“Nhận chuyến này nhé”", "Tác nhân gọi confirm_trip; trạng thái chuyển sang đã nhận"),
@@ -507,10 +531,33 @@ def main() -> None:
     move(prs, core, 14)
     move(prs, hard, 15)
 
+    # --- why the big platforms stop at advice: the four risks = the four RQs, after the research gap ---
+    why = clone_slide(prs, s17, {"Text 0", "Text 1", "Text 19", "Text 20"})
+    set_text(shape(why, "Text 0"), next(sh.text_frame.text for sh in prs.slides[6].shapes if sh.name == "Text 0"))
+    set_text(shape(why, "Text 1"), "Vì sao các nền tảng lớn mới dừng ở trợ lý tư vấn?")
+    foot = shape(why, "Text 20")
+    foot.left, foot.width = Inches(11.79), Inches(0.65)
+    set_text(foot, "0 / 0")
+    cw, ch = 5.65, 1.92
+    for i, (h, t) in enumerate(WHY):
+        x, y = 0.89 + (i % 2) * (cw + 0.25), 1.95 + (i // 2) * (ch + 0.16)
+        dup(why, card, x, y, cw, ch)
+        dup(why, head, x + 0.23, y + 0.18, cw - 0.46, 0.29, f"{i + 1}  {h}")
+        b_ = dup(why, body, x + 0.23, y + 0.56, cw - 0.46, ch - 0.68, t)
+        for r in b_.text_frame.paragraphs[0].runs:
+            r.font.size = Pt(13)
+    note_line = dup(why, body, 0.89, 1.95 + 2 * ch + 0.16 + 0.12, 11.55, 0.40,
+                    "Grab, Green SM đã có trợ lý cho tài xế nhưng chỉ tư vấn, soạn tin nhắn (mục 2.9.2). Các hãng không "
+                    "công bố lý do; đây là phân tích của học viên. Bốn rủi ro này là bốn câu hỏi nghiên cứu, đo ở Chương 6.")
+    for r in note_line.text_frame.paragraphs[0].runs:
+        r.font.size = Pt(12)
+    notes(why, NOTES_WHY)
+    move(prs, why, 8)  # right after "Khoảng trống nghiên cứu"
+
     pat = re.compile(r"^(\d+) / (\d+)$")
     totals = {int(pat.match(sh.text_frame.text.strip()).group(2))
               for s in prs.slides for sh in s.shapes if sh.has_text_frame and pat.match(sh.text_frame.text.strip())}
-    main_total = max(totals) + 5
+    main_total = max(totals) + 6
     n = 0
     for i, s in enumerate(prs.slides, 1):
         for sh in s.shapes:
