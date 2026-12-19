@@ -1,4 +1,4 @@
-"""Add the flow GIF, the 60-second video and the live-demo slide to the defense deck.
+"""Add GIFs, entrance animations, the 60-second video and the live-demo slide to the defense deck.
 
 Reads the deck as committed in git (so reruns give the same result), adds three
 slides with speaker notes, renumbers the main slides and writes the deck in place.
@@ -92,6 +92,126 @@ def notes(slide, text: str) -> None:
     slide.notes_slide.notes_text_frame.text = text
 
 
+def swap_picture(slide, name: str, image: Path, left=None, top=None, width=None, height=None):
+    """Replace a picture by another image in the same z-position (geometry kept unless given)."""
+    old = shape(slide, name)
+    g = [old.left, old.top, old.width, old.height]
+    for i, v in enumerate((left, top, width, height)):
+        if v is not None:
+            g[i] = Inches(v)
+    new = slide.shapes.add_picture(str(image), *g)
+    old._element.addprevious(new._element)
+    old._element.getparent().remove(old._element)
+    return new
+
+
+def renumber_ids(slide) -> None:
+    """Give every shape on the slide a unique id (copies made with deepcopy share ids)."""
+    nid, remap = 2, {}
+    for el in slide.shapes._spTree.iter():
+        if el.tag.endswith("}cNvPr"):
+            remap.setdefault(el.get("id"), str(nid))
+            el.set("id", str(nid))
+            nid += 1
+    timing = slide._element.find(f"{{{P_NS}}}timing")
+    if timing is not None:  # keep video play triggers pointing at the right shape
+        for t in timing.iter():
+            if t.tag.endswith("}spTgt") and t.get("spid") in remap:
+                t.set("spid", remap[t.get("spid")])
+
+
+P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
+
+
+def add_entrance(slide) -> int:
+    """Fade the content in block by block when the slide opens (no clicks needed).
+
+    Kicker, title and footer stay static. Texts and pictures inside a card appear with the card.
+    """
+    from lxml import etree
+
+    if slide._element.find(f"{{{P_NS}}}timing") is not None:
+        return 0  # slides with videos keep the timing python-pptx wrote for them
+    E = 914400
+    items = []
+    for sh in slide.shapes:
+        if sh.name in ("Text 0", "Text 1") or sh.top >= Inches(6.7):
+            continue
+        items.append(sh)
+    if not items:
+        return 0
+    boxes = [s for s in items if not (s.has_text_frame and s.text_frame.text.strip()) and s.shape_type == 1
+             and s.width > Inches(1.0) and s.height > Inches(0.5)]
+
+    def owner(s):
+        cx, cy = s.left + s.width / 2, s.top + s.height / 2
+        best = None
+        for b in boxes:
+            if b is s:
+                continue
+            if b.left <= cx <= b.left + b.width and b.top <= cy <= b.top + b.height:
+                if best is None or b.width * b.height < best.width * best.height:
+                    best = b
+        return best
+
+    groups: dict[int, list] = {}
+    heads = {}
+    for s in items:
+        head, seen = s, {id(s)}
+        o = owner(s)
+        while o is not None and id(o) not in seen:
+            seen.add(id(o))
+            head = o
+            o = owner(o)
+        key = id(head)
+        heads[key] = head
+        groups.setdefault(key, []).append(s)
+    order = sorted(groups, key=lambda k: (round(heads[k].top / E / 0.35), heads[k].left))
+    ctn = [3]
+
+    def nid():
+        ctn[0] += 1
+        return ctn[0]
+
+    eff = []
+    bld = []
+    for gi, k in enumerate(order):
+        delay = 250 + gi * 220
+        for j, s in enumerate(groups[k]):
+            spid = s.shape_id
+            node = "afterEffect" if (gi == 0 and j == 0) else "withEffect"
+            a, b, c = nid(), nid(), nid()
+            eff.append(
+                f'<p:par><p:cTn id="{a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" '
+                f'nodeType="{node}"><p:stCondLst><p:cond delay="{delay}"/></p:stCondLst><p:childTnLst>'
+                f'<p:set><p:cBhvr><p:cTn id="{b}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst>'
+                f'</p:cTn><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility'
+                f'</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>'
+                f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{c}" dur="450"/><p:tgtEl>'
+                f'<p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>')
+            if s.has_text_frame:
+                bld.append(f'<p:bldP spid="{spid}" grpId="0" animBg="1"/>')
+    xml = (
+        f'<p:timing xmlns:p="{P_NS}"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot">'
+        '<p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq">'
+        '<p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/>'
+        '<p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>'
+        f'<p:par><p:cTn id="{nid()}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+        + "".join(eff) +
+        '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn>'
+        '<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
+        '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>'
+        '</p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>'
+        + (f'<p:bldLst>{"".join(bld)}</p:bldLst>' if bld else '') + '</p:timing>')
+    el = etree.fromstring(xml)
+    ext = slide._element.find(f"{{{P_NS}}}extLst")
+    if ext is not None:
+        ext.addprevious(el)
+    else:
+        slide._element.append(el)
+    return len(order)
+
+
 NOTES_FLOW = (
     "Để thấy các thành phần vừa rồi phối hợp thế nào, em minh họa một lượt hội thoại cụ thể: tài xế nói "
     "“gọi khách báo là mình tới trễ 5 phút”. Âm thanh đi qua LiveKit tới tác nhân; STT chuyển thành văn bản; "
@@ -135,6 +255,31 @@ STEPS = [
 def main() -> None:
     prs = source_deck()
     s10, s17 = prs.slides[9], prs.slides[16]
+
+    # --- animated figures in place of static ones (gen_slide_gifs.py) -----------
+    notes(s10, s10.notes_slide.notes_text_frame.text.strip() + " Hình động trên slide lần lượt sáng bảy chặng mà "
+          "một câu nói đi qua: ứng dụng, LiveKit, tác nhân trên Fargate, nhà cung cấp AI, API Gateway, Lambda và "
+          "bảng trips; câu trả lời đi ngược lại theo đường đó.")
+    pic = swap_picture(s10, "Image 0", MEDIA / "arch_luong.gif")
+    pic.crop_left = pic.crop_right = 0
+    swap_picture(prs.slides[18], "Image 0", MEDIA / "rq2_do_tre.gif")  # RQ2
+    swap_picture(prs.slides[20], "Image 0", MEDIA / "rq3_wer.gif")     # RQ3 / RQ4
+    run = prs.slides[15]  # "Một lần chạy thật": one real recording instead of three stills
+    for n in ("Image 1", "Image 2", "Shape 4", "Shape 6"):
+        el = shape(run, n)._element
+        el.getparent().remove(el)
+    gh = 4.55
+    gw = gh * 360 / 768
+    swap_picture(run, "Image 0", MEDIA / "app_that.gif", 0.89, 1.99, gw, gh).crop_top = 0
+    frame17 = shape(run, "Shape 2")
+    frame17.left, frame17.top, frame17.width, frame17.height = Inches(0.89), Inches(1.99), Inches(gw), Inches(gh)
+    for i, n in enumerate(("Text 3", "Text 5", "Text 7")):
+        t = shape(run, n)
+        t.left, t.top, t.width, t.height = Inches(0.89 + gw + 0.30), Inches(2.25 + i * 1.25), Inches(3.35), Inches(0.9)
+        set_text(t, f"{i + 1}  " + t.text_frame.text)
+    pics = [s for s in run.shapes if s.shape_type == 13]
+    for p_ in pics:
+        p_.crop_top = p_.crop_bottom = 0
 
     # --- A: animated flow, after the architecture slide (10) ---------------------
     a = clone_slide(prs, s10, {"Text 0", "Text 1", "Shape 2", "Text 3", "Text 4", "Text 5"})
@@ -217,8 +362,13 @@ def main() -> None:
             if sh.has_text_frame and pat.match(sh.text_frame.text.strip()):
                 set_text(sh, f"{i} / {main_total}")
                 n += 1
+    animated = 0
+    for s in prs.slides:
+        renumber_ids(s)
+        animated += 1 if add_entrance(s) else 0
     prs.save(DECK)
-    print(f"{DECK.name}: {len(prs.slides)} slides, {n} footers renumbered to / {main_total}, "
+    print(f"{DECK.name}: {len(prs.slides)} slides, {animated} with entrance animation, "
+          f"{n} footers renumbered to / {main_total}, "
           f"{DECK.stat().st_size / 1e6:.1f} MB")
 
 
