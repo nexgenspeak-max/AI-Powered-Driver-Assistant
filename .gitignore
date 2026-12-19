@@ -93,3 +93,6 @@ src/backend/voice-agent/app/models/
 docs/thesis/.venv-docx/
 docs/thesis/.pw-tools/node_modules/
 
+
+# Local demo settings with personal phone numbers (run/demo.sh)
+/run/demo.local.env

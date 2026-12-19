@@ -1,5 +1,6 @@
 // import '../web.css'
 import { useEffect } from 'react'
+import { LogBox } from 'react-native'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -18,6 +19,9 @@ import { useAuthStore } from '../src/stores/authStore'
 import { useThemeStore } from '../src/stores/themeStore'
 import { useWakeWordSettingsStore } from '../src/features/assistant-wakeword/wakeWordSettingsStore'
 import { enableWakeWord, disableWakeWord } from '../src/features/assistant-wakeword/wakeWordService'
+
+// Live demos (run/demo.sh sets EXPO_PUBLIC_HIDE_LOGBOX=1): hide the dev-only warning toast.
+if (__DEV__ && process.env.EXPO_PUBLIC_HIDE_LOGBOX === '1') LogBox.ignoreAllLogs(true)
 
 function AppShell() {
   const accessToken = useAuthStore(s => s.accessToken)

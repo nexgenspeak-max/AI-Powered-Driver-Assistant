@@ -1,5 +1,19 @@
 # Cách chạy toàn bộ service (`run/start-all.ps1` hoặc `run/start-all.sh`)
 
+## Demo bảo vệ luận văn (macOS): `run/demo.sh`
+
+Một lệnh kiểm tra công cụ, khoá, AWS và mạng; trỏ driver-app về `127.0.0.1` (`DEMO_PHONE=1` để dùng IP LAN cho iPhone thật);
+chạy launcher bên dưới ở chế độ nền (`IDLE_MINUTES=0`), chờ 9 thành phần trả lời health check, đóng chuyến thử cũ,
+mở Simulator và hai trang web. Số điện thoại nghe máy ở cảnh "Czen gọi khách" đặt trong `run/demo.local.env`
+(gitignored, `DEMO_CUSTOMER_PHONE=...`). Kịch bản từng bước: `docs/thesis/slides/demo_runbook.html`.
+
+```bash
+bash run/demo.sh                 # dựng tất cả (26–64 s)
+bash run/demo.sh trip            # điều phối viên tạo chuyến demo
+bash run/demo.sh gps pickup      # GPS Simulator tới điểm đón của chuyến đang mở (dropoff | far)
+bash run/demo.sh status | logs | reset | stop
+```
+
 ## macOS / Linux: `run/start-all-mac.sh`
 
 Hai script bên dưới chỉ chạy trên Windows. Trên macOS/Linux dùng:

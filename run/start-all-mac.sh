@@ -32,7 +32,7 @@ SERVICES=(
     "driver-web|src/frontend/driver-web|npm run dev|5175|1"
     "super-admin-panel|src/frontend/super-admin-panel|npm run dev|5176|1"
     "agents-playground|src/frontend/agents-playground|npm run dev|3000|1"
-    "driver-app|src/frontend/driver-app|npm start|8081|0"
+    "driver-app|src/frontend/driver-app|npx expo start|8081|0"
     "customer-app|src/frontend/customer-app|npm start|8083|0"
 )
 
