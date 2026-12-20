@@ -25,6 +25,7 @@ import { useWakeWordSettingsStore } from "../../assistant-wakeword/wakeWordSetti
 import { searchContacts } from "../services/contactsSearch";
 import { devlog } from "../../../services/devlog";
 import { bind, clearLogContext } from "../../../services/logger";
+import { isHueGuideActive } from "../../hue-guide/guideActive";
 
 const CALL_STATE_TOPIC = "call_state";
 const AGENT_STATE_TOPIC = "agent_state";
@@ -622,9 +623,12 @@ export const useVoiceSessionStore = create<VoiceSessionState>((set, get) => {
     isMicMuted: false,
 
     connect: (driverPhone: string) =>
-      connectWithToken(() =>
-        voiceService.getDriverToken(driverPhone, getVoiceRoutingLang()),
-      ),
+      // The Huế guide screen owns the audio session while it is open.
+      isHueGuideActive()
+        ? Promise.resolve()
+        : connectWithToken(() =>
+            voiceService.getDriverToken(driverPhone, getVoiceRoutingLang()),
+          ),
 
     // The AI button in the tab bar must gate its own hangup on `isCallActive`
     // before calling this — see AssistantTabButton.tsx's handlePress.

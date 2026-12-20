@@ -3,6 +3,7 @@ import { useDriverContext } from '../../dashboard/hooks/useDriverContext'
 import { useAssistantChatStore } from '../stores/assistantChatStore'
 import { useVoiceSessionStore } from '../stores/voiceSessionStore'
 import { useCurrentUser } from '../../auth/hooks/useCurrentUser'
+import { isHueGuideActive } from '../../hue-guide/guideActive'
 
 // Auto-opens a voice session ONLY when the assistant has a proactive nudge
 // waiting (proximity-to-pickup/dropoff alert, next-stop suggestion) that
@@ -31,6 +32,7 @@ export function useAutoConnectOnNudge(): void {
     }
     if (triggeredRef.current) return
     if (status !== 'idle') return
+    if (isHueGuideActive()) return // the nudge waits until the Huế guide screen closes
 
     triggeredRef.current = true
     // Show chat + status line immediately — same feedback as a manual orb tap.

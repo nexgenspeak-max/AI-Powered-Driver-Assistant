@@ -6,6 +6,7 @@ import { queryClient } from "../../providers/QueryProvider";
 import { useVoiceSessionStore } from "../home/stores/voiceSessionStore";
 import { useAssistantChatStore } from "../home/stores/assistantChatStore";
 import type { Driver } from "../../types";
+import { isHueGuideActive } from "../hue-guide/guideActive";
 
 // Model downloaded from https://alphacephei.com/vosk/models (Apache-2.0, no
 // account needed) and unpacked into assets/model-en-us — see the
@@ -200,7 +201,8 @@ async function onWakeWordDetected() {
   // component tree (a Vosk event callback), so it reads the profile
   // straight from the React Query cache useCurrentUser() populates.
   const driver = queryClient.getQueryData<Driver>(["me"]);
-  if (!driver) {
+  // No driver profile, or the Huế guide is speaking: Hương's voice must not open Czen over the tour.
+  if (!driver || isHueGuideActive()) {
     triggered = false;
     return;
   }

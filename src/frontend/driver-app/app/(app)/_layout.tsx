@@ -61,7 +61,10 @@ export default function AppLayout() {
         // Hide the full bar while chat is open; the composer's own voice
         // button (ComposerVoiceButton) takes over connect / end.
         tabBar={(props: BottomTabBarProps) =>
-          panelOpen ? null : <NavigationBar {...props} />
+          // The Huế guide is a full-screen experience with its own controls.
+          panelOpen || props.state.routes[props.state.index]?.name === 'hue-guide' ? null : (
+            <NavigationBar {...props} />
+          )
         }
         detachInactiveScreens={false}
         screenOptions={{
@@ -119,6 +122,7 @@ export default function AppLayout() {
         <Tabs.Screen name="support" options={{ href: null, title: 'Support' }} />
         <Tabs.Screen name="terms" options={{ href: null, title: 'Terms' }} />
         <Tabs.Screen name="dev-say" options={{ href: null, title: 'Dev say' }} />
+        <Tabs.Screen name="hue-guide" options={{ href: null, title: 'Thuyết minh Huế' }} />
       </Tabs>
       <AssistantChatOverlay />
       {/* Last and highest: a new offer auto-opens the voice panel (the
