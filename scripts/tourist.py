@@ -135,7 +135,8 @@ async def main() -> None:
         st = json.loads(pkt.data.decode())
         state.clear()
         state.update(st)
-        if st.get("speaking") and st["speaking"] != last_speaking[0]:
+        # count only narration lines at a stop, not the walk/arrival announcements
+        if st.get("speaking") and st["speaking"] != last_speaking[0] and not st.get("waiting_arrival"):
             lines_at_stop[st.get("stop_id")] = lines_at_stop.get(st.get("stop_id"), 0) + 1
         last_speaking[0] = st.get("speaking")
         log("state", **{k: st.get(k) for k in ("stop_id", "stop", "speaking", "lang", "progress", "finished")})
@@ -263,6 +264,7 @@ async def main() -> None:
             if qi < len(questions):
                 q = questions[qi]
                 due = (state.get("stop_id") == q["at_stop"] and state.get("speaking")
+                       and not state.get("waiting_arrival") and not walking[0] and not speak_lock.locked()
                        and lines_at_stop.get(q["at_stop"], 0) >= q.get("after_sentences", 1))
                 if due:
                     await asyncio.sleep(q.get("delay", 2.0))  # cut in mid-sentence

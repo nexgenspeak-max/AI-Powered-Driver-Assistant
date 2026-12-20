@@ -68,7 +68,8 @@ STT_PROMPT = ("Hỏi đáp với hướng dẫn viên tại lăng Tự Đức v�
               "Gia Long, Minh Mạng, Khiêm Lăng, Ứng Lăng, Bi đình, nhà Nguyễn. Visitors may speak "
               "Vietnamese, English, French or Mandarin Chinese.")
 LANG_NAMES = {"vi": "Vietnamese", "en": "English", "fr": "French", "zh": "Mandarin Chinese (简体中文)"}
-ANSWER_TIMEOUT = 25.0  # give up waiting for an answer that never comes
+ANSWER_TIMEOUT = 25.0
+SMALL_TALK_WAIT = 12.0  # seconds after Hương's small-talk question (incl. the question itself)  # give up waiting for an answer that never comes
 
 GAP_SENTENCE = 0.35   # breath between narration sentences
 GAP_STOP = 1.2        # walking to the next stop
@@ -294,6 +295,7 @@ class TourGuide:
         self.paused = False
         self.last_talk = 0.0           # last time a visitor spoke or Hương answered
         self.awaiting_answer = 0.0     # monotonic time a question was handed to the LLM, 0 = none
+        self.awaiting_visitor = 0.0    # small talk asked: give the visitor time to answer (deadline)
         self.small_talk_i = 0
         self._voice: tuple = ()
         self._wake = asyncio.Event()
@@ -309,6 +311,7 @@ class TourGuide:
     def expect_answer(self, lang: str) -> None:
         """A question went to the LLM: narration must wait for the answer, spoken in `lang`'s voice."""
         self.awaiting_answer = time.monotonic()
+        self.awaiting_visitor = 0.0  # the visitor answered the small talk
         self.set_voice(lang)
 
     def set_voice(self, lang: str) -> None:
@@ -337,11 +340,14 @@ class TourGuide:
     # -------------------------------------------------------------- loop
     def _quiet(self) -> bool:
         s = self.session
+        if self.awaiting_visitor and time.monotonic() > self.awaiting_visitor:
+            self.awaiting_visitor = 0.0  # nobody answered the small talk: carry on
         if self.awaiting_answer and time.monotonic() - self.awaiting_answer > ANSWER_TIMEOUT:
             log.warning("no answer after %.0f s, resuming narration", ANSWER_TIMEOUT)
             self.awaiting_answer = 0.0
         return (
             not self.awaiting_answer
+            and not self.awaiting_visitor
             and s.user_state != "speaking"
             and s.agent_state in ("listening", "idle")
             and s.current_speech is None
@@ -387,7 +393,7 @@ class TourGuide:
                 stop_before = self.engine.stop_idx
                 self.engine.spoken(kind)
                 gap = GAP_STOP if self.engine.stop_idx != stop_before else GAP_SENTENCE
-                if kind == "walk" and self.engine.waiting_arrival:
+                if kind == "walk" and self.engine.waiting_arrival and not self.engine.queue:
                     await self._small_talk()
 
     async def _small_talk(self) -> None:
@@ -401,6 +407,7 @@ class TourGuide:
             return
         lang = LANG_NAMES.get(talk_lang, "Vietnamese")
         self.set_voice(talk_lang)
+        self.awaiting_visitor = time.monotonic() + SMALL_TALK_WAIT
         self.session.generate_reply(instructions=(
             f"The group is walking to {self.engine.stop.name(talk_lang)}. Make light, warm small "
             f"talk in {lang}: ask the visitors {topic}. One or two short spoken sentences; the LAST sentence is "
