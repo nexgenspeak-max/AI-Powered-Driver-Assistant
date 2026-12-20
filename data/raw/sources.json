@@ -1,0 +1,497 @@
+[
+  {
+    "slug": "bao_dai",
+    "lang": "en",
+    "title": "Bảo Đại",
+    "url": "https://en.wikipedia.org/wiki/B%E1%BA%A3o_%C4%90%E1%BA%A1i",
+    "revision": 1391487529,
+    "chars": 38041,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "bao_dai",
+    "lang": "vi",
+    "title": "Bảo Đại",
+    "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_%C4%90%E1%BA%A1i",
+    "revision": 75773150,
+    "chars": 57733,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "chua_thien_mu",
+    "lang": "en",
+    "title": "Thiên Mụ Temple",
+    "url": "https://en.wikipedia.org/wiki/Thi%C3%AAn_M%E1%BB%A5_Temple",
+    "revision": 1364667538,
+    "chars": 7617,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "chua_thien_mu",
+    "lang": "vi",
+    "title": "Chùa Thiên Mụ",
+    "url": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Thi%C3%AAn_M%E1%BB%A5",
+    "revision": 75183430,
+    "chars": 5985,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "cuu_dinh",
+    "lang": "vi",
+    "title": "Cửu Đỉnh (nhà Nguyễn)",
+    "url": "https://vi.wikipedia.org/wiki/C%E1%BB%ADu_%C4%90%E1%BB%89nh_(nh%C3%A0_Nguy%E1%BB%85n)",
+    "revision": 75360154,
+    "chars": 14279,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "dien_hon_chen",
+    "lang": "vi",
+    "title": "Điện Hòn Chén",
+    "url": "https://vi.wikipedia.org/wiki/%C4%90i%E1%BB%87n_H%C3%B2n_Ch%C3%A9n",
+    "revision": 75720411,
+    "chars": 12288,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "dien_thai_hoa",
+    "lang": "vi",
+    "title": "Điện Thái Hòa (Hoàng thành Huế)",
+    "url": "https://vi.wikipedia.org/wiki/%C4%90i%E1%BB%87n_Th%C3%A1i_H%C3%B2a_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)",
+    "revision": 75416282,
+    "chars": 12902,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "dong_khanh",
+    "lang": "en",
+    "title": "Đồng Khánh",
+    "url": "https://en.wikipedia.org/wiki/%C4%90%E1%BB%93ng_Kh%C3%A1nh",
+    "revision": 1372347453,
+    "chars": 2633,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "dong_khanh",
+    "lang": "vi",
+    "title": "Đồng Khánh",
+    "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%93ng_Kh%C3%A1nh",
+    "revision": 75667112,
+    "chars": 38602,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "duc_duc",
+    "lang": "en",
+    "title": "Dục Đức",
+    "url": "https://en.wikipedia.org/wiki/D%E1%BB%A5c_%C4%90%E1%BB%A9c",
+    "revision": 1390788387,
+    "chars": 3030,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "duc_duc",
+    "lang": "vi",
+    "title": "Dục Đức",
+    "url": "https://vi.wikipedia.org/wiki/D%E1%BB%A5c_%C4%90%E1%BB%A9c",
+    "revision": 75878314,
+    "chars": 11026,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "duy_tan",
+    "lang": "en",
+    "title": "Duy Tân",
+    "url": "https://en.wikipedia.org/wiki/Duy_T%C3%A2n",
+    "revision": 1372346793,
+    "chars": 4326,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "duy_tan",
+    "lang": "vi",
+    "title": "Duy Tân",
+    "url": "https://vi.wikipedia.org/wiki/Duy_T%C3%A2n",
+    "revision": 75667089,
+    "chars": 18067,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "gia_long",
+    "lang": "en",
+    "title": "Gia Long",
+    "url": "https://en.wikipedia.org/wiki/Gia_Long",
+    "revision": 1384868897,
+    "chars": 50121,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "gia_long",
+    "lang": "vi",
+    "title": "Gia Long",
+    "url": "https://vi.wikipedia.org/wiki/Gia_Long",
+    "revision": 75825703,
+    "chars": 95666,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "ham_nghi",
+    "lang": "en",
+    "title": "Hàm Nghi",
+    "url": "https://en.wikipedia.org/wiki/H%C3%A0m_Nghi",
+    "revision": 1386015875,
+    "chars": 18974,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "ham_nghi",
+    "lang": "vi",
+    "title": "Hàm Nghi",
+    "url": "https://vi.wikipedia.org/wiki/H%C3%A0m_Nghi",
+    "revision": 75789171,
+    "chars": 29706,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "hien_lam_cac",
+    "lang": "vi",
+    "title": "Hiển Lâm các",
+    "url": "https://vi.wikipedia.org/wiki/Hi%E1%BB%83n_L%C3%A2m_c%C3%A1c",
+    "revision": 75825600,
+    "chars": 2628,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "hiep_hoa",
+    "lang": "en",
+    "title": "Hiệp Hòa",
+    "url": "https://en.wikipedia.org/wiki/Hi%E1%BB%87p_H%C3%B2a",
+    "revision": 1358587036,
+    "chars": 2313,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "hiep_hoa",
+    "lang": "vi",
+    "title": "Hiệp Hòa",
+    "url": "https://vi.wikipedia.org/wiki/Hi%E1%BB%87p_H%C3%B2a",
+    "revision": 75667135,
+    "chars": 10688,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "hoang_thanh_hue",
+    "lang": "vi",
+    "title": "Hoàng thành Huế",
+    "url": "https://vi.wikipedia.org/wiki/Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF",
+    "revision": 75868065,
+    "chars": 41510,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "khai_dinh",
+    "lang": "en",
+    "title": "Khải Định",
+    "url": "https://en.wikipedia.org/wiki/Kh%E1%BA%A3i_%C4%90%E1%BB%8Bnh",
+    "revision": 1390891228,
+    "chars": 3755,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "khai_dinh",
+    "lang": "vi",
+    "title": "Khải Định",
+    "url": "https://vi.wikipedia.org/wiki/Kh%E1%BA%A3i_%C4%90%E1%BB%8Bnh",
+    "revision": 75881040,
+    "chars": 5113,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "kien_phuc",
+    "lang": "en",
+    "title": "Kiến Phúc",
+    "url": "https://en.wikipedia.org/wiki/Ki%E1%BA%BFn_Ph%C3%BAc",
+    "revision": 1358591177,
+    "chars": 1095,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "kien_phuc",
+    "lang": "vi",
+    "title": "Kiến Phúc",
+    "url": "https://vi.wikipedia.org/wiki/Ki%E1%BA%BFn_Ph%C3%BAc",
+    "revision": 75667131,
+    "chars": 7631,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "kinh_thanh_hue",
+    "lang": "en",
+    "title": "Imperial City of Huế",
+    "url": "https://en.wikipedia.org/wiki/Imperial_City_of_Hu%E1%BA%BF",
+    "revision": 1392098584,
+    "chars": 54234,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "kinh_thanh_hue",
+    "lang": "vi",
+    "title": "Kinh thành Huế",
+    "url": "https://vi.wikipedia.org/wiki/Kinh_th%C3%A0nh_Hu%E1%BA%BF",
+    "revision": 75896976,
+    "chars": 14868,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_dong_khanh",
+    "lang": "vi",
+    "title": "Lăng Đồng Khánh",
+    "url": "https://vi.wikipedia.org/wiki/L%C4%83ng_%C4%90%E1%BB%93ng_Kh%C3%A1nh",
+    "revision": 74528043,
+    "chars": 7878,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_duc_duc",
+    "lang": "vi",
+    "title": "Lăng Dục Đức",
+    "url": "https://vi.wikipedia.org/wiki/L%C4%83ng_D%E1%BB%A5c_%C4%90%E1%BB%A9c",
+    "revision": 75720435,
+    "chars": 7006,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_gia_long",
+    "lang": "en",
+    "title": "Tomb of Gia Long",
+    "url": "https://en.wikipedia.org/wiki/Tomb_of_Gia_Long",
+    "revision": 1349323043,
+    "chars": 1345,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_gia_long",
+    "lang": "vi",
+    "title": "Lăng Gia Long",
+    "url": "https://vi.wikipedia.org/wiki/L%C4%83ng_Gia_Long",
+    "revision": 75905749,
+    "chars": 11558,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_khai_dinh",
+    "lang": "en",
+    "title": "Tomb of Khải Định",
+    "url": "https://en.wikipedia.org/wiki/Tomb_of_Kh%E1%BA%A3i_%C4%90%E1%BB%8Bnh",
+    "revision": 1382940213,
+    "chars": 5579,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_khai_dinh",
+    "lang": "vi",
+    "title": "Lăng Khải Định",
+    "url": "https://vi.wikipedia.org/wiki/L%C4%83ng_Kh%E1%BA%A3i_%C4%90%E1%BB%8Bnh",
+    "revision": 75723301,
+    "chars": 5867,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_minh_mang",
+    "lang": "vi",
+    "title": "Lăng Minh Mạng",
+    "url": "https://vi.wikipedia.org/wiki/L%C4%83ng_Minh_M%E1%BA%A1ng",
+    "revision": 75723309,
+    "chars": 8340,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_thieu_tri",
+    "lang": "vi",
+    "title": "Lăng Thiệu Trị",
+    "url": "https://vi.wikipedia.org/wiki/L%C4%83ng_Thi%E1%BB%87u_Tr%E1%BB%8B",
+    "revision": 75723329,
+    "chars": 10848,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_tu_duc",
+    "lang": "en",
+    "title": "Tomb of Tự Đức",
+    "url": "https://en.wikipedia.org/wiki/Tomb_of_T%E1%BB%B1_%C4%90%E1%BB%A9c",
+    "revision": 1385786318,
+    "chars": 2429,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "lang_tu_duc",
+    "lang": "vi",
+    "title": "Lăng Tự Đức",
+    "url": "https://vi.wikipedia.org/wiki/L%C4%83ng_T%E1%BB%B1_%C4%90%E1%BB%A9c",
+    "revision": 75723350,
+    "chars": 6612,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "minh_mang",
+    "lang": "en",
+    "title": "Minh Mạng",
+    "url": "https://en.wikipedia.org/wiki/Minh_M%E1%BA%A1ng",
+    "revision": 1391481049,
+    "chars": 20490,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "minh_mang",
+    "lang": "vi",
+    "title": "Minh Mạng",
+    "url": "https://vi.wikipedia.org/wiki/Minh_M%E1%BA%A1ng",
+    "revision": 75870211,
+    "chars": 48560,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "ngo_mon_hue",
+    "lang": "vi",
+    "title": "Ngọ Môn (Hoàng thành Huế)",
+    "url": "https://vi.wikipedia.org/wiki/Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)",
+    "revision": 75416174,
+    "chars": 15016,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "nha_nguyen",
+    "lang": "en",
+    "title": "Nguyễn dynasty",
+    "url": "https://en.wikipedia.org/wiki/Nguy%E1%BB%85n_dynasty",
+    "revision": 1392442478,
+    "chars": 83014,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "nha_nguyen",
+    "lang": "vi",
+    "title": "Nhà Nguyễn",
+    "url": "https://vi.wikipedia.org/wiki/Nh%C3%A0_Nguy%E1%BB%85n",
+    "revision": 75881991,
+    "chars": 112254,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "nha_nhac_cung_dinh_hue",
+    "lang": "en",
+    "title": "Nhã nhạc",
+    "url": "https://en.wikipedia.org/wiki/Nh%C3%A3_nh%E1%BA%A1c",
+    "revision": 1360668192,
+    "chars": 2013,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "nha_nhac_cung_dinh_hue",
+    "lang": "vi",
+    "title": "Nhã nhạc cung đình Huế",
+    "url": "https://vi.wikipedia.org/wiki/Nh%C3%A3_nh%E1%BA%A1c_cung_%C4%91%C3%ACnh_Hu%E1%BA%BF",
+    "revision": 75856674,
+    "chars": 10373,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "quan_the_di_tich_co_do_hue",
+    "lang": "en",
+    "title": "Complex of Huế Monuments",
+    "url": "https://en.wikipedia.org/wiki/Complex_of_Hu%E1%BA%BF_Monuments",
+    "revision": 1387282476,
+    "chars": 2905,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "quan_the_di_tich_co_do_hue",
+    "lang": "vi",
+    "title": "Quần thể di tích Cố đô Huế",
+    "url": "https://vi.wikipedia.org/wiki/Qu%E1%BA%A7n_th%E1%BB%83_di_t%C3%ADch_C%E1%BB%91_%C4%91%C3%B4_Hu%E1%BA%BF",
+    "revision": 75847486,
+    "chars": 21261,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "song_huong",
+    "lang": "en",
+    "title": "Perfume River",
+    "url": "https://en.wikipedia.org/wiki/Perfume_River",
+    "revision": 1388301667,
+    "chars": 1734,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "song_huong",
+    "lang": "vi",
+    "title": "Sông Hương",
+    "url": "https://vi.wikipedia.org/wiki/S%C3%B4ng_H%C6%B0%C6%A1ng",
+    "revision": 75842131,
+    "chars": 4703,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "thanh_thai",
+    "lang": "en",
+    "title": "Thành Thái",
+    "url": "https://en.wikipedia.org/wiki/Th%C3%A0nh_Th%C3%A1i",
+    "revision": 1386890304,
+    "chars": 3671,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "thanh_thai",
+    "lang": "vi",
+    "title": "Thành Thái",
+    "url": "https://vi.wikipedia.org/wiki/Th%C3%A0nh_Th%C3%A1i",
+    "revision": 75729076,
+    "chars": 12459,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "thieu_tri",
+    "lang": "en",
+    "title": "Thiệu Trị",
+    "url": "https://en.wikipedia.org/wiki/Thi%E1%BB%87u_Tr%E1%BB%8B",
+    "revision": 1372865140,
+    "chars": 4200,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "thieu_tri",
+    "lang": "vi",
+    "title": "Thiệu Trị",
+    "url": "https://vi.wikipedia.org/wiki/Thi%E1%BB%87u_Tr%E1%BB%8B",
+    "revision": 75667170,
+    "chars": 11364,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "tu_cam_thanh_hue",
+    "lang": "vi",
+    "title": "Tử Cấm thành (Huế)",
+    "url": "https://vi.wikipedia.org/wiki/T%E1%BB%AD_C%E1%BA%A5m_th%C3%A0nh_(Hu%E1%BA%BF)",
+    "revision": 75792630,
+    "chars": 31065,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "tu_duc",
+    "lang": "en",
+    "title": "Tự Đức",
+    "url": "https://en.wikipedia.org/wiki/T%E1%BB%B1_%C4%90%E1%BB%A9c",
+    "revision": 1372348376,
+    "chars": 12048,
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "slug": "tu_duc",
+    "lang": "vi",
+    "title": "Tự Đức",
+    "url": "https://vi.wikipedia.org/wiki/T%E1%BB%B1_%C4%90%E1%BB%A9c",
+    "revision": 75667156,
+    "chars": 37997,
+    "license": "CC BY-SA 4.0"
+  }
+]
