@@ -171,8 +171,17 @@ async def main() -> None:
                                       lambda r, ident: asyncio.ensure_future(on_caption(r, ident)))
 
     async def record_track(track: rtc.Track) -> None:
+        # Frames arrive in bursts (network jitter). Placing each one at its arrival time overlapped
+        # some and left gaps between others: the guide sounded crackly. Lay them end to end and only
+        # jump to the wall clock when the stream really drifted (a pause, a reconnect).
+        pos = None
         async for ev in rtc.AudioStream(track, sample_rate=SR, num_channels=1):
-            rec.add(np.frombuffer(ev.frame.data, dtype=np.int16))
+            pcm = np.frombuffer(ev.frame.data, dtype=np.int16)
+            now = int((time.monotonic() - rec.t0) * SR)
+            if pos is None or abs(now - pos) > SR // 4:
+                pos = now
+            rec.chunks.append((max(pos, 0), pcm.astype(np.float32)))
+            pos += len(pcm)
 
     @room.on("track_subscribed")
     def _on_track(track: rtc.Track, *_):
