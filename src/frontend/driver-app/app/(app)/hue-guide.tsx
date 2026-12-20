@@ -21,7 +21,7 @@ const TOURS: { id: TourId; label: string }[] = [
   { id: 'lang_khai_dinh', label: 'Lăng Khải Định' },
 ]
 
-const LANG_LABEL = { vi: 'VI', en: 'EN', multi: 'VI·EN·中' } as const
+const LANG_LABEL = { vi: 'VI', en: 'EN', multi: 'Đa ngữ' } as const
 const SPEAKING: Record<string, string> = { vi: 'Tiếng Việt', en: 'English', zh: '中文', fr: 'Français' }
 
 type Credit = { tour: string; stop: string; author: string; license: string }
