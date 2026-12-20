@@ -15,6 +15,7 @@ import itertools
 import json
 import math
 import os
+import sys
 import time
 import wave
 from pathlib import Path
@@ -25,6 +26,7 @@ from dotenv import load_dotenv
 from livekit import api, rtc
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))  # for guide.agent.detect_lang
 load_dotenv(ROOT / ".env")
 SR = 48000
 FRAME = SR // 100  # 10 ms
@@ -217,13 +219,8 @@ async def main() -> None:
             answer = (await r.json())["choices"][0]["message"]["content"].strip()
         history.append({"role": "assistant", "content": answer})
         # language of the ANSWER (a question like "first time in Huế?" contains Vietnamese letters)
-        letters = [c for c in answer if c.isalpha()]
-        if sum("\u4e00" <= c <= "\u9fff" for c in letters) > len(letters) / 3:
-            lang = "zh"
-        elif sum(ord(c) > 127 for c in letters) > len(letters) / 20:
-            lang = "vi"
-        else:
-            lang = "en"
+        from guide.agent import detect_lang  # same rule as Hương: English with Vietnamese names stays English
+        lang = detect_lang(answer)
         pcm = await tts(http_ref[0], answer, lang)
         await asyncio.sleep(1.0)
         print(f"  💬 [{lang}] {answer}")
