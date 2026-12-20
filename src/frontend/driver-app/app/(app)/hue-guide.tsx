@@ -24,6 +24,11 @@ const TOURS: { id: TourId; label: string }[] = [
 const LANG_LABEL = { vi: 'VI', en: 'EN', multi: 'Đa ngữ' } as const
 const SPEAKING: Record<string, string> = { vi: 'Tiếng Việt', en: 'English', zh: '中文', fr: 'Français' }
 
+// The app's default font has no Chinese glyphs (zh captions rendered as blank space): use the
+// iOS system CJK font for any text containing Han characters.
+const HAN = /[\u4e00-\u9fff]/
+const cjk = (text?: string | null) => (text && HAN.test(text) ? { fontFamily: 'PingFang SC' } : null)
+
 type Credit = { tour: string; stop: string; author: string; license: string }
 
 function Wave({ active }: { active: boolean }) {
@@ -147,7 +152,9 @@ export default function HueGuideScreen() {
             <Text style={styles.guideName}>Hương</Text>
             {st?.speaking_lang && st.lang === 'multi' ? (
               <View style={styles.langBadge}>
-                <Text style={styles.langBadgeText}>{SPEAKING[st.speaking_lang] ?? st.speaking_lang}</Text>
+                <Text style={[styles.langBadgeText, cjk(SPEAKING[st.speaking_lang])]}>
+                  {SPEAKING[st.speaking_lang] ?? st.speaking_lang}
+                </Text>
               </View>
             ) : null}
             <View style={{ flex: 1 }} />
@@ -165,13 +172,13 @@ export default function HueGuideScreen() {
             onContentSizeChange={() => captionRef.current?.scrollToEnd({ animated: true })}
             showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.caption}>{caption || (g.status === 'connected' ? '…' : 'Đang mời Hương vào đoàn…')}</Text>
+            <Text style={[styles.caption, cjk(caption)]}>{caption || (g.status === 'connected' ? '…' : 'Đang mời Hương vào đoàn…')}</Text>
           </ScrollView>
           {/* one fixed slot: the visitor's words, else the walking note */}
           <View style={styles.noteSlot}>
             {asking ? (
               <View style={styles.question}>
-                <Text style={styles.questionText} numberOfLines={2}>
+                <Text style={[styles.questionText, cjk(asking.text)]} numberOfLines={2}>
                   <Text style={styles.questionLabel}>Khách: </Text>
                   {asking.text}
                 </Text>

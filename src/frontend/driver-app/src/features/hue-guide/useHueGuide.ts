@@ -53,6 +53,11 @@ type Options = {
 
 const SEGMENT_FINAL_ATTR = 'lk.transcription_final'
 
+// Each connect gets a generation number. Leaving the previous room is async and used to finish
+// after the new room had started its audio session, so its stopAudioSession() silenced the new
+// room (captions kept running, no sound). Only the latest room may stop the audio session.
+let generation = 0
+
 export function useHueGuide({ tour, lang, room: roomName, listen }: Options) {
   const [status, setStatus] = useState<'idle' | 'connecting' | 'connected' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -83,6 +88,7 @@ export function useHueGuide({ tour, lang, room: roomName, listen }: Options) {
 
   useEffect(() => {
     let cancelled = false
+    const myGeneration = ++generation
     const r = new Room()
     roomRef.current = r
 
@@ -95,7 +101,9 @@ export function useHueGuide({ tour, lang, room: roomName, listen }: Options) {
       // One voice room at a time: close Czen's driver session if it is open.
       useVoiceSessionStore.getState().disconnect()
       try {
-        const q = new URLSearchParams({ tour, lang, identity: viewer ? 'viewer' : 'visitor' })
+        // unique identity: two "viewer"s in one room kicked each other (DUPLICATE_IDENTITY)
+        const who = `${viewer ? 'viewer' : 'visitor'}-${Math.random().toString(36).slice(2, 7)}`
+        const q = new URLSearchParams({ tour, lang, identity: who })
         if (roomName) q.set('room', roomName)
         if (listen) q.set('listen', listen)
         const res = await fetch(`${HUE_GUIDE_URL}/api/token?${q.toString()}`)
@@ -146,7 +154,9 @@ export function useHueGuide({ tour, lang, room: roomName, listen }: Options) {
     void connect()
     return () => {
       cancelled = true
-      void r.disconnect().then(() => stopAudioSession())
+      void r.disconnect().then(() => {
+        if (myGeneration === generation) void stopAudioSession()
+      })
       roomRef.current = null
     }
   }, [tour, lang, roomName, listen, viewer])
