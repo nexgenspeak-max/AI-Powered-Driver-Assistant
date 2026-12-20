@@ -75,7 +75,16 @@ export default function HueGuideScreen() {
     if (params.lang === 'vi' || params.lang === 'en' || params.lang === 'multi') setLang(params.lang)
   }, [params.tour, params.lang, params.room])
   const captionRef = useRef<ScrollView>(null)
-  const g = useHueGuide({ tour, lang, room: params.room, listen: params.listen })
+  // A link that names a room (demo recording) decides tour and lang directly: the state above only
+  // catches up one render later, and the room would be created with the previous link's lang.
+  const linkTour = params.tour === 'lang_tu_duc' || params.tour === 'lang_khai_dinh' ? params.tour : null
+  const linkLang = params.lang === 'vi' || params.lang === 'en' || params.lang === 'multi' ? params.lang : null
+  const g = useHueGuide({
+    tour: params.room && linkTour ? linkTour : tour,
+    lang: params.room && linkLang ? linkLang : lang,
+    room: params.room,
+    listen: params.listen,
+  })
   const st = g.state
 
   useEffect(() => {
