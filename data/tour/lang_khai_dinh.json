@@ -1,12 +1,23 @@
 {
   "id": "lang_khai_dinh",
-  "title": {"vi": "Lăng Khải Định (Ứng Lăng)", "en": "Tomb of Emperor Khải Định (Ứng Lăng)"},
+  "title": {
+    "vi": "Lăng Khải Định (Ứng Lăng)",
+    "en": "Tomb of Emperor Khải Định (Ứng Lăng)"
+  },
   "guide": "Hương",
-  "sources": ["vi:lang_khai_dinh", "en:lang_khai_dinh", "vi:khai_dinh", "en:khai_dinh"],
+  "sources": [
+    "vi:lang_khai_dinh",
+    "en:lang_khai_dinh",
+    "vi:khai_dinh",
+    "en:khai_dinh"
+  ],
   "stops": [
     {
       "id": "chan_nui_chau_chu",
-      "title": {"vi": "Chân núi Châu Chữ", "en": "At the foot of Châu Chữ Mountain"},
+      "title": {
+        "vi": "Chân núi Châu Chữ",
+        "en": "At the foot of Châu Chữ Mountain"
+      },
       "segments": [
         {
           "vi": "Dạ, kính chào quý khách đã đến với lăng vua Khải Định. Em là Hương, hướng dẫn viên của đoàn mình. Quý khách có thắc mắc chi cứ hỏi em bất cứ lúc nào, em trả lời xong rồi mình đi tiếp nghe.",
@@ -18,11 +29,17 @@
           "en": "The tomb, officially called Ứng Lăng, leans against Châu Chữ Mountain in Thủy Xuân ward, Huế. The emperor renamed the mountain Ứng Sơn and named the tomb after it. Since 1993 it has been part of the Complex of Huế Monuments, a UNESCO World Heritage Site.",
           "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
         }
-      ]
+      ],
+      "lat": 16.39845,
+      "lng": 107.5898,
+      "coord_source": "approx"
     },
     {
       "id": "lich_su",
-      "title": {"vi": "Chuyện xây lăng", "en": "How the tomb was built"},
+      "title": {
+        "vi": "Chuyện xây lăng",
+        "en": "How the tomb was built"
+      },
       "segments": [
         {
           "vi": "Vua Khải Định là vị vua thứ mười hai của nhà Nguyễn, lên ngôi năm 1916 khi ba mươi mốt tuổi. Lăng được khởi công ngày 4 tháng 9 năm 1920 và phải mất mười một năm mới xong.",
@@ -39,11 +56,17 @@
           "en": "Historians record that to pay for it the emperor asked to raise the land tax by thirty percent across the country, which was harshly condemned. Some researchers argue, however, that the French administration raised taxes for many reasons, not only for the tomb.",
           "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
         }
-      ]
+      ],
+      "lat": 16.3986,
+      "lng": 107.58995,
+      "coord_source": "approx"
     },
     {
       "id": "bac_cap_rong",
-      "title": {"vi": "Những bậc cấp và hàng rồng", "en": "The stairways and dragons"},
+      "title": {
+        "vi": "Những bậc cấp và hàng rồng",
+        "en": "The stairways and dragons"
+      },
       "segments": [
         {
           "vi": "So với lăng các vua trước, lăng Khải Định nhỏ hơn nhiều nhưng rất cầu kỳ. Toàn bộ lăng nằm trên một trục duy nhất, trải qua bảy tầng sân với một trăm hai mươi bảy bậc cấp.",
@@ -60,11 +83,17 @@
           "en": "What makes it unique is the blend of East and West: Indian-style tower gateposts, Buddhist stupa-shaped columns, a fence that looks like slender crosses and Roman-style arches. The main materials are concrete, steel and slate tiles bought from France.",
           "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
         }
-      ]
+      ],
+      "lat": 16.39875,
+      "lng": 107.59008,
+      "coord_source": "approx"
     },
     {
       "id": "bai_dinh_bi_dinh",
-      "title": {"vi": "Sân Bái đình và Bi đình", "en": "Salutation Court and Stele Pavilion"},
+      "title": {
+        "vi": "Sân Bái đình và Bi đình",
+        "en": "Salutation Court and Stele Pavilion"
+      },
       "segments": [
         {
           "vi": "Mình đang đứng ở sân Bái đình. Hai bên là hai hàng tượng đá quan văn, quan võ, lính hầu, voi và ngựa đứng chầu. Vì mặt bằng hẹp nên ở đây tượng được xếp thành hai hàng, khác với các lăng khác.",
@@ -76,11 +105,17 @@
           "en": "In the middle is the octagonal concrete Stele Pavilion. Its stone stele, over three metres tall, is engraved with a eulogy of Emperor Khải Định, attributed to his son Bảo Đại.",
           "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
         }
-      ]
+      ],
+      "lat": 16.399017,
+      "lng": 107.590339,
+      "coord_source": "osm:Lăng Khải Định"
     },
     {
       "id": "cung_thien_dinh",
-      "title": {"vi": "Cung Thiên Định", "en": "Thiên Định Palace"},
+      "title": {
+        "vi": "Cung Thiên Định",
+        "en": "Thiên Định Palace"
+      },
       "segments": [
         {
           "vi": "Lên tới tầng sân cao nhất là cung Thiên Định, công trình chính của lăng. Bên trong, toàn bộ tường và trần được trang trí bằng những mảnh sành sứ và thủy tinh màu ghép lại, mua từ Trung Hoa và Nhật Bản.",
@@ -97,11 +132,17 @@
           "en": "On the ceiling is the Nine Dragons Hidden in the Clouds by the artisan Phan Văn Tánh, one of the largest murals in Vietnam.",
           "source": "vi:lang_khai_dinh"
         }
-      ]
+      ],
+      "lat": 16.399282,
+      "lng": 107.590591,
+      "coord_source": "osm:Cung Thiên Định"
     },
     {
       "id": "tuong_dong",
-      "title": {"vi": "Tượng đồng và mộ vua", "en": "The bronze statue and the grave"},
+      "title": {
+        "vi": "Tượng đồng và mộ vua",
+        "en": "The bronze statue and the grave"
+      },
       "segments": [
         {
           "vi": "Ở phòng chính giữa là bửu tán, phía trên là pho tượng đồng của vua Khải Định được đúc tại Pháp năm 1920, phía dưới chính là mộ phần của nhà vua.",
@@ -118,7 +159,22 @@
           "en": "That is the end of our visit to the tomb of Khải Định. Thank you for joining me, and I wish you a wonderful stay in Huế.",
           "source": "-"
         }
-      ]
+      ],
+      "lat": 16.39933,
+      "lng": 107.59064,
+      "coord_source": "approx"
     }
+  ],
+  "facts": [
+    "Khải Định: born 8 October 1885 in Huế, personal name Nguyễn Phúc Bửu Đảo; eldest son of Emperor Đồng Khánh. Twelfth Nguyễn emperor, reigned 1916–1925.",
+    "Took the throne on 18 May 1916 at 31; died 6 November 1925, aged 41 (Vietnamese reckoning). Temple name Hoằng Tông.",
+    "Had 12 wives and one son, Nguyễn Phúc Vĩnh Thụy, the future Emperor Bảo Đại.",
+    "In 1922 he went to France for the Colonial Exhibition in Marseille, the first Nguyễn emperor to travel abroad; Phan Châu Trinh wrote him the 'Thất điều trần' letter listing seven faults.",
+    "Tomb (Ứng Lăng): started 4 September 1920, took 11 years, completed 1931 under Bảo Đại. Site: Châu Chữ mountain, renamed Ứng Sơn, Thủy Xuân ward, Huế.",
+    "Funding: the emperor asked to raise the land tax by 30%; some researchers argue the French raised taxes for broader reasons.",
+    "Size: 117 m × 48.5 m, 7 terraces, 127 steps; materials include concrete, steel and slate tiles from France, porcelain and coloured glass from China and Japan.",
+    "Thiên Định Palace: porcelain and glass mosaics by artisan Phan Văn Tánh, ceiling 'Cửu long ẩn vân'; bronze statue of the emperor cast in France in 1920 above his grave; tunnel about 30 m long.",
+    "Part of the Complex of Huế Monuments, UNESCO World Heritage since 1993.",
+    "Other tombs: Lăng Tự Đức (Khiêm Lăng) in Thủy Xuân ward; Lăng Gia Long in Kim Long ward."
   ]
 }

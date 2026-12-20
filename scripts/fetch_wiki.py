@@ -61,7 +61,7 @@ ARTICLES: dict[str, tuple[str, str | None]] = {
 DROP_SECTIONS = re.compile(
     r"^==+\s*(Xem thêm|Chú thích|Tham khảo|Liên kết ngoài|Ghi chú|Thư mục|Đọc thêm|"
     r"See also|References|Notes|External links|Further reading|Bibliography|Citations|Sources)\s*==+\s*$",
-    re.M,
+    re.MULTILINE,
 )
 
 

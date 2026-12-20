@@ -1,0 +1,195 @@
+"""AI tourist: joins a tour room, interrupts Hương with questions (real voice, real barge-in) and
+records the whole room for the demo video.
+
+    uv run python scripts/tourist.py --tour lang_tu_duc --out recordings/tu_duc_1
+    uv run python scripts/tourist.py --tour lang_tu_duc --no-questions --max-seconds 60   # smoke test
+
+Writes <out>/audio.wav (mono 48 kHz mix of guide + tourist) and <out>/timeline.jsonl
+({"t": seconds since start, "type": "state" | "caption" | "question", ...}).
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import time
+import wave
+from pathlib import Path
+
+import aiohttp
+import numpy as np
+from dotenv import load_dotenv
+from livekit import api, rtc
+
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
+SR = 48000
+FRAME = SR // 100  # 10 ms
+TOURIST_VOICE = os.getenv("TOURIST_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")  # ElevenLabs premade male voice
+TOURIST_MODEL = os.getenv("TOURIST_TTS_MODEL", "eleven_multilingual_v2")
+
+
+class Recorder:
+    """Places every 10 ms frame (guide or tourist) at its wall-clock offset, then mixes."""
+
+    def __init__(self, t0: float):
+        self.t0 = t0
+        self.chunks: list[tuple[int, np.ndarray]] = []
+
+    def add(self, pcm: np.ndarray, at: float | None = None) -> None:
+        start = int(((at if at is not None else time.monotonic()) - self.t0) * SR)
+        self.chunks.append((max(start, 0), pcm.astype(np.float32)))
+
+    def write(self, path: Path) -> float:
+        n = max((s + len(p) for s, p in self.chunks), default=0)
+        mix = np.zeros(n, dtype=np.float32)
+        for s, p in self.chunks:
+            mix[s:s + len(p)] += p
+        mix = np.clip(mix, -32768, 32767).astype(np.int16)
+        with wave.open(str(path), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(SR)
+            w.writeframes(mix.tobytes())
+        return n / SR
+
+
+async def tts(http: aiohttp.ClientSession, text: str) -> np.ndarray:
+    """ElevenLabs REST → int16 PCM at 48 kHz."""
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{TOURIST_VOICE}?output_format=pcm_24000"
+    body = {"text": text, "model_id": TOURIST_MODEL,
+            "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.3}}
+    async with http.post(url, json=body, headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}) as r:
+        if r.status != 200:
+            raise RuntimeError(f"tourist TTS {r.status}: {(await r.text())[:200]}")
+        pcm = np.frombuffer(await r.read(), dtype=np.int16).astype(np.float32)
+    x = np.arange(len(pcm) * 2) / 2  # 24 k → 48 k
+    return np.interp(x, np.arange(len(pcm)), pcm).astype(np.int16)
+
+
+async def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tour", default="lang_tu_duc")
+    ap.add_argument("--lang", default="vi")
+    ap.add_argument("--script", help="questions JSON (default data/tourist/<tour>.json)")
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--room", default=None, help="join an existing hue-* room (opened by the app)")
+    ap.add_argument("--no-questions", action="store_true")
+    ap.add_argument("--max-seconds", type=float, default=1200)
+    args = ap.parse_args()
+
+    out = Path(args.out or f"recordings/{args.tour}_{time.strftime('%H%M%S')}")
+    out.mkdir(parents=True, exist_ok=True)
+    questions = [] if args.no_questions else json.loads(
+        Path(args.script or ROOT / "data" / "tourist" / f"{args.tour}.json").read_text(encoding="utf-8"))
+
+    # --room joins a room the app already opened (video: the app shows the tour, the tourist talks);
+    # otherwise the tourist creates its own room and Hương is dispatched into it.
+    room_name = args.room or f"hue-{args.tour}-{os.urandom(3).hex()}"
+    if not args.room:
+        async with api.LiveKitAPI() as lk:
+            await lk.room.create_room(api.CreateRoomRequest(
+                name=room_name, empty_timeout=60,
+                metadata=json.dumps({"tour": args.tour, "lang": args.lang, "listen": "tourist"}),
+                agents=[api.RoomAgentDispatch(agent_name="hue-guide")]))
+    token = (api.AccessToken().with_identity("tourist").with_name("Khách")
+             .with_grants(api.VideoGrants(room_join=True, room=room_name)).to_jwt())
+
+    t0 = time.monotonic()
+    rec = Recorder(t0)
+    tl = (out / "timeline.jsonl").open("w", encoding="utf-8")
+
+    def log(kind: str, **kw) -> None:
+        tl.write(json.dumps({"t": round(time.monotonic() - t0, 3), "type": kind, **kw}, ensure_ascii=False) + "\n")
+        tl.flush()
+
+    state: dict = {}
+    lines_at_stop: dict[str, int] = {}
+    last_speaking = [None]
+    changed = asyncio.Event()
+
+    room = rtc.Room()
+
+    @room.on("data_received")
+    def _on_data(pkt: rtc.DataPacket) -> None:
+        if pkt.topic != "tour_state":
+            return
+        st = json.loads(pkt.data.decode())
+        state.clear()
+        state.update(st)
+        if st.get("speaking") and st["speaking"] != last_speaking[0]:
+            lines_at_stop[st.get("stop_id")] = lines_at_stop.get(st.get("stop_id"), 0) + 1
+        last_speaking[0] = st.get("speaking")
+        log("state", **{k: st.get(k) for k in ("stop_id", "stop", "speaking", "lang", "progress", "finished")})
+        changed.set()
+
+    async def on_caption(reader: rtc.TextStreamReader, identity: str) -> None:
+        text = await reader.read_all()
+        attrs = reader.info.attributes or {}
+        if text.strip():
+            log("caption", who="tourist" if identity == "tourist" else "guide", text=text.strip(),
+                final=attrs.get("lk.transcription_final") == "true", lang=attrs.get("lk.transcription_language"))
+
+    room.register_text_stream_handler("lk.transcription",
+                                      lambda r, ident: asyncio.ensure_future(on_caption(r, ident)))
+
+    async def record_track(track: rtc.Track) -> None:
+        async for ev in rtc.AudioStream(track, sample_rate=SR, num_channels=1):
+            rec.add(np.frombuffer(ev.frame.data, dtype=np.int16))
+
+    @room.on("track_subscribed")
+    def _on_track(track: rtc.Track, *_):
+        if track.kind == rtc.TrackKind.KIND_AUDIO:
+            asyncio.ensure_future(record_track(track))
+
+    await room.connect(os.environ["LIVEKIT_URL"], token)
+    source = rtc.AudioSource(SR, 1)
+    mic = rtc.LocalAudioTrack.create_audio_track("tourist-mic", source)
+    await room.local_participant.publish_track(mic, rtc.TrackPublishOptions(source=rtc.TrackSource.SOURCE_MICROPHONE))
+    print(f"room {room_name} → {out}")
+
+    async def speak(pcm: np.ndarray) -> None:
+        start = time.monotonic()
+        for i in range(0, len(pcm), FRAME):
+            chunk = pcm[i:i + FRAME]
+            if len(chunk) < FRAME:
+                chunk = np.pad(chunk, (0, FRAME - len(chunk)))
+            await source.capture_frame(rtc.AudioFrame(chunk.tobytes(), SR, 1, FRAME))
+        rec.add(pcm, at=start)
+        await source.wait_for_playout()
+
+    async with aiohttp.ClientSession() as http:
+        # synthesize all questions up front so each one starts exactly on cue
+        voices = [await tts(http, q["text"]) for q in questions]
+        deadline = t0 + args.max_seconds
+        qi = 0
+        while time.monotonic() < deadline:
+            if state.get("finished") and qi >= len(questions):
+                await asyncio.sleep(6)  # closing words
+                break
+            if qi < len(questions):
+                q = questions[qi]
+                due = (state.get("stop_id") == q["at_stop"] and state.get("speaking")
+                       and lines_at_stop.get(q["at_stop"], 0) >= q.get("after_sentences", 1))
+                if due:
+                    await asyncio.sleep(q.get("delay", 2.0))  # cut in mid-sentence
+                    print(f"  ? [{q['lang']}] {q['text']}")
+                    log("question", lang=q["lang"], text=q["text"])
+                    await speak(voices[qi])
+                    qi += 1
+                    continue
+            changed.clear()
+            try:
+                await asyncio.wait_for(changed.wait(), timeout=0.5)
+            except TimeoutError:
+                pass
+
+    await room.disconnect()
+    secs = rec.write(out / "audio.wav")
+    tl.close()
+    print(f"recorded {secs:.0f} s, {qi} questions asked")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

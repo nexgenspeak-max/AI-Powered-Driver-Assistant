@@ -1,12 +1,23 @@
 {
   "id": "lang_tu_duc",
-  "title": {"vi": "Lăng Tự Đức (Khiêm Lăng)", "en": "Tomb of Emperor Tự Đức (Khiêm Lăng)"},
+  "title": {
+    "vi": "Lăng Tự Đức (Khiêm Lăng)",
+    "en": "Tomb of Emperor Tự Đức (Khiêm Lăng)"
+  },
   "guide": "Hương",
-  "sources": ["vi:lang_tu_duc", "en:lang_tu_duc", "vi:tu_duc", "en:tu_duc"],
+  "sources": [
+    "vi:lang_tu_duc",
+    "en:lang_tu_duc",
+    "vi:tu_duc",
+    "en:tu_duc"
+  ],
   "stops": [
     {
       "id": "vu_khiem_mon",
-      "title": {"vi": "Cổng Vụ Khiêm", "en": "Vụ Khiêm Gate"},
+      "title": {
+        "vi": "Cổng Vụ Khiêm",
+        "en": "Vụ Khiêm Gate"
+      },
       "segments": [
         {
           "vi": "Dạ, kính chào quý khách đã đến với lăng vua Tự Đức. Em là Hương, hướng dẫn viên của đoàn mình hôm nay. Trong lúc em thuyết minh, quý khách có thắc mắc gì cứ hỏi em ngay, em sẽ trả lời rồi mình đi tiếp nghe.",
@@ -23,11 +34,17 @@
           "en": "Notice that almost fifty buildings here carry the word Khiêm, modesty, in their names. The outer wall runs for more than one thousand eight hundred metres and has three gates; we are standing at the main one, Vụ Khiêm Gate.",
           "source": "vi:lang_tu_duc"
         }
-      ]
+      ],
+      "lat": 16.431537,
+      "lng": 107.566845,
+      "coord_source": "osm"
     },
     {
       "id": "ho_luu_khiem",
-      "title": {"vi": "Hồ Lưu Khiêm và Xung Khiêm tạ", "en": "Lưu Khiêm Lake and Xung Khiêm Pavilion"},
+      "title": {
+        "vi": "Hồ Lưu Khiêm và Xung Khiêm tạ",
+        "en": "Lưu Khiêm Lake and Xung Khiêm Pavilion"
+      },
       "segments": [
         {
           "vi": "Trước mặt quý khách là hồ Lưu Khiêm, nước hồ ôm vòng quanh cả khu lăng và khu tẩm điện. Giữa hồ có đảo Khiêm, xưa vua cho trồng hoa và nuôi thú nhỏ để săn bắn.",
@@ -44,11 +61,17 @@
           "en": "Because of this harmony of hills and water, the tomb of Tự Đức is considered one of the most beautiful royal tombs of the Nguyễn dynasty.",
           "source": "vi:lang_tu_duc"
         }
-      ]
+      ],
+      "lat": 16.432784,
+      "lng": 107.566945,
+      "coord_source": "osm:Xung Khiêm Tạ"
     },
     {
       "id": "chay_voi",
-      "title": {"vi": "Chuyện xây lăng và loạn Chày Vôi", "en": "Building the tomb and the Pestle Revolt"},
+      "title": {
+        "vi": "Chuyện xây lăng và loạn Chày Vôi",
+        "en": "Building the tomb and the Pestle Revolt"
+      },
       "segments": [
         {
           "vi": "Vua Tự Đức cho khởi công xây lăng từ năm 1864, khi ông vẫn còn trị vì. Công việc rất nặng nhọc, dân phu và lính bị đốc thúc khắc nghiệt nên ai cũng oán thán.",
@@ -65,11 +88,17 @@
           "en": "In 1866 the Đoàn Hữu Trưng brothers and the workers building the tomb rose up, using the pestles they pounded lime with as weapons, which is why it is called the Pestle Revolt. It failed, but afterwards the emperor renamed the site Khiêm Cung and wrote a statement asking forgiveness.",
           "source": "vi:lang_tu_duc"
         }
-      ]
+      ],
+      "lat": 16.432524,
+      "lng": 107.566266,
+      "coord_source": "osm:Khiêm Cung Môn"
     },
     {
       "id": "dien_hoa_khiem",
-      "title": {"vi": "Điện Hòa Khiêm và điện Lương Khiêm", "en": "Hòa Khiêm and Lương Khiêm Halls"},
+      "title": {
+        "vi": "Điện Hòa Khiêm và điện Lương Khiêm",
+        "en": "Hòa Khiêm and Lương Khiêm Halls"
+      },
       "segments": [
         {
           "vi": "Mình vừa đi qua Khiêm Cung môn để vào khu tẩm điện, nơi vua nghỉ ngơi mỗi lần lên đây. Tòa chính giữa là điện Hòa Khiêm, xưa là nơi vua làm việc, nay thờ bài vị của vua và hoàng hậu.",
@@ -86,11 +115,17 @@
           "en": "Tự Đức was famous for his devotion to his mother. For thirty-six years on the throne he visited her on even days and held court on odd days, without fail unless he was away or ill.",
           "source": "vi:tu_duc"
         }
-      ]
+      ],
+      "lat": 16.432497,
+      "lng": 107.5659,
+      "coord_source": "osm:Điện Hòa Khiêm"
     },
     {
       "id": "minh_khiem_duong",
-      "title": {"vi": "Nhà hát Minh Khiêm đường", "en": "Minh Khiêm Theatre"},
+      "title": {
+        "vi": "Nhà hát Minh Khiêm đường",
+        "en": "Minh Khiêm Theatre"
+      },
       "segments": [
         {
           "vi": "Bên trái điện Lương Khiêm là Minh Khiêm đường, nhà hát riêng để vua xem tuồng. Đây được xem là một trong những nhà hát cổ nhất của Việt Nam còn lại đến ngày nay.",
@@ -102,11 +137,17 @@
           "en": "Tự Đức loved learning and literature and read late into every night. He wrote many poems in classical Chinese, including a collection on hundreds of figures of Vietnamese history, and even wrote books in Nôm script so that ordinary people could understand them.",
           "source": "vi:tu_duc"
         }
-      ]
+      ],
+      "lat": 16.4327,
+      "lng": 107.56535,
+      "coord_source": "approx"
     },
     {
       "id": "bi_dinh",
-      "title": {"vi": "Bái đình và Bi đình", "en": "Salutation Court and Stele Pavilion"},
+      "title": {
+        "vi": "Bái đình và Bi đình",
+        "en": "Salutation Court and Stele Pavilion"
+      },
       "segments": [
         {
           "vi": "Giờ mình sang khu lăng mộ. Mở đầu là Bái đình, với hai hàng tượng quan văn, quan võ đứng chầu.",
@@ -123,11 +164,17 @@
           "en": "Normally such a stele is written by the son for his late father. But although Tự Đức had more than one hundred wives, he had no children, possibly because of smallpox, so he had to write his own epitaph.",
           "source": "vi:lang_tu_duc;en:lang_tu_duc;vi:tu_duc"
         }
-      ]
+      ],
+      "lat": 16.43335,
+      "lng": 107.56515,
+      "coord_source": "approx"
     },
     {
       "id": "buu_thanh",
-      "title": {"vi": "Hồ Tiểu Khiêm và Bửu thành", "en": "Tiểu Khiêm Pond and the Burial Enclosure"},
+      "title": {
+        "vi": "Hồ Tiểu Khiêm và Bửu thành",
+        "en": "Tiểu Khiêm Pond and the Burial Enclosure"
+      },
       "segments": [
         {
           "vi": "Sau Bi đình là hai trụ biểu sừng sững và hồ Tiểu Khiêm hình trăng non. Tương truyền hồ chứa nước mưa để linh hồn nhà vua rửa tội.",
@@ -139,11 +186,17 @@
           "en": "Finally comes the double-walled burial enclosure with a stone tomb inside. But here is the mystery: Tự Đức's body was not buried here but in a secret place that has never been found.",
           "source": "vi:lang_tu_duc;en:lang_tu_duc"
         }
-      ]
+      ],
+      "lat": 16.433181,
+      "lng": 107.564586,
+      "coord_source": "osm"
     },
     {
       "id": "khiem_tho",
-      "title": {"vi": "Lăng Hoàng hậu và Bồi lăng Kiến Phúc", "en": "The Empress's Tomb and Kiến Phúc's Tomb"},
+      "title": {
+        "vi": "Lăng Hoàng hậu và Bồi lăng Kiến Phúc",
+        "en": "The Empress's Tomb and Kiến Phúc's Tomb"
+      },
       "segments": [
         {
           "vi": "Bên kia hồ Lưu Khiêm là lăng Khiêm Thọ của Lệ Thiên Anh Hoàng hậu, vợ chính của vua Tự Đức. Gần đó là Bồi lăng của vua Kiến Phúc, con nuôi của vua Tự Đức, người chỉ ở ngôi khoảng bảy tháng.",
@@ -155,7 +208,23 @@
           "en": "That brings our visit to the tomb of Tự Đức to an end. Thank you for listening, and I wish you a wonderful time in Huế.",
           "source": "-"
         }
-      ]
+      ],
+      "lat": 16.434348,
+      "lng": 107.565117,
+      "coord_source": "osm:Lăng Khiêm Thọ"
     }
+  ],
+  "facts": [
+    "Tự Đức: born 22 September 1829 in Huế, personal name Nguyễn Phúc Hồng Nhậm; son of Emperor Thiệu Trị and Lady Từ Dũ (Phạm Thị Hằng). Fourth Nguyễn emperor.",
+    "Took the throne in October 1847 at Điện Thái Hòa, aged 19 by Vietnamese reckoning (18 by Western count); reign title Tự Đức from 1848.",
+    "Longest reign of the Nguyễn dynasty, about 36 years (1847–1883). Died 19 July 1883, aged 54 (Vietnamese reckoning). Temple name Dực Tông.",
+    "Wives: Vietnamese sources say 103 consorts, English sources say 104. No biological children, probably after smallpox.",
+    "Adopted three nephews: Ưng Chân (Emperor Dục Đức), Ưng Kỷ (Emperor Đồng Khánh), Ưng Đăng (Emperor Kiến Phúc).",
+    "A scholar and poet: Ngự chế Việt sử tổng vịnh; ordered the Khâm định Việt sử Thông giám cương mục.",
+    "Tomb: begun 1864; English sources date the main works 1864–1867, the Vietnamese article says it was completed in 1873. Named Khiêm Cung, renamed Khiêm Lăng after his death. Nearly 50 buildings carry the word Khiêm.",
+    "Chày Vôi (Pestle) revolt: 1866, led by Đoàn Hữu Trưng and his brothers with the workers building the tomb.",
+    "Stele: about 20 tonnes, Khiêm Cung Ký written by the emperor in 1871, 4,935 characters, his own epitaph.",
+    "His real burial place is secret and has never been found.",
+    "Other tombs: Lăng Gia Long (Thiên Thọ Lăng), built 1814–1820, in Kim Long ward, Huế; Lăng Khải Định on Châu Chữ mountain, Thủy Xuân ward, near this tomb."
   ]
 }

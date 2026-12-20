@@ -7,3 +7,5 @@ data/index/
 recordings/
 *.wav
 .DS_Store
+credentials.json
+logs/
