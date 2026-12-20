@@ -29,7 +29,7 @@ UNI = "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
 BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 VIOLET, AMBER = (139, 92, 246), (245, 166, 35)
 MAX_GAP, KEEP_GAP = 0.8, 0.4
-TAG_RE = re.compile(r"\[\s*[A-Za-z][A-Za-z ]{0,30}?\s*\]\s*")
+TAG_RE = re.compile(r"\[[^\[\]\n]{1,30}\]\s*")
 
 
 def cjk(text: str) -> bool:
