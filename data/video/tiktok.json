@@ -1,37 +1,70 @@
 {
   "out": "recordings/hue_guide_tiktok.mp4",
-  "intro": {
-    "title": "Hương – hướng dẫn viên AI giọng Huế",
-    "lines": [
-      "Thuyết minh lăng Tự Đức trên app Czen",
-      "Trò chuyện và trả lời mọi câu hỏi, bằng ngôn ngữ của khách"
-    ],
-    "seconds": 3
-  },
   "scenes": [
+    {
+      "vo": [
+        "[excited] Đi Huế mà không có hướng dẫn viên? Để em lo nghe!",
+        "[warmly] Em là Hương, hướng dẫn viên AI giọng Huế, nằm ngay trong ứng dụng Czen.",
+        "Em dẫn quý khách thăm lăng tẩm, kể chuyện lịch sử, và trả lời mọi câu hỏi bằng chính ngôn ngữ của quý khách."
+      ],
+      "frame": {
+        "take": "recordings/take16vi",
+        "t": 12
+      },
+      "tag": "CZEN",
+      "title": "Hương – hướng dẫn viên AI",
+      "subtitle": "Thuyết minh lăng tẩm Huế bằng giọng nói"
+    },
+    {
+      "vo": [
+        "Cách dùng rất đơn giản.",
+        "Mở Czen, chọn lăng muốn thăm và chọn chế độ thuyết minh.",
+        "Quý khách cứ đi, điện thoại báo vị trí cho em qua GPS, tới điểm nào em kể điểm đó.",
+        "Muốn hỏi gì thì cứ nói, không cần bấm nút.",
+        "Em tìm câu trả lời trong kho tư liệu đã kiểm chứng, rồi trả lời ngay bằng giọng nói."
+      ],
+      "steps": [
+        "Mở Czen, chọn lăng và chế độ thuyết minh",
+        "Đi bộ: GPS báo vị trí, tới đâu Hương kể tới đó",
+        "Hỏi bằng giọng nói, bất cứ lúc nào",
+        "Hương tra kho tư liệu đã kiểm chứng và trả lời ngay"
+      ],
+      "tag": "CÁCH HOẠT ĐỘNG",
+      "title": "Ứng dụng hoạt động thế nào?",
+      "subtitle": ""
+    },
+    {
+      "vo": [
+        "Chế độ thứ nhất: em thuyết minh hoàn toàn bằng tiếng Việt, giọng Huế nhẹ nhàng, có lúc vui, có lúc trầm.",
+        "Đang nghe mà muốn hỏi? Quý khách cứ hỏi ngay. Em dừng lại, trả lời, hỏi lại, hết câu hỏi thì em kể tiếp đúng câu đang dở."
+      ],
+      "frame": {
+        "take": "recordings/take16vi",
+        "t": 4
+      },
+      "tag": "CHẾ ĐỘ 1",
+      "title": "Thuyết minh tiếng Việt",
+      "subtitle": "và trò chuyện bất cứ lúc nào"
+    },
     {
       "take": "recordings/take16vi",
       "start": 0.0,
-      "end": 21.3,
-      "tag": "CHẾ ĐỘ 1",
-      "title": "Thuyết minh tiếng Việt",
-      "subtitle": "Giọng Huế dịu dàng, có cảm xúc"
+      "end": 128.0,
+      "tag": "CHẾ ĐỘ 1 · TRÒ CHUYỆN",
+      "title": "Khách hỏi, Hương dừng lại trả lời",
+      "subtitle": "Hỏi qua hỏi lại, rồi kể tiếp đúng chỗ"
     },
     {
-      "take": "recordings/take16vi",
-      "start": 21.3,
-      "end": 112.5,
-      "tag": "TRÒ CHUYỆN",
-      "title": "Khách hỏi bất cứ lúc nào",
-      "subtitle": "Hương dừng kể, trả lời, hỏi lại; hết câu hỏi thì kể tiếp"
-    },
-    {
-      "take": "recordings/take16vi",
-      "start": 190.0,
-      "end": 213.0,
-      "tag": "ĐỊNH VỊ GPS",
-      "title": "Đi tới đâu, kể tới đó",
-      "subtitle": "Bản đồ vệ tinh 3D theo lối đi thật trong lăng"
+      "vo": [
+        "Với đoàn khách quốc tế, em kể mỗi đoạn bằng tiếng Việt, rồi tiếng Anh, rồi tiếng Trung, vẫn một giọng Huế."
+      ],
+      "frame": {
+        "take": "recordings/take13vi",
+        "t": 180
+      },
+      "tag": "CHẾ ĐỘ 2",
+      "title": "Thuyết minh đa ngôn ngữ",
+      "subtitle": ""
     },
     {
       "take": "recordings/take13vi",
@@ -39,31 +72,59 @@
       "end": 207.5,
       "tag": "CHẾ ĐỘ 2",
       "title": "Thuyết minh đa ngôn ngữ",
-      "subtitle": "Việt → English → 中文, một giọng Huế"
+      "subtitle": "Việt → English → 中文"
+    },
+    {
+      "vo": [
+        "[playfully] Khách hỏi tiếng nào, em đáp tiếng đó. Tiếng Anh, tiếng Pháp hay tiếng Trung đều được hết."
+      ],
+      "frame": {
+        "take": "recordings/take13multi",
+        "t": 330
+      },
+      "tag": "HỎI ĐÁP",
+      "title": "Hỏi tiếng nào, đáp tiếng đó",
+      "subtitle": ""
     },
     {
       "take": "recordings/take13multi",
       "start": 289.5,
-      "end": 372.5,
+      "end": 336.0,
       "tag": "HỎI ĐÁP",
       "title": "Hỏi tiếng Anh, đáp tiếng Anh",
-      "subtitle": "Hỏi qua hỏi lại như người thật"
-    },
-    {
-      "take": "recordings/take11",
-      "start": 581.0,
-      "end": 608.5,
-      "tag": "HỎI ĐÁP",
-      "title": "Hỏi tiếng Pháp, đáp tiếng Pháp",
-      "subtitle": "Français"
+      "subtitle": "English"
     },
     {
       "take": "recordings/take13multi",
       "start": 834.0,
-      "end": 886.0,
+      "end": 877.0,
       "tag": "HỎI ĐÁP",
       "title": "Hỏi tiếng Trung, đáp tiếng Trung",
       "subtitle": "中文"
+    },
+    {
+      "vo": [
+        "Em còn biết quý khách đang đứng ở đâu. Bản đồ vệ tinh ba chiều theo đúng lối đi trong lăng, tới điểm nào em kể điểm đó."
+      ],
+      "frame": {
+        "take": "recordings/take16vi",
+        "t": 205
+      },
+      "tag": "ĐỊNH VỊ GPS",
+      "title": "Đi tới đâu, kể tới đó",
+      "subtitle": ""
+    },
+    {
+      "vo": [
+        "[laughs] Và em cũng biết đùa nữa đó!"
+      ],
+      "frame": {
+        "take": "recordings/take13multi",
+        "t": 250
+      },
+      "tag": "VUI VẺ",
+      "title": "Trò chuyện như người thật",
+      "subtitle": ""
     },
     {
       "take": "recordings/take13multi",
@@ -72,15 +133,31 @@
       "tag": "VUI VẺ",
       "title": "Biết đùa, biết cười",
       "subtitle": "Khách đùa chuyện bún bò, Hương đùa lại"
+    },
+    {
+      "vo": [
+        "Phía sau em là LiveKit cho hội thoại thời gian thực, OpenAI để nghe và hiểu câu hỏi, ElevenLabs cho giọng nói.",
+        "Kiến thức của em lấy từ năm mươi lăm bài Wikipedia về Huế và nhà Nguyễn, các con số đều được đối chiếu.",
+        "[warmly] Hương, trong ứng dụng Czen. Hẹn gặp quý khách ở Huế nghe!"
+      ],
+      "steps": [
+        "Giọng nói thời gian thực: LiveKit Agents",
+        "Nghe và hiểu: OpenAI (nhận dạng + mô hình ngôn ngữ)",
+        "Giọng Huế: ElevenLabs",
+        "Tư liệu: 55 bài Wikipedia, bảng dữ kiện đã đối chiếu",
+        "Bản đồ: Goong + OpenStreetMap"
+      ],
+      "tag": "CÔNG NGHỆ",
+      "title": "Phía sau Hương",
+      "subtitle": ""
     }
   ],
   "outro": {
     "title": "Hương · Czen",
     "lines": [
       "Dữ liệu: Wikipedia (CC BY-SA) · Ảnh: Wikimedia Commons",
-      "Giọng: ElevenLabs · LiveKit Agents · OpenAI · Bản đồ Goong",
       "Khách du lịch trong video do AI đóng vai"
     ],
-    "seconds": 4
+    "seconds": 3
   }
 }

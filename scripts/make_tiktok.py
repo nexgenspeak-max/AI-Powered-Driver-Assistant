@@ -9,6 +9,7 @@ longer than MAX_GAP are shortened; the captions under the phone come from the ti
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -17,9 +18,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+import httpx
+from dotenv import load_dotenv
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
+VO_CACHE = ROOT / "recordings" / "vo_cache"
 W, H = 1080, 1920
 PHONE_H = 1360
 PHONE_W = int(1206 * PHONE_H / 2622) // 2 * 2
@@ -28,7 +33,9 @@ CAP_Y = PHONE_Y + PHONE_H + 24
 UNI = "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
 BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 VIOLET, AMBER = (139, 92, 246), (245, 166, 35)
-MAX_GAP, KEEP_GAP = 0.8, 0.4
+MAX_GAP, KEEP_GAP = 1.0, 0.5
+VOICE = "deC6NEXcbavaVWbzjgzb"  # Hương
+LEVEL = "loudnorm=I=-16:TP=-1.5:LRA=9"  # every scene at the same loudness
 TAG_RE = re.compile(r"\[[^\[\]\n]{1,30}\]\s*")
 
 
@@ -205,13 +212,100 @@ def scene(spec: dict, i: int, tmp: Path) -> Path:
         s2, e2 = squeeze(s, pieces), squeeze(e, pieces)
         filt.append(f"[{last}][{n}:v]overlay=0:{CAP_Y}:shortest=1:enable='between(t,{s2:.2f},{e2:.2f})'[v{n}]")
         last, n = f"v{n}", n + 1
-    filt.append(f"[1:a]aselect='{sel}',asetpts=N/SR/TB,aresample=48000[a]")
+    filt.append(f"[1:a]aselect='{sel}',asetpts=N/SR/TB,aresample=48000,{LEVEL},aresample=48000[a]")
     out = tmp / f"scene{i}.mp4"
     dur = sum(y - x for x, y in pieces)
     run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filt), "-map", f"[{last}]", "-map", "[a]",
          "-t", f"{dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-ar", "48000", "-ac", "1", "-b:a", "192k", str(out)])
     print(f"  scene {i}: {spec['title'][:40]:<40} {b - a:5.1f} s -> {dur:5.1f} s")
+    return out
+
+
+def voice(text: str) -> Path:
+    """Hương's voice-over line (ElevenLabs v4, cues performed), cached by text."""
+    VO_CACHE.mkdir(parents=True, exist_ok=True)
+    path = VO_CACHE / (hashlib.sha1(text.encode()).hexdigest()[:16] + ".mp3")
+    if not path.exists():
+        r = httpx.post(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}?output_format=mp3_44100_128",
+                       headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}, timeout=120,
+                       json={"text": text, "model_id": "eleven_v4_turbo", "language_code": "vi",
+                             "voice_settings": {"stability": 0.35}})
+        r.raise_for_status()
+        path.write_bytes(r.content)
+    return path
+
+
+def duration(path: Path) -> float:
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 str(path)], capture_output=True, text=True, check=True).stdout)
+
+
+def steps_png(path: Path, steps: list[str]) -> None:
+    """"How it works": big numbered steps where the phone would be."""
+    img = Image.new("RGBA", (W, PHONE_H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    y = 60
+    for k, text in enumerate(steps, 1):
+        f = font(44, text)
+        lines = wrap(d, text, f, W - 260)
+        h = max(130, 40 + 56 * len(lines))
+        d.rounded_rectangle((60, y, W - 60, y + h), radius=34, fill=(30, 24, 48, 235))
+        d.ellipse((90, y + h / 2 - 42, 174, y + h / 2 + 42), fill=VIOLET)
+        num = str(k)
+        nf = font(46, num, bold=True)
+        d.text((132 - d.textlength(num, font=nf) / 2, y + h / 2 - 28), num, font=nf, fill="white")
+        for i, line in enumerate(lines):
+            d.text((200, y + h / 2 - 28 * len(lines) + i * 56), line, font=f, fill="white")
+        y += h + 34
+    img.save(path)
+
+
+def vo_scene(spec: dict, i: int, tmp: Path) -> Path:
+    """Hương introduces the next part: her voice-over, sentence by sentence captions, over a still of
+    the app (slow zoom) or over numbered steps."""
+    lines = spec["vo"]
+    mp3s = [voice(t) for t in lines]
+    durs = [duration(m) + 0.25 for m in mp3s]
+    total = sum(durs) + 0.4
+    header_png(tmp / f"h{i}.png", spec.get("tag", ""), spec["title"], spec.get("subtitle", ""))
+    if "steps" in spec:
+        steps_png(tmp / f"st{i}.png", spec["steps"])
+        bg = ["-f", "lavfi", "-t", f"{total:.2f}", "-i", f"color=c=0x1b1530:s={W}x{H}:r=30",
+              "-loop", "1", "-t", f"{total:.2f}", "-i", str(tmp / f"st{i}.png")]
+        vis = [f"[0:v][1:v]overlay=0:{PHONE_Y}[v0]"]
+    else:
+        fr = spec["frame"]
+        take = (ROOT / fr["take"]).resolve()
+        offset = os.stat(take / "timeline.jsonl").st_birthtime - float((take / "screen_start.txt").read_text())
+        run(["ffmpeg", "-y", "-ss", f"{fr['t'] + offset:.2f}", "-i", str(take / "screen.mp4"), "-frames:v", "1",
+             str(tmp / f"f{i}.png")])
+        bg = ["-loop", "1", "-t", f"{total:.2f}", "-i", str(tmp / f"f{i}.png"),
+              "-loop", "1", "-t", f"{total:.2f}", "-i", str(tmp / f"f{i}.png")]
+        n = int(total * 30)
+        vis = [f"[0:v]scale=270:480,boxblur=12:2,scale={W}:{H},eq=brightness=-0.3,fps=30[bg]",
+               f"[1:v]scale={PHONE_W * 2}:{PHONE_H * 2},zoompan=z='1+0.05*on/{n}':d={n}:s={PHONE_W}x{PHONE_H}:fps=30[ph]",
+               f"[bg][ph]overlay=x={(W - PHONE_W) // 2}:y={PHONE_Y}[v0]"]
+    inputs = [*bg, "-loop", "1", "-t", f"{total:.2f}", "-i", str(tmp / f"h{i}.png")]
+    filt = [*vis, "[v0][2:v]overlay=0:0[v1]"]
+    last, n_in, t = "v1", 3, 0.2
+    for j, (text, dur) in enumerate(zip(lines, durs, strict=True)):
+        caption_png(tmp / f"vc{i}_{j}.png", "guide", TAG_RE.sub("", text).strip())
+        inputs += ["-loop", "1", "-t", f"{total:.2f}", "-i", str(tmp / f"vc{i}_{j}.png")]
+        filt.append(f"[{last}][{n_in}:v]overlay=0:{CAP_Y}:enable='between(t,{t:.2f},{t + dur:.2f})'[v{n_in}]")
+        last, n_in, t = f"v{n_in}", n_in + 1, t + dur
+    first_audio = n_in
+    for m in mp3s:
+        inputs += ["-i", str(m)]
+    pads = "".join(f"[{first_audio + k}:a]aresample=48000,apad=pad_dur=0.25[p{k}];" for k in range(len(mp3s)))
+    cat = "".join(f"[p{k}]" for k in range(len(mp3s)))
+    filt.append(f"{pads}{cat}concat=n={len(mp3s)}:v=0:a=1,adelay=200,apad,atrim=0:{total:.2f},{LEVEL},"
+                "aresample=48000[a]")
+    out = tmp / f"scene{i}.mp4"
+    run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filt), "-map", f"[{last}]", "-map", "[a]",
+         "-t", f"{total:.2f}", "-r", "30", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt",
+         "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "1", "-b:a", "192k", str(out)])
+    print(f"  vo    {i}: {spec['title'][:40]:<40} {total:5.1f} s")
     return out
 
 
@@ -230,7 +324,7 @@ def main() -> None:
         card_png(tmp / "intro.png", spec["intro"]["title"], spec["intro"]["lines"])
         clips.append(still(tmp / "intro.png", spec["intro"].get("seconds", 3), tmp / "intro.mp4"))
     for i, sc in enumerate(spec["scenes"]):
-        clips.append(scene(sc, i, tmp))
+        clips.append(vo_scene(sc, i, tmp) if "vo" in sc else scene(sc, i, tmp))
     if spec.get("outro"):
         card_png(tmp / "outro.png", spec["outro"]["title"], spec["outro"]["lines"])
         clips.append(still(tmp / "outro.png", spec["outro"].get("seconds", 5), tmp / "outro.mp4"))
@@ -238,10 +332,10 @@ def main() -> None:
     ins = [x for c in clips for x in ("-i", str(c))]
     streams = "".join(f"[{k}:v][{k}:a]" for k in range(len(clips)))
     run(["ffmpeg", "-y", *ins, "-filter_complex",
-         (f"{streams}concat=n={len(clips)}:v=1:a=1[v][a0];[a0]loudnorm=I=-14:TP=-1.5:LRA=11,"
+         (f"{streams}concat=n={len(clips)}:v=1:a=1[v][a0];[a0]alimiter=limit=0.89,"
          "aresample=44100,pan=stereo|c0=c0|c1=c0[a]"),
          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out)])
+         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)])
     dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)],
                          capture_output=True, text=True, check=True).stdout.strip()
     print(f"{out}  {float(dur) / 60:.1f} min")
