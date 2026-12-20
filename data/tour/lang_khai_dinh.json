@@ -1,0 +1,124 @@
+{
+  "id": "lang_khai_dinh",
+  "title": {"vi": "Lăng Khải Định (Ứng Lăng)", "en": "Tomb of Emperor Khải Định (Ứng Lăng)"},
+  "guide": "Hương",
+  "sources": ["vi:lang_khai_dinh", "en:lang_khai_dinh", "vi:khai_dinh", "en:khai_dinh"],
+  "stops": [
+    {
+      "id": "chan_nui_chau_chu",
+      "title": {"vi": "Chân núi Châu Chữ", "en": "At the foot of Châu Chữ Mountain"},
+      "segments": [
+        {
+          "vi": "Dạ, kính chào quý khách đã đến với lăng vua Khải Định. Em là Hương, hướng dẫn viên của đoàn mình. Quý khách có thắc mắc chi cứ hỏi em bất cứ lúc nào, em trả lời xong rồi mình đi tiếp nghe.",
+          "en": "Welcome to the tomb of Emperor Khải Định. My name is Hương and I will be your guide. Feel free to ask me anything at any time; I will answer and then we will carry on.",
+          "source": "-"
+        },
+        {
+          "vi": "Lăng còn có tên là Ứng Lăng, tựa vào triền núi Châu Chữ ở phường Thủy Xuân, thành phố Huế. Nhà vua đổi tên núi thành Ứng Sơn, rồi đặt tên lăng theo tên núi. Từ năm 1993, lăng là một phần của Quần thể di tích Cố đô Huế được UNESCO công nhận là di sản thế giới.",
+          "en": "The tomb, officially called Ứng Lăng, leans against Châu Chữ Mountain in Thủy Xuân ward, Huế. The emperor renamed the mountain Ứng Sơn and named the tomb after it. Since 1993 it has been part of the Complex of Huế Monuments, a UNESCO World Heritage Site.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
+        }
+      ]
+    },
+    {
+      "id": "lich_su",
+      "title": {"vi": "Chuyện xây lăng", "en": "How the tomb was built"},
+      "segments": [
+        {
+          "vi": "Vua Khải Định là vị vua thứ mười hai của nhà Nguyễn, lên ngôi năm 1916 khi ba mươi mốt tuổi. Lăng được khởi công ngày 4 tháng 9 năm 1920 và phải mất mười một năm mới xong.",
+          "en": "Khải Định was the twelfth emperor of the Nguyễn dynasty and came to the throne in 1916 at the age of thirty-one. Work on the tomb began on 4 September 1920 and took eleven years.",
+          "source": "vi:lang_khai_dinh;vi:khai_dinh"
+        },
+        {
+          "vi": "Vua mất năm 1925 khi lăng còn chưa hoàn thành. Phải đến năm 1931, dưới thời con trai ông là vua Bảo Đại, công trình mới hoàn tất.",
+          "en": "The emperor died in 1925 before it was finished. The tomb was only completed in 1931, under his son and successor, Emperor Bảo Đại.",
+          "source": "en:lang_khai_dinh"
+        },
+        {
+          "vi": "Để có tiền xây lăng, sử chép rằng vua đã xin tăng thuế điền ba mươi phần trăm trên cả nước, việc này bị người đời lên án gay gắt. Tuy vậy, cũng có nhà nghiên cứu cho rằng chính quyền Pháp tăng thuế vì nhiều lý do chứ không chỉ để xây lăng.",
+          "en": "Historians record that to pay for it the emperor asked to raise the land tax by thirty percent across the country, which was harshly condemned. Some researchers argue, however, that the French administration raised taxes for many reasons, not only for the tomb.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
+        }
+      ]
+    },
+    {
+      "id": "bac_cap_rong",
+      "title": {"vi": "Những bậc cấp và hàng rồng", "en": "The stairways and dragons"},
+      "segments": [
+        {
+          "vi": "So với lăng các vua trước, lăng Khải Định nhỏ hơn nhiều nhưng rất cầu kỳ. Toàn bộ lăng nằm trên một trục duy nhất, trải qua bảy tầng sân với một trăm hai mươi bảy bậc cấp.",
+          "en": "Compared with the tombs of earlier emperors, Khải Định's is much smaller but far more elaborate. The whole complex lies on a single axis rising over seven terraces and one hundred and twenty-seven steps.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "Quý khách sẽ leo ba mươi bảy bậc đầu tiên để tới cửa chính. Hai bên thành bậc là bốn con rồng rất lớn đắp nổi, đang bò từ trên xuống.",
+          "en": "The first thirty-seven steps lead up to the main gate. Along the balustrades, four huge dragons in relief crawl down the slope.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "Điều đặc biệt nhất là lăng pha trộn kiến trúc Đông và Tây: trụ cổng hình tháp kiểu Ấn Độ, trụ biểu dạng tháp Phật giáo, hàng rào như những cây thánh giá, và vòm cửa theo lối Roman. Vật liệu chính lại là bê tông, sắt thép và ngói ardoise mua từ Pháp.",
+          "en": "What makes it unique is the blend of East and West: Indian-style tower gateposts, Buddhist stupa-shaped columns, a fence that looks like slender crosses and Roman-style arches. The main materials are concrete, steel and slate tiles bought from France.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
+        }
+      ]
+    },
+    {
+      "id": "bai_dinh_bi_dinh",
+      "title": {"vi": "Sân Bái đình và Bi đình", "en": "Salutation Court and Stele Pavilion"},
+      "segments": [
+        {
+          "vi": "Mình đang đứng ở sân Bái đình. Hai bên là hai hàng tượng đá quan văn, quan võ, lính hầu, voi và ngựa đứng chầu. Vì mặt bằng hẹp nên ở đây tượng được xếp thành hai hàng, khác với các lăng khác.",
+          "en": "We are now in the Salutation Court. On both sides stand stone mandarins, soldiers, elephants and horses. Because the space is narrow, they are arranged in double rows, unlike in other tombs.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
+        },
+        {
+          "vi": "Giữa sân là Bi đình hình bát giác xây bằng bê tông, bên trong có tấm bia đá Thanh cao hơn ba mét, khắc bài văn ca ngợi công đức vua Khải Định. Bài văn được cho là của vua Bảo Đại.",
+          "en": "In the middle is the octagonal concrete Stele Pavilion. Its stone stele, over three metres tall, is engraved with a eulogy of Emperor Khải Định, attributed to his son Bảo Đại.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
+        }
+      ]
+    },
+    {
+      "id": "cung_thien_dinh",
+      "title": {"vi": "Cung Thiên Định", "en": "Thiên Định Palace"},
+      "segments": [
+        {
+          "vi": "Lên tới tầng sân cao nhất là cung Thiên Định, công trình chính của lăng. Bên trong, toàn bộ tường và trần được trang trí bằng những mảnh sành sứ và thủy tinh màu ghép lại, mua từ Trung Hoa và Nhật Bản.",
+          "en": "At the highest terrace stands Thiên Định Palace, the heart of the tomb. Inside, every wall and ceiling is covered with mosaics of porcelain and coloured glass bought from China and Japan.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "Quý khách thử tìm xem, giữa những bộ tranh tứ quý, bát bửu, có cả những vật rất hiện đại thời đó như đồng hồ báo thức, vợt tennis hay đèn dầu hỏa, đều được ghép bằng sành sứ.",
+          "en": "See if you can spot them: among the classic motifs of the four seasons and the eight treasures there are modern objects of the time, an alarm clock, a tennis racket and an oil lamp, all made of porcelain pieces.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "Trên trần là bức Cửu long ẩn vân, chín con rồng ẩn trong mây, của nghệ nhân Phan Văn Tánh, một trong những bức bích họa lớn nhất Việt Nam.",
+          "en": "On the ceiling is the Nine Dragons Hidden in the Clouds by the artisan Phan Văn Tánh, one of the largest murals in Vietnam.",
+          "source": "vi:lang_khai_dinh"
+        }
+      ]
+    },
+    {
+      "id": "tuong_dong",
+      "title": {"vi": "Tượng đồng và mộ vua", "en": "The bronze statue and the grave"},
+      "segments": [
+        {
+          "vi": "Ở phòng chính giữa là bửu tán, phía trên là pho tượng đồng của vua Khải Định được đúc tại Pháp năm 1920, phía dưới chính là mộ phần của nhà vua.",
+          "en": "In the central room stands a canopy with a bronze statue of Khải Định, cast in France in 1920; the emperor's grave lies right beneath it.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "Thi hài vua được đưa vào dưới pho tượng qua một đường hầm dài gần ba mươi mét, bắt đầu từ phía sau Bi đình. Phía sau ngôi mộ là hình mặt trời đang lặn, tượng trưng cho sự ra đi của nhà vua.",
+          "en": "His body was brought beneath the statue through a tunnel almost thirty metres long starting behind the Stele Pavilion. Behind the grave a setting sun symbolises the emperor's passing.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "Dạ, chuyến tham quan lăng Khải Định đến đây là kết thúc. Cảm ơn quý khách đã đi cùng em, chúc quý khách những ngày thật vui ở Huế nghe.",
+          "en": "That is the end of our visit to the tomb of Khải Định. Thank you for joining me, and I wish you a wonderful stay in Huế.",
+          "source": "-"
+        }
+      ]
+    }
+  ]
+}
