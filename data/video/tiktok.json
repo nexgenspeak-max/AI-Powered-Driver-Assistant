@@ -56,7 +56,7 @@
     },
     {
       "vo": [
-        "Với đoàn khách quốc tế, em kể mỗi đoạn bằng tiếng Việt, rồi tiếng Anh, rồi tiếng Trung, vẫn một giọng Huế."
+        "Với đoàn khách quốc tế, em kể mỗi đoạn bằng tiếng Việt, rồi tiếng Anh, rồi tiếng Trung, vẫn một giọng Huế. Quý vị nghe đoạn kể về tên gọi Khiêm Lăng nghe."
       ],
       "frame": {
         "take": "recordings/take18multi",
@@ -76,15 +76,16 @@
     },
     {
       "vo": [
-        "[playfully] Khách hỏi tiếng nào, em đáp tiếng đó. Tiếng Anh, tiếng Pháp hay tiếng Trung đều được hết."
+        "[playfully] Khách hỏi tiếng nào, em đáp tiếng đó.",
+        "Như vị khách này hỏi bằng tiếng Anh: vì sao những người thợ xây lăng lại nổi dậy chống nhà vua? Quý vị nghe em trả lời bằng tiếng Anh nghe."
       ],
       "frame": {
         "take": "recordings/take18multi",
-        "t": 430
+        "t": 395
       },
       "tag": "HỎI ĐÁP",
       "title": "Hỏi tiếng nào, đáp tiếng đó",
-      "subtitle": ""
+      "subtitle": "Câu hỏi tiếng Anh"
     },
     {
       "take": "recordings/take18multi",
@@ -92,7 +93,19 @@
       "end": 427.5,
       "tag": "HỎI ĐÁP",
       "title": "Hỏi tiếng Anh, đáp tiếng Anh",
-      "subtitle": "English"
+      "subtitle": "Khách hỏi: Vì sao thợ xây lăng nổi dậy chống vua?"
+    },
+    {
+      "vo": [
+        "Vị khách tiếp theo hỏi bằng tiếng Pháp: vua Tự Đức lên ngôi năm bao nhiêu tuổi? Em trả lời bằng tiếng Pháp."
+      ],
+      "frame": {
+        "take": "recordings/take18multi",
+        "t": 610
+      },
+      "tag": "HỎI ĐÁP",
+      "title": "Câu hỏi tiếng Pháp",
+      "subtitle": "Vua Tự Đức lên ngôi năm bao nhiêu tuổi?"
     },
     {
       "take": "recordings/take18multi",
@@ -100,7 +113,19 @@
       "end": 630.5,
       "tag": "HỎI ĐÁP",
       "title": "Hỏi tiếng Pháp, đáp tiếng Pháp",
-      "subtitle": "Français"
+      "subtitle": "Khách hỏi: Vua Tự Đức lên ngôi năm bao nhiêu tuổi?"
+    },
+    {
+      "vo": [
+        "Còn đây là câu hỏi bằng tiếng Trung: mộ thật của vua Tự Đức nằm ở đâu? Em trả lời bằng tiếng Trung."
+      ],
+      "frame": {
+        "take": "recordings/take18multi",
+        "t": 925
+      },
+      "tag": "HỎI ĐÁP",
+      "title": "Câu hỏi tiếng Trung",
+      "subtitle": "Mộ thật của vua Tự Đức ở đâu?"
     },
     {
       "take": "recordings/take18multi",
@@ -108,7 +133,7 @@
       "end": 959.0,
       "tag": "HỎI ĐÁP",
       "title": "Hỏi tiếng Trung, đáp tiếng Trung",
-      "subtitle": "中文"
+      "subtitle": "Khách hỏi: Mộ thật của vua Tự Đức ở đâu?"
     },
     {
       "vo": [
