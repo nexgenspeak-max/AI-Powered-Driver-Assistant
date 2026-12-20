@@ -70,7 +70,8 @@ STT_PROMPT = ("Hỏi đáp với hướng dẫn viên tại lăng Tự Đức v�
               "Vietnamese, English, French or Mandarin Chinese.")
 LANG_NAMES = {"vi": "Vietnamese", "en": "English", "fr": "French", "zh": "Mandarin Chinese (简体中文)"}
 ANSWER_TIMEOUT = 25.0
-SMALL_TALK_WAIT = 12.0  # seconds after Hương's small-talk question (incl. the question itself)  # give up waiting for an answer that never comes
+SMALL_TALK_WAIT = 12.0
+CONVERSE_IDLE = 10.0  # conversation mode: silence after Hương's last answer before narration resumes  # seconds after Hương's small-talk question (incl. the question itself)  # give up waiting for an answer that never comes
 
 GAP_SENTENCE = 0.35   # breath between narration sentences
 GAP_SEGMENT = 1.5     # pause between narration segments (and between the languages of one segment)
@@ -126,6 +127,15 @@ Facts
 - When sources disagree (for example 103 vs 104 wives, or the completion year), say so briefly.
 - Off-topic questions (weather, food, tickets, toilets): answer briefly and kindly if you
   reasonably can, otherwise suggest asking the ticket office, then stop.
+
+Two modes: narration and conversation
+- When a visitor asks something, the narration is paused and you are in CONVERSATION mode: answer,
+  then end with a short check in the visitor's language whether they have another question
+  ("Quý khách còn câu hỏi nào nữa không ạ?", "Do you have any other questions?", "还有其他问题吗？").
+- Keep the back-and-forth going as long as they ask. When they say they have no more questions,
+  or ask you to continue, call resume_tour and say only a very short thanks; the narration then
+  continues by itself exactly where it stopped.
+- Free conversation (food, weather, travel tips) works the same way, always in the visitor's language.
 
 Walking between places
 - While the group walks to the next place you chat like a real guide: a warm personal question,
@@ -238,8 +248,9 @@ class Huong(Agent):
 
     @function_tool
     async def resume_tour(self, context: RunContext) -> str:
-        """The visitor wants the narration to continue."""
+        """The visitor has no more questions, or wants the narration to continue."""
         self.guide.paused = False
+        self.guide.end_conversation()
         return "Narration will resume by itself. Say only a very short acknowledgement or nothing."
 
     @function_tool
@@ -307,6 +318,8 @@ class TourGuide:
         self.awaiting_answer = 0.0     # monotonic time a question was handed to the LLM, 0 = none
         self.awaiting_visitor = 0.0    # small talk asked: give the visitor time to answer (deadline)
         self.small_talk_i = 0
+        self.mode = "narrate"          # narrate | converse
+        self.converse_last = 0.0       # when Hương last finished speaking in conversation mode
         self._voice: tuple = ()
         self._wake = asyncio.Event()
 
@@ -322,7 +335,18 @@ class TourGuide:
         """A question went to the LLM: narration must wait for the answer, spoken in `lang`'s voice."""
         self.awaiting_answer = time.monotonic()
         self.awaiting_visitor = 0.0  # the visitor answered the small talk
+        if self.mode != "converse":
+            self.mode = "converse"
+            log.info("conversation mode")
+            asyncio.ensure_future(self.publish())
         self.set_voice(lang)
+
+    def end_conversation(self) -> None:
+        if self.mode == "converse":
+            self.mode = "narrate"
+            log.info("narration mode")
+            self._wake.set()
+            asyncio.ensure_future(self.publish())
 
     def set_voice(self, lang: str) -> None:
         """Voice, model and language for the next utterance (switched only when they change)."""
@@ -344,6 +368,8 @@ class TourGuide:
         if self.awaiting_answer and old == "speaking" and new in ("listening", "idle"):
             self.awaiting_answer = 0.0
             self.talked()
+        if self.mode == "converse" and old == "speaking" and new in ("listening", "idle"):
+            self.converse_last = time.monotonic()
         self._wake.set()
 
     async def start_tour(self, tour_id: str) -> None:
@@ -355,6 +381,16 @@ class TourGuide:
     # -------------------------------------------------------------- loop
     def _quiet(self) -> bool:
         s = self.session
+        if self.mode == "converse":
+            # stay in conversation until the visitor is done; silence after the answer ends it
+            idle = time.monotonic() - self.converse_last
+            if (self.converse_last and not self.awaiting_answer and s.user_state != "speaking"
+                    and s.current_speech is None and idle > CONVERSE_IDLE):
+                log.info("no further question for %.0f s: back to the narration", idle)
+                self.mode = "narrate"
+                asyncio.ensure_future(self.publish())
+            else:
+                return False
         if self.awaiting_visitor and time.monotonic() > self.awaiting_visitor:
             self.awaiting_visitor = 0.0  # nobody answered the small talk: carry on
         if self.awaiting_answer and time.monotonic() - self.awaiting_answer > ANSWER_TIMEOUT:
@@ -438,7 +474,8 @@ class TourGuide:
 
     # -------------------------------------------------------------- client channel
     async def publish(self, speaking: str | None = None, speaking_lang: str | None = None) -> None:
-        st = self.engine.state() | {"speaking": speaking, "speaking_lang": speaking_lang, "paused": self.paused}
+        st = self.engine.state() | {"speaking": speaking, "speaking_lang": speaking_lang, "paused": self.paused,
+                                    "mode": self.mode}
         try:
             await self.ctx.room.local_participant.publish_data(json.dumps(st, ensure_ascii=False), topic=STATE_TOPIC)
         except Exception:

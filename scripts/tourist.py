@@ -40,7 +40,9 @@ VISITOR_PERSONA = (
     "Bạn là Minh Anh, một du khách 28 tuổi từ Hà Nội, lần đầu tới Huế cùng chồng và mẹ, đang tham quan "
     "lăng Tự Đức với hướng dẫn viên Hương. Trả lời câu hỏi xã giao của Hương thật tự nhiên như người thật: "
     "1-2 câu ngắn, thân thiện, có chi tiết cụ thể (trời, cảnh, món ăn, cảm xúc). Hương hỏi tiếng Anh thì "
-    "trả lời tiếng Anh. Không dùng emoji, không kể lể dài."
+    "trả lời tiếng Anh, hỏi tiếng Trung thì trả lời tiếng Trung. Khi Hương hỏi 'còn câu hỏi nào không' "
+    "sau khi trả lời bạn, hãy hỏi thêm MỘT câu ngắn liên quan đến điều vừa nghe, bằng ngôn ngữ Hương vừa dùng. "
+    "Không dùng emoji, không kể lể dài."
 )
 TOURIST_MODEL = os.getenv("TOURIST_TTS_MODEL", "eleven_v4_turbo")
 
@@ -149,10 +151,14 @@ async def main() -> None:
             log("caption", who="tourist" if identity == "tourist" else "guide", text=text.strip(),
                 final=attrs.get("lk.transcription_final") == "true", lang=attrs.get("lk.transcription_language"))
         # Hương asked us something while walking (small talk): answer like a real visitor would.
-        if (identity != "tourist" and ("?" in text or "？" in text) and state.get("waiting_arrival")
-                and http_ref and not answered_leg.get(state.get("stop_index"))):
+        asks = identity != "tourist" and ("?" in text or "？" in text) and http_ref
+        if asks and state.get("waiting_arrival") and not answered_leg.get(state.get("stop_index")):
             answered_leg[state.get("stop_index")] = True  # one reply per walk
             asyncio.ensure_future(chat_back(text.strip()))
+        elif asks and state.get("mode") == "converse" and not state.get("waiting_arrival"):
+            # "any other questions?": one follow-up question, then "no more questions, thanks"
+            followups["n"] += 1
+            asyncio.ensure_future(chat_back(text.strip(), done=followups["n"] > 1))
 
     room.register_text_stream_handler("lk.transcription",
                                       lambda r, ident: asyncio.ensure_future(on_caption(r, ident)))
@@ -191,11 +197,14 @@ async def main() -> None:
     walking = [False]
     http_ref: list = []
     answered_leg: dict = {}
+    followups = {"n": 0}  # follow-ups since the last scripted question
     history: list[dict] = []
 
-    async def chat_back(question: str) -> None:
+    async def chat_back(question: str, done: bool = False) -> None:
         """One natural reply from the visitor persona (LLM), spoken with the Vietnamese visitor voice."""
-        history.append({"role": "user", "content": question})
+        cue = ("\n(Reply that you have no more questions and thank her warmly, in the language she used.)"
+               if done else "")
+        history.append({"role": "user", "content": question + cue})
         async with http_ref[0].post(
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"},
@@ -270,6 +279,7 @@ async def main() -> None:
                     await asyncio.sleep(q.get("delay", 2.0))  # cut in mid-sentence
                     print(f"  ? [{q['lang']}] {q['text']}")
                     log("question", lang=q["lang"], text=q["text"])
+                    followups["n"] = 0
                     await speak(voices[qi])
                     qi += 1
                     continue
