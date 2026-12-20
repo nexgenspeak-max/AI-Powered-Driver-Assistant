@@ -143,6 +143,8 @@ Narration of this tour (what visitors hear, in order):
 
 
 _VI_CHARS = set("ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ")
+_EN_WORDS = {"the", "and", "is", "it", "we", "our", "you", "i", "to", "of", "in", "my", "this", "are", "was",
+             "what", "why", "how", "where", "with", "very", "really", "yes", "first", "time"}
 _FR_WORDS = {"le", "la", "les", "est", "pourquoi", "quel", "quelle", "excusez", "vous", "une", "des",
              "comment", "où", "qui", "que", "il", "elle", "à", "du", "monté", "trône"}
 
@@ -155,7 +157,12 @@ def detect_lang(text: str) -> str:
     words = set(re.findall(r"[a-zàâçéèêëîïôûùüÿœ]+", t))
     if len(words & _FR_WORDS) >= 2:  # before Vietnamese: French also uses â, ê, ô
         return "fr"
-    if sum(c in _VI_CHARS for c in t) >= 2:
+    # English with Vietnamese names ("first time in Huế… bún bò Huế") must stay English
+    english = len(words & _EN_WORDS)
+    vi_marks = sum(c in _VI_CHARS for c in t)
+    if english >= 3 and vi_marks < english * 2:
+        return "en"
+    if vi_marks >= 2:
         return "vi"
     return "fr" if any(c in "çèù" for c in t) else "en"
 

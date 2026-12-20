@@ -100,6 +100,8 @@ def test_answer_voice_follows_question_language():
     assert detect_lang("Sorry to interrupt, why did the workers revolt?") == "en"
     assert detect_lang("Excusez-moi, à quel âge l'empereur est-il monté sur le trône ?") == "fr"
     assert detect_lang("请问，嗣德皇帝真正的墓在哪里？") == "zh"
+    assert detect_lang("Yes, it's our first time in Huế. We're excited to try bún bò Huế later.") == "en"
+    assert detect_lang("Còn lăng vua Gia Long thì ở đâu chị, có xa đây không?") == "vi"
 
 
 def walk(e):
