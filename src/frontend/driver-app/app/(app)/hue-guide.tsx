@@ -53,6 +53,7 @@ export default function HueGuideScreen() {
   const [tour, setTour] = useState<TourId>(params.tour === 'lang_khai_dinh' ? 'lang_khai_dinh' : 'lang_tu_duc')
   const [lang, setLang] = useState<NarrationLang>(params.lang === 'en' ? 'en' : 'vi')
   const [credits, setCredits] = useState<Credit[]>([])
+  const captionRef = useRef<ScrollView>(null)
   const g = useHueGuide({ tour, lang, room: params.room, listen: params.listen })
   const st = g.state
 
@@ -135,21 +136,38 @@ export default function HueGuideScreen() {
             </LinearGradient>
             <Text style={styles.guideName}>Hương</Text>
             <Wave active={g.guideSpeaking} />
+            <Pressable style={styles.round} onPress={() => void g.command({ cmd: st?.paused ? 'resume' : 'pause' })}>
+              <Text style={styles.roundText}>{st?.paused ? '▶︎' : '❚❚'}</Text>
+            </Pressable>
+            <Pressable style={styles.round} onPress={() => void g.command({ cmd: 'skip' })}>
+              <Text style={styles.roundText}>⏭</Text>
+            </Pressable>
           </View>
-          <Text style={styles.caption}>{caption || (g.status === 'connected' ? '…' : 'Đang mời Hương vào đoàn…')}</Text>
-          {asking ? (
-            <View style={styles.question}>
-              <Text style={styles.questionLabel}>Khách hỏi</Text>
-              <Text style={styles.questionText}>{asking.text}</Text>
-            </View>
-          ) : null}
-          {st?.waiting_arrival ? (
-            <View style={styles.walk}>
-              <Text style={styles.walkText}>
-                🚶 Đang đi tới {st.stops[idx]} — Hương sẽ kể tiếp khi bạn tới nơi
-              </Text>
-            </View>
-          ) : null}
+          <ScrollView
+            style={styles.captionBox}
+            ref={captionRef}
+            onContentSizeChange={() => captionRef.current?.scrollToEnd({ animated: true })}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={styles.caption}>{caption || (g.status === 'connected' ? '…' : 'Đang mời Hương vào đoàn…')}</Text>
+          </ScrollView>
+          {/* one fixed slot: the visitor's words, else the walking note */}
+          <View style={styles.noteSlot}>
+            {asking ? (
+              <View style={styles.question}>
+                <Text style={styles.questionText} numberOfLines={2}>
+                  <Text style={styles.questionLabel}>Khách: </Text>
+                  {asking.text}
+                </Text>
+              </View>
+            ) : st?.waiting_arrival ? (
+              <View style={styles.walk}>
+                <Text style={styles.walkText} numberOfLines={2}>
+                  🚶 Đang đi tới {st.stops[idx]} — tới nơi Hương kể tiếp
+                </Text>
+              </View>
+            ) : null}
+          </View>
         </View>
 
         {/* map */}
@@ -175,23 +193,6 @@ export default function HueGuideScreen() {
           ))}
         </ScrollView>
 
-        {/* controls */}
-        <View style={styles.controls}>
-          <Pressable
-            style={styles.ctrl}
-            onPress={() => void g.command({ cmd: st?.paused ? 'resume' : 'pause' })}
-          >
-            <Text style={styles.ctrlText}>{st?.paused ? '▶︎  Tiếp tục' : '❚❚  Tạm dừng'}</Text>
-          </Pressable>
-          <Pressable style={styles.ctrl} onPress={() => void g.command({ cmd: 'skip' })}>
-            <Text style={styles.ctrlText}>Điểm tiếp ›</Text>
-          </Pressable>
-        </View>
-        <Text style={styles.hint}>
-          {params.listen
-            ? 'Chế độ quay demo: khách AI đặt câu hỏi'
-            : 'Cứ hỏi Hương bất cứ lúc nào — tiếng Việt, English, Français, 中文'}
-        </Text>
         {g.error ? <Text style={styles.error}>Lỗi kết nối: {g.error}</Text> : null}
       </ScrollView>
     </LinearGradient>
@@ -208,33 +209,37 @@ const styles = StyleSheet.create({
   langBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 15 },
   langOn: { backgroundColor: VIOLET },
   langText: { color: '#A39CB8', fontWeight: '700', fontSize: 12 },
-  segment: { flexDirection: 'row', marginHorizontal: 16, marginTop: 14, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: 4 },
+  segment: { flexDirection: 'row', marginHorizontal: 16, marginTop: 12, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: 4 },
   segBtn: { flex: 1, paddingVertical: 9, borderRadius: 11, alignItems: 'center' },
   segOn: { backgroundColor: '#2A2438' },
   segText: { color: '#A39CB8', fontWeight: '700', fontSize: 14 },
-  hero: { marginHorizontal: 16, marginTop: 14, height: 230, borderRadius: 22, overflow: 'hidden', backgroundColor: '#1E1A2A' },
+  hero: { marginHorizontal: 16, marginTop: 12, height: 150, borderRadius: 22, overflow: 'hidden', backgroundColor: '#1E1A2A' },
   heroBottom: { position: 'absolute', left: 16, right: 16, bottom: 14 },
   chip: { alignSelf: 'flex-start', backgroundColor: 'rgba(139,92,246,0.9)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, marginBottom: 8 },
   chipText: { color: '#fff', fontWeight: '700', fontSize: 12 },
-  heroTitle: { color: '#fff', fontSize: 24, fontWeight: '800' },
+  heroTitle: { color: '#fff', fontSize: 21, fontWeight: '800' },
   credit: { color: 'rgba(255,255,255,0.55)', fontSize: 10, marginTop: 6 },
   progress: { position: 'absolute', left: 0, bottom: 0, height: 3, backgroundColor: VIOLET },
-  card: { marginHorizontal: 16, marginTop: 14, padding: 16, borderRadius: 22, backgroundColor: '#2A2438' },
-  guideRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  card: { marginHorizontal: 16, marginTop: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 22, backgroundColor: '#2A2438' },
+  guideRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  round: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  roundText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   avatar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: '#fff', fontWeight: '800', fontSize: 16 },
   guideName: { color: '#fff', fontWeight: '700', fontSize: 15, flex: 1 },
   wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 22 },
   waveBar: { width: 4, height: 22, borderRadius: 2, backgroundColor: '#A855F7' },
   caption: { color: '#F2EEFF', fontSize: 17, lineHeight: 25 },
-  question: { marginTop: 14, alignSelf: 'flex-end', maxWidth: '88%', backgroundColor: VIOLET, borderRadius: 16, borderBottomRightRadius: 4, padding: 12 },
+  captionBox: { height: 76 },
+  noteSlot: { height: 56, marginTop: 8, justifyContent: 'center' },
+  question: { alignSelf: 'flex-end', maxWidth: '92%', backgroundColor: VIOLET, borderRadius: 16, borderBottomRightRadius: 4, paddingHorizontal: 12, paddingVertical: 8 },
   questionLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: '700', marginBottom: 3 },
-  questionText: { color: '#fff', fontSize: 15, lineHeight: 21 },
-  walk: { marginTop: 14, backgroundColor: 'rgba(37,99,235,0.18)', borderRadius: 12, padding: 10 },
+  questionText: { color: '#fff', fontSize: 14, lineHeight: 19 },
+  walk: { backgroundColor: 'rgba(37,99,235,0.18)', borderRadius: 12, padding: 10 },
   walkText: { color: '#BFD3FF', fontSize: 13 },
-  mapCard: { marginHorizontal: 16, marginTop: 14, height: 200, borderRadius: 22, overflow: 'hidden', backgroundColor: '#1E1A2A' },
-  stops: { paddingHorizontal: 16, paddingTop: 14, gap: 8 },
-  stop: { width: 116, padding: 10, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.06)' },
+  mapCard: { marginHorizontal: 16, marginTop: 12, height: 190, borderRadius: 22, overflow: 'hidden', backgroundColor: '#1E1A2A' },
+  stops: { paddingHorizontal: 16, paddingTop: 12, gap: 8 },
+  stop: { width: 112, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.06)' },
   stopOn: { backgroundColor: VIOLET },
   stopDone: { opacity: 0.55 },
   stopN: { color: '#B9A8F5', fontWeight: '800', fontSize: 13 },

@@ -150,20 +150,32 @@ export function useHueGuide({ tour, lang, room: roomName, listen }: Options) {
   useEffect(() => {
     if (status !== 'connected') return
     let alive = true
+    let last = ''
+    const report = (lat: number, lng: number) => {
+      const key = `${lat.toFixed(6)},${lng.toFixed(6)}`
+      if (key === last) return
+      last = key
+      setPosition({ lat, lng })
+      void send('visitor_location', { lat, lng })
+    }
+    let poll: ReturnType<typeof setInterval> | null = null
     void (async () => {
       const perm = await Location.requestForegroundPermissionsAsync()
       if (!perm.granted || !alive) return
       watchRef.current = await Location.watchPositionAsync(
         { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 2, timeInterval: 1500 },
-        (loc) => {
-          const p = { lat: loc.coords.latitude, lng: loc.coords.longitude }
-          setPosition(p)
-          void send('visitor_location', p)
-        },
+        (loc) => report(loc.coords.latitude, loc.coords.longitude),
       )
+      // The watch only fired once for `simctl location set` moves in the simulator: poll as well.
+      poll = setInterval(() => {
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
+          .then((loc) => alive && report(loc.coords.latitude, loc.coords.longitude))
+          .catch(() => {})
+      }, 2000)
     })()
     return () => {
       alive = false
+      if (poll) clearInterval(poll)
       watchRef.current?.remove()
       watchRef.current = null
     }
