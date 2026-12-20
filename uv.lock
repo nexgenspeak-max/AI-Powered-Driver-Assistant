@@ -666,6 +666,7 @@ dependencies = [
     { name = "httpx" },
     { name = "livekit-agents", extra = ["elevenlabs", "google", "openai", "silero"] },
     { name = "numpy" },
+    { name = "pillow" },
     { name = "python-dotenv" },
 ]
 
@@ -681,6 +682,7 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "livekit-agents", extras = ["openai", "google", "elevenlabs", "silero"], specifier = "==1.9.0" },
     { name = "numpy", specifier = ">=2.0" },
+    { name = "pillow", specifier = ">=13.0.0" },
     { name = "python-dotenv", specifier = ">=1.0.1" },
 ]
 

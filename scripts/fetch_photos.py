@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "photos"
 UA = "hue-guide-research/0.1 (educational project)"
 API = "https://commons.wikimedia.org/w/api.php"
-FREE = re.compile(r"^(CC BY(-SA)? [0-9.]+|CC0|Public domain|PD)", re.I)
+FREE = re.compile(r"^(CC BY(-SA)? [0-9.]+|CC0|Public domain|PD)", re.IGNORECASE)
 
 FILES: dict[str, dict[str, str]] = {
     "lang_tu_duc": {

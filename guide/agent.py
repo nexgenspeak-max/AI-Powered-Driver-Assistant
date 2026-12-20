@@ -77,6 +77,28 @@ GAP_SENTENCE = 0.35   # breath between narration sentences
 GAP_STOP = 1.2        # walking to the next stop
 GAP_AFTER_TALK = 1.4  # quiet needed after a question/answer before narration resumes
 
+# Small talk while the group walks between stops (one per leg, never repeated).
+SMALL_TALK = {
+    "vi": [
+        "đây là lần thứ mấy quý khách tới Huế",
+        "quý khách thấy không khí, khung cảnh ở đây thế nào",
+        "từ đầu tới giờ điều gì làm quý khách ấn tượng nhất",
+        "quý khách đã thử món Huế nào chưa, như bún bò hay cơm hến",
+        "quý khách đi cùng gia đình hay bạn bè, đi bộ có mệt không",
+        "quý khách định đi thêm những đâu ở Huế",
+        "quý khách có thích chụp ảnh không, em chỉ chỗ chụp đẹp",
+    ],
+    "en": [
+        "whether this is their first time in Huế",
+        "how they find the atmosphere and the scenery here",
+        "what has impressed them most so far",
+        "whether they have tried any Huế food yet, like bún bò Huế",
+        "who they are travelling with and whether the walk is tiring",
+        "where else they plan to go in Huế",
+        "whether they like taking photos, and offer a good spot",
+    ],
+}
+
 TAG_RE = re.compile(r"\[\s*[A-Za-z][A-Za-z ]{0,30}?\s*\]\s*")
 
 PERSONA = """\
@@ -103,6 +125,11 @@ Facts
 - When sources disagree (for example 103 vs 104 wives, or the completion year), say so briefly.
 - Off-topic questions (weather, food, tickets, toilets): answer briefly and kindly if you
   reasonably can, otherwise suggest asking the ticket office, then stop.
+
+Walking between places
+- While the group walks to the next place you chat like a real guide: a warm personal question,
+  then you react naturally to the answer (1-2 sentences, maybe a small local tip: food, weather,
+  photo spots). No history lecture while walking; the narration starts again on arrival.
 
 Steering
 - Use the tools when the visitor asks to pause, continue, skip, go to a place, repeat, switch the
@@ -269,6 +296,7 @@ class TourGuide:
         self.paused = False
         self.last_talk = 0.0           # last time a visitor spoke or Hương answered
         self.awaiting_answer = 0.0     # monotonic time a question was handed to the LLM, 0 = none
+        self.small_talk_i = 0
         self._voice = ""
         self._wake = asyncio.Event()
 
@@ -360,6 +388,23 @@ class TourGuide:
                 stop_before = self.engine.stop_idx
                 self.engine.spoken(kind)
                 gap = GAP_STOP if self.engine.stop_idx != stop_before else GAP_SENTENCE
+                if kind == "walk" and self.engine.waiting_arrival:
+                    await self._small_talk()
+
+    async def _small_talk(self) -> None:
+        """Ask one friendly question while the group walks (the visitor's answer is a normal turn)."""
+        topics = SMALL_TALK.get(self.engine.lang, SMALL_TALK["vi"])
+        topic = topics[self.small_talk_i % len(topics)]
+        self.small_talk_i += 1
+        await asyncio.sleep(1.5)
+        if not self.engine.waiting_arrival or not self._quiet():
+            return
+        lang = LANG_NAMES.get(self.engine.lang, "Vietnamese")
+        self.set_voice(self.engine.lang)
+        self.session.generate_reply(instructions=(
+            f"The group is walking to {self.engine.stop.title[self.engine.lang]}. Make light, warm small "
+            f"talk in {lang}: ask the visitors {topic}. One or two short spoken sentences ending with the "
+            "question. No history now."))
 
     # -------------------------------------------------------------- client channel
     async def publish(self, speaking: str | None = None) -> None:

@@ -34,6 +34,12 @@ TOURIST_VOICES = {
 }
 # eleven_v4_turbo + language_code: multilingual_v2 without a language code mispronounced Vietnamese so
 # badly that both gpt-4o-transcribe and Chirp 3 got it wrong; with it, all 5 questions transcribe exactly.
+VISITOR_PERSONA = (
+    "Bạn là Minh Anh, một du khách 28 tuổi từ Hà Nội, lần đầu tới Huế cùng chồng và mẹ, đang tham quan "
+    "lăng Tự Đức với hướng dẫn viên Hương. Trả lời câu hỏi xã giao của Hương thật tự nhiên như người thật: "
+    "1-2 câu ngắn, thân thiện, có chi tiết cụ thể (trời, cảnh, món ăn, cảm xúc). Hương hỏi tiếng Anh thì "
+    "trả lời tiếng Anh. Không dùng emoji, không kể lể dài."
+)
 TOURIST_MODEL = os.getenv("TOURIST_TTS_MODEL", "eleven_v4_turbo")
 
 
@@ -139,6 +145,9 @@ async def main() -> None:
         if text.strip():
             log("caption", who="tourist" if identity == "tourist" else "guide", text=text.strip(),
                 final=attrs.get("lk.transcription_final") == "true", lang=attrs.get("lk.transcription_language"))
+        # Hương asked us something while walking (small talk): answer like a real visitor would.
+        if identity != "tourist" and text.strip().endswith("?") and state.get("waiting_arrival") and http_ref:
+            asyncio.ensure_future(chat_back(text.strip()))
 
     room.register_text_stream_handler("lk.transcription",
                                       lambda r, ident: asyncio.ensure_future(on_caption(r, ident)))
@@ -169,6 +178,29 @@ async def main() -> None:
         await source.wait_for_playout()
 
     walking = [False]
+    http_ref: list = []
+    history: list[dict] = []
+
+    async def chat_back(question: str) -> None:
+        """One natural reply from the visitor persona (LLM), spoken with the Vietnamese visitor voice."""
+        history.append({"role": "user", "content": question})
+        async with http_ref[0].post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"},
+            json={"model": os.getenv("TOURIST_LLM_MODEL", "gpt-5.6-luna"), "messages": [
+                {"role": "system", "content": VISITOR_PERSONA}, *history[-6:]]},
+        ) as r:
+            if r.status != 200:
+                print(f"  ! chat_back {r.status}")
+                return
+            answer = (await r.json())["choices"][0]["message"]["content"].strip()
+        history.append({"role": "assistant", "content": answer})
+        lang = "en" if all(ord(c) < 128 for c in question) else "vi"
+        pcm = await tts(http_ref[0], answer, lang)
+        await asyncio.sleep(1.0)
+        print(f"  💬 [{lang}] {answer}")
+        log("smalltalk", lang=lang, guide=question, text=answer)
+        await speak(pcm)
 
     async def walk_to_next() -> None:
         """Glide the simulator's location to the next stop over ~8 s (the app reports it to Hương)."""
@@ -181,7 +213,7 @@ async def main() -> None:
         lng0, lat0 = prev
         print(f"  🚶 walking to stop {idx + 1}")
         log("walk", to=idx)
-        steps = 8
+        steps = 14
         for k in range(1, steps + 1):
             f = k / steps
             lat, lng = lat0 + (lat1 - lat0) * f, lng0 + (lng1 - lng0) * f
@@ -191,6 +223,7 @@ async def main() -> None:
         walking[0] = False
 
     async with aiohttp.ClientSession() as http:
+        http_ref.append(http)
         # synthesize all questions up front so each one starts exactly on cue
         voices = [await tts(http, q["text"], q["lang"]) for q in questions]
         deadline = t0 + args.max_seconds

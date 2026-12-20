@@ -124,7 +124,7 @@ def main() -> None:
                 continue
             try:
                 doc = fetch(lang, title)
-            except Exception as e:  # network hiccup: report and keep going
+            except Exception as e:  # noqa: BLE001 - network hiccup: report and keep going
                 print(f"  ! {lang}:{title}: {e}")
                 continue
             if not doc:
