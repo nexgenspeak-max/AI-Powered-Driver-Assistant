@@ -1,20 +1,27 @@
 import { useMemo } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Camera, GeoJSONSource, Layer, Map, Marker } from '@maplibre/maplibre-react-native'
-import { GOONG_STYLE_URL, DRIVER_COLOR, boundsFromPoints, type LngLat } from '../home/lib/mapConstants'
+import { GOONG_MAPS_KEY, DRIVER_COLOR, boundsFromPoints, type LngLat } from '../home/lib/mapConstants'
+
+// Goong's satellite style (same key as Czen's map) seen at an angle: the tomb looks like the real place.
+const SATELLITE_STYLE_URL = `https://tiles.goong.io/assets/goong_satellite.json?api_key=${GOONG_MAPS_KEY}`
+const ZOOM = 17.3
+const PITCH = 55
+const BEARING = -25
 
 /**
- * The tomb on Czen's own map (Goong style, MapLibre): numbered stops along the walking route,
- * visited stops dimmed, the current one highlighted, and the visitor's position.
+ * The tomb on Czen's own map stack (Goong + MapLibre), satellite imagery tilted in 3D: numbered stops
+ * along the walking route, visited stops dimmed, the current one highlighted, the visitor's position.
+ * The camera flies to the stop being told.
  */
 type Props = {
   coords: LngLat[]
+  /** walking route from the previous stop, per stop (real paths from OpenStreetMap); legs[0] = [] */
+  legs?: LngLat[][]
   current: number
   visited: number[]
   position: { lat: number; lng: number } | null
 }
-
-const PAD = { top: 36, right: 36, bottom: 36, left: 36 }
 
 function StopPin({ n, state }: { n: number; state: 'current' | 'visited' | 'next' }) {
   const bg = state === 'current' ? DRIVER_COLOR : state === 'visited' ? '#4B4560' : '#ffffff'
@@ -34,7 +41,7 @@ function VisitorDot() {
   )
 }
 
-export function HueGuideMap({ coords, current, visited, position }: Props) {
+export function HueGuideMap({ coords, legs, current, visited, position }: Props) {
   const key = JSON.stringify(coords)
   const valid = useMemo(() => coords.filter((c) => c[0] != null && c[1] != null), [key]) // eslint-disable-line react-hooks/exhaustive-deps
   const bounds = useMemo(() => boundsFromPoints(valid), [valid])
@@ -42,22 +49,32 @@ export function HueGuideMap({ coords, current, visited, position }: Props) {
     () => ({
       type: 'Feature' as const,
       properties: {},
-      geometry: { type: 'LineString' as const, coordinates: valid },
+      // follow the real walkways when known, else straight lines between stops
+      geometry: { type: 'LineString' as const, coordinates: legs?.some((l) => l.length > 1) ? legs.flat() : valid },
     }),
-    [valid],
+    [valid, legs],
   )
   if (!bounds) return <View style={styles.empty} />
+  const focus = valid[Math.min(current, valid.length - 1)] ?? [(bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2]
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Map style={{ flex: 1 }} mapStyle={GOONG_STYLE_URL} logo={false} compass={false} attribution={false}>
-        <Camera initialViewState={{ bounds, padding: PAD }} bounds={bounds} padding={PAD} duration={600} easing="ease" />
+      <Map style={{ flex: 1 }} mapStyle={SATELLITE_STYLE_URL} logo={false} compass={false} attribution={false}>
+        <Camera
+          initialViewState={{ center: focus, zoom: ZOOM, pitch: PITCH, bearing: BEARING }}
+          center={focus}
+          zoom={ZOOM}
+          pitch={PITCH}
+          bearing={BEARING}
+          duration={1800}
+          easing="fly"
+        />
         <GeoJSONSource id="tour-route" data={route}>
           <Layer
             id="tour-route-line"
             type="line"
             layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-            paint={{ 'line-color': DRIVER_COLOR, 'line-width': 3, 'line-opacity': 0.7, 'line-dasharray': [1.5, 1.5] }}
+            paint={{ 'line-color': '#C4B5FD', 'line-width': 4, 'line-opacity': 0.9, 'line-dasharray': [1.5, 1.2] }}
           />
         </GeoJSONSource>
         {valid.map((c, i) => (

@@ -17,7 +17,7 @@ import { setHueGuideActive } from './guideActive'
 export const HUE_GUIDE_URL = process.env.EXPO_PUBLIC_HUE_GUIDE_URL ?? 'http://127.0.0.1:8790'
 
 export type TourId = 'lang_tu_duc' | 'lang_khai_dinh'
-export type NarrationLang = 'vi' | 'en'
+export type NarrationLang = 'vi' | 'en' | 'multi'
 
 export type TourState = {
   tour_id: TourId
@@ -29,10 +29,12 @@ export type TourState = {
   stops: string[]
   stop_ids: string[]
   coords: [number, number][]
+  legs?: [number, number][][]
   visited: number[]
   waiting_arrival: boolean
   gps: boolean
   speaking: string | null
+  speaking_lang?: string | null
   progress: number
   finished: boolean
   paused: boolean

@@ -21,6 +21,9 @@ const TOURS: { id: TourId; label: string }[] = [
   { id: 'lang_khai_dinh', label: 'Lăng Khải Định' },
 ]
 
+const LANG_LABEL = { vi: 'VI', en: 'EN', multi: 'VI·EN·中' } as const
+const SPEAKING: Record<string, string> = { vi: 'Tiếng Việt', en: 'English', zh: '中文', fr: 'Français' }
+
 type Credit = { tour: string; stop: string; author: string; license: string }
 
 function Wave({ active }: { active: boolean }) {
@@ -51,8 +54,15 @@ export default function HueGuideScreen() {
   const params = useLocalSearchParams<{ tour?: string; lang?: string; room?: string; listen?: string }>()
   const insets = useSafeAreaInsets()
   const [tour, setTour] = useState<TourId>(params.tour === 'lang_khai_dinh' ? 'lang_khai_dinh' : 'lang_tu_duc')
-  const [lang, setLang] = useState<NarrationLang>(params.lang === 'en' ? 'en' : 'vi')
+  const [lang, setLang] = useState<NarrationLang>(
+    params.lang === 'en' || params.lang === 'multi' ? params.lang : 'vi',
+  )
   const [credits, setCredits] = useState<Credit[]>([])
+  // the screen stays mounted between deep links: follow the link's tour/lang each time
+  useEffect(() => {
+    if (params.tour === 'lang_tu_duc' || params.tour === 'lang_khai_dinh') setTour(params.tour)
+    if (params.lang === 'vi' || params.lang === 'en' || params.lang === 'multi') setLang(params.lang)
+  }, [params.tour, params.lang, params.room])
   const captionRef = useRef<ScrollView>(null)
   const g = useHueGuide({ tour, lang, room: params.room, listen: params.listen })
   const st = g.state
@@ -85,13 +95,13 @@ export default function HueGuideScreen() {
             <Text style={styles.backText}>‹</Text>
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Text style={styles.title}>Thuyết minh Huế</Text>
+            <Text style={styles.title} numberOfLines={1}>Thuyết minh Huế</Text>
             <Text style={styles.subtitle}>Hương · hướng dẫn viên AI</Text>
           </View>
           <View style={styles.langPill}>
-            {(['vi', 'en'] as const).map((l) => (
+            {(['vi', 'en', 'multi'] as const).map((l) => (
               <Pressable key={l} onPress={() => switchLang(l)} style={[styles.langBtn, lang === l && styles.langOn]}>
-                <Text style={[styles.langText, lang === l && { color: '#fff' }]}>{l.toUpperCase()}</Text>
+                <Text style={[styles.langText, lang === l && { color: '#fff' }]}>{LANG_LABEL[l]}</Text>
               </Pressable>
             ))}
           </View>
@@ -135,6 +145,12 @@ export default function HueGuideScreen() {
               <Text style={styles.avatarText}>H</Text>
             </LinearGradient>
             <Text style={styles.guideName}>Hương</Text>
+            {st?.speaking_lang && st.lang === 'multi' ? (
+              <View style={styles.langBadge}>
+                <Text style={styles.langBadgeText}>{SPEAKING[st.speaking_lang] ?? st.speaking_lang}</Text>
+              </View>
+            ) : null}
+            <View style={{ flex: 1 }} />
             <Wave active={g.guideSpeaking} />
             <Pressable style={styles.round} onPress={() => void g.command({ cmd: st?.paused ? 'resume' : 'pause' })}>
               <Text style={styles.roundText}>{st?.paused ? '▶︎' : '❚❚'}</Text>
@@ -173,7 +189,7 @@ export default function HueGuideScreen() {
         {/* map */}
         <View style={styles.mapCard}>
           {st?.coords?.length ? (
-            <HueGuideMap coords={st.coords} current={idx} visited={st.visited ?? []} position={g.position} />
+            <HueGuideMap coords={st.coords} legs={st.legs} current={idx} visited={st.visited ?? []} position={g.position} />
           ) : null}
         </View>
 
@@ -203,12 +219,12 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 12 },
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
   backText: { color: '#fff', fontSize: 28, lineHeight: 30, marginTop: -2 },
-  title: { color: '#fff', fontSize: 22, fontWeight: '800' },
+  title: { color: '#fff', fontSize: 20, fontWeight: '800' },
   subtitle: { color: '#B9A8F5', fontSize: 13, marginTop: 2 },
   langPill: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 18, padding: 3 },
-  langBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 15 },
+  langBtn: { paddingHorizontal: 8, paddingVertical: 6, borderRadius: 15 },
   langOn: { backgroundColor: VIOLET },
-  langText: { color: '#A39CB8', fontWeight: '700', fontSize: 12 },
+  langText: { color: '#A39CB8', fontWeight: '700', fontSize: 11 },
   segment: { flexDirection: 'row', marginHorizontal: 16, marginTop: 12, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: 4 },
   segBtn: { flex: 1, paddingVertical: 9, borderRadius: 11, alignItems: 'center' },
   segOn: { backgroundColor: '#2A2438' },
@@ -226,7 +242,9 @@ const styles = StyleSheet.create({
   roundText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   avatar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: '#fff', fontWeight: '800', fontSize: 16 },
-  guideName: { color: '#fff', fontWeight: '700', fontSize: 15, flex: 1 },
+  guideName: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  langBadge: { backgroundColor: 'rgba(139,92,246,0.25)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, marginRight: 'auto' },
+  langBadgeText: { color: '#D8CCFF', fontSize: 11, fontWeight: '700' },
   wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 22 },
   waveBar: { width: 4, height: 22, borderRadius: 2, backgroundColor: '#A855F7' },
   caption: { color: '#F2EEFF', fontSize: 17, lineHeight: 25 },
