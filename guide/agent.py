@@ -403,8 +403,8 @@ class TourGuide:
         self.set_voice(self.engine.lang)
         self.session.generate_reply(instructions=(
             f"The group is walking to {self.engine.stop.title[self.engine.lang]}. Make light, warm small "
-            f"talk in {lang}: ask the visitors {topic}. One or two short spoken sentences ending with the "
-            "question. No history now."))
+            f"talk in {lang}: ask the visitors {topic}. One or two short spoken sentences; the LAST sentence is "
+            "the question, then stop and wait for their answer. No history now."))
 
     # -------------------------------------------------------------- client channel
     async def publish(self, speaking: str | None = None) -> None:

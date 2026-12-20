@@ -146,7 +146,9 @@ async def main() -> None:
             log("caption", who="tourist" if identity == "tourist" else "guide", text=text.strip(),
                 final=attrs.get("lk.transcription_final") == "true", lang=attrs.get("lk.transcription_language"))
         # Hương asked us something while walking (small talk): answer like a real visitor would.
-        if identity != "tourist" and text.strip().endswith("?") and state.get("waiting_arrival") and http_ref:
+        if (identity != "tourist" and ("?" in text or "？" in text) and state.get("waiting_arrival")
+                and http_ref and not answered_leg.get(state.get("stop_index"))):
+            answered_leg[state.get("stop_index")] = True  # one reply per walk
             asyncio.ensure_future(chat_back(text.strip()))
 
     room.register_text_stream_handler("lk.transcription",
@@ -179,6 +181,7 @@ async def main() -> None:
 
     walking = [False]
     http_ref: list = []
+    answered_leg: dict = {}
     history: list[dict] = []
 
     async def chat_back(question: str) -> None:
