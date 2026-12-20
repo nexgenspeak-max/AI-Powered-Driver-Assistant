@@ -30,6 +30,8 @@ const SPEAKING: Record<string, string> = { vi: 'Tiếng Việt', en: 'English', 
 const HAN = /[\u4e00-\u9fff]/
 const cjk = (text?: string | null) => (text && HAN.test(text) ? { fontFamily: 'NotoSansSC' } : null)
 
+// Hidden for now: guessing the language of answers from caption text was wrong too often.
+const SHOW_LANG_BADGE = false
 const EN_WORDS = new Set(['the', 'and', 'of', 'to', 'is', 'was', 'you', 'we', 'in', 'it', 'his', 'he', 'a', 'this', 'are', 'for', 'with', 'here', 'what', 'your', 'i'])
 
 type Credit = { tour: string; stop: string; author: string; license: string }
@@ -165,7 +167,7 @@ export default function HueGuideScreen() {
               <Text style={styles.avatarText}>H</Text>
             </LinearGradient>
             <Text style={styles.guideName}>Hương</Text>
-            {captionLang && st?.lang === 'multi' ? (
+            {SHOW_LANG_BADGE && captionLang && st?.lang === 'multi' ? (
               <View style={styles.langBadge}>
                 <Text style={[styles.langBadgeText, cjk(SPEAKING[captionLang])]}>{SPEAKING[captionLang]}</Text>
               </View>
