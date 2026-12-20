@@ -464,7 +464,8 @@ def prewarm(proc: JobProcess) -> None:
 def build_session(vad) -> AgentSession:
     return AgentSession(
         vad=vad,
-        stt=openai.STT(model=STT_MODEL, detect_language=True, prompt=STT_PROMPT),
+        # No prompt: a Vietnamese prompt made gpt-4o-transcribe translate English questions into Vietnamese.
+        stt=openai.STT(model=STT_MODEL, detect_language=True),
         llm=openai.LLM(model=LLM_MODEL),
         tts=elevenlabs.TTS(model=TTS_MODEL, voice_id=VOICES["vi"], api_key=os.environ["ELEVENLABS_API_KEY"],
                            voice_settings=elevenlabs.VoiceSettings(stability=TTS_STABILITY,
