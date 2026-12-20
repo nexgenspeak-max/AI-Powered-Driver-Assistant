@@ -1,0 +1,3 @@
+Noto Sans SC — SIL Open Font License 1.1
+Source: https://github.com/notofonts/noto-cjk (Sans/SubsetOTF/SC/NotoSansSC-Regular.otf)
+Used by app/(app)/hue-guide.tsx for Chinese captions.

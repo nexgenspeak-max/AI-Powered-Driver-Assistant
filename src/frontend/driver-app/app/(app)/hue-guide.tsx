@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
+import { useFonts } from 'expo-font'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HueGuideMap } from '../../src/features/hue-guide/HueGuideMap'
@@ -24,10 +25,10 @@ const TOURS: { id: TourId; label: string }[] = [
 const LANG_LABEL = { vi: 'VI', en: 'EN', multi: 'Đa ngữ' } as const
 const SPEAKING: Record<string, string> = { vi: 'Tiếng Việt', en: 'English', zh: '中文', fr: 'Français' }
 
-// The app's default font has no Chinese glyphs (zh captions rendered as blank space): use the
-// iOS system CJK font for any text containing Han characters.
+// The iOS simulator runtime ships no Chinese font (zh captions rendered blank / as tofu), so the
+// screen bundles Noto Sans SC (SIL Open Font License) for any text containing Han characters.
 const HAN = /[\u4e00-\u9fff]/
-const cjk = (text?: string | null) => (text && HAN.test(text) ? { fontFamily: 'PingFang SC' } : null)
+const cjk = (text?: string | null) => (text && HAN.test(text) ? { fontFamily: 'NotoSansSC' } : null)
 
 type Credit = { tour: string; stop: string; author: string; license: string }
 
@@ -58,6 +59,7 @@ function Wave({ active }: { active: boolean }) {
 export default function HueGuideScreen() {
   const params = useLocalSearchParams<{ tour?: string; lang?: string; room?: string; listen?: string }>()
   const insets = useSafeAreaInsets()
+  useFonts({ NotoSansSC: require('../../assets/fonts/NotoSansSC-Regular.otf') })
   const [tour, setTour] = useState<TourId>(params.tour === 'lang_khai_dinh' ? 'lang_khai_dinh' : 'lang_tu_duc')
   const [lang, setLang] = useState<NarrationLang>(
     params.lang === 'en' || params.lang === 'multi' ? params.lang : 'vi',
