@@ -170,6 +170,16 @@ _FR_WORDS = {"le", "la", "les", "est", "pourquoi", "quel", "quelle", "excusez", 
              "comment", "où", "qui", "que", "il", "elle", "à", "du", "monté", "trône"}
 
 
+_DONE = re.compile(
+    r"no (more )?questions|nothing else|that's all|không còn câu hỏi|không có câu hỏi|hết câu hỏi|"
+    r"không ạ|plus de questions?|pas de questions?|没有(其他|别的)?问题|没有了", re.IGNORECASE)
+
+
+def no_more_questions(text: str) -> bool:
+    """The visitor says they have no (more) questions, without asking a new one."""
+    return bool(_DONE.search(text)) and not text.rstrip().endswith(("?", "？"))
+
+
 def detect_lang(text: str) -> str:
     """vi | en | fr | zh from the question text (picks the answer voice)."""
     t = text.lower()
@@ -215,6 +225,18 @@ class Huong(Agent):
         if not question:
             return
         lang = detect_lang(question)
+        if no_more_questions(question):
+            # Back to the narration now: the model sometimes asked "any other question?" again instead
+            # of calling resume_tour, and the visitor said "no" again, round and round.
+            self.guide.set_voice(lang)
+            self.guide.awaiting_answer = time.monotonic()  # the short thanks is spoken first
+            self.guide.end_conversation()
+            log.info("no more questions [%s]: %s", lang, question)
+            turn_ctx.add_message(role="system", content=(
+                f"The visitor has no more questions. Reply in {LANG_NAMES[lang]} with ONE short, warm "
+                "sentence (you may react to what they said). Do NOT ask whether they have questions and "
+                "do not call any tool: the tour continues by itself."))
+            return
         self.guide.expect_answer(lang)
         log.info("question [%s]: %s", lang, question)
         boost = {self.engine.tour.id, self.engine.tour.id.removeprefix("lang_")}
