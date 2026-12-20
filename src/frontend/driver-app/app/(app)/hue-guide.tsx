@@ -84,6 +84,14 @@ export default function HueGuideScreen() {
   const total = st?.stops.length ?? 0
   const idx = st?.stop_index ?? 0
   const caption = g.guideLine?.text || st?.speaking || ''
+  // badge follows the caption on screen (the state's speaking_lang changes before the caption arrives)
+  const captionLang = !caption
+    ? null
+    : HAN.test(caption)
+      ? 'zh'
+      : /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(caption)
+        ? 'vi'
+        : 'en'
   const asking = g.question && Date.now() - g.question.at < 20000 ? g.question : null
 
   const switchLang = (l: NarrationLang) => {
@@ -150,11 +158,9 @@ export default function HueGuideScreen() {
               <Text style={styles.avatarText}>H</Text>
             </LinearGradient>
             <Text style={styles.guideName}>Hương</Text>
-            {st?.speaking_lang && st.lang === 'multi' ? (
+            {captionLang && st?.lang === 'multi' ? (
               <View style={styles.langBadge}>
-                <Text style={[styles.langBadgeText, cjk(SPEAKING[st.speaking_lang])]}>
-                  {SPEAKING[st.speaking_lang] ?? st.speaking_lang}
-                </Text>
+                <Text style={[styles.langBadgeText, cjk(SPEAKING[captionLang])]}>{SPEAKING[captionLang]}</Text>
               </View>
             ) : null}
             <View style={{ flex: 1 }} />
