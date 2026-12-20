@@ -30,16 +30,16 @@ WALK_TO = {
     "en": "Please walk on to {title}; I'll tell you more when we get there.",
     "zh": "请大家跟我走到{title}，到了我再接着讲。",
 }
-HERE = {"vi": "Dạ, mình đã tới {title} rồi.", "en": "Here we are at {title}.", "zh": "我们到{title}了。"}
+HERE = {"vi": "[excited] Dạ, mình đã tới {title} rồi.", "en": "[excited] Here we are at {title}.", "zh": "我们到{title}了。"}
 # End of a stop: a real guide pauses and invites questions before moving on.
 INVITE = {
-    "vi": "Quý khách có muốn hỏi gì thêm về chỗ này không ạ?",
-    "en": "Does anyone have a question about this place?",
+    "vi": "[warmly] Quý khách có muốn hỏi gì thêm về chỗ này không ạ?",
+    "en": "[warmly] Does anyone have a question about this place?",
     "zh": "大家对这里还有什么问题吗？",
 }
 ARRIVE_M = 25.0
 
-_SENT = re.compile(r"(?<=[.!?…])\s+(?=[A-ZÀ-Ỹ\"“])")
+_SENT = re.compile(r"(?<=[.!?…])\s+(?=[A-ZÀ-Ỹ\"“\[])")  # "[" = an audio cue starting the next sentence
 _ZH_SENT = re.compile(r"(?<=[。！？])")
 
 

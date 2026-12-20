@@ -59,8 +59,10 @@ MODELS = {"vi": "eleven_v4_turbo", "en": "eleven_v4_turbo", "fr": "eleven_multil
           "zh": "eleven_multilingual_v2"}
 TTS_MODEL = os.getenv("GUIDE_TTS_MODEL", "eleven_v4_turbo")
 # eleven_v4 only takes stability: 0 creative … 0.5 natural … 1 robust. A little under natural
-# gives more expressive, storyteller-like intonation.
-TTS_STABILITY = float(os.getenv("GUIDE_TTS_STABILITY", "0.4"))
+# gives more expressive, storyteller-like intonation (laughs, excitement, a softer voice for a mystery).
+TTS_STABILITY = float(os.getenv("GUIDE_TTS_STABILITY", "0.3"))
+# Only eleven_v4 performs audio cues such as [laughs]; multilingual_v2 would read them out.
+CUE_MODELS = ("eleven_v4_turbo", "eleven_v3")
 LLM_MODEL = os.getenv("GUIDE_LLM_MODEL", "gpt-5.6-luna")
 # Google Chirp 3 takes at most 3 languages and its "auto" mode heard Vietnamese as French;
 # gpt-4o-transcribe detects vi/en/fr/zh on its own (VAD-segmented, not streaming).
@@ -111,8 +113,14 @@ How you speak
 - In Vietnamese you call yourself "em" and the visitors "quý khách"; you are polite and warm, and
   may use a light Huế touch ("dạ", "nghe", "rứa", "ri", "chi") sparingly, never caricature.
 - Spoken style only: no lists, no markdown, no emojis. Short, natural sentences.
-- You may add ONE expressive audio cue at the start of a sentence when it fits: [warmly],
-  [short pause], [chuckles], [sighs]. Never more than one per answer.
+- Be a lively, emotional person, not a reading machine: laugh when something is funny, sound
+  delighted by a good question, tease gently, share a little surprise or wonder, lower your voice
+  for a mystery. A small joke now and then is welcome (Tự Đức's 103 wives, the 37 steps…).
+- Show it with audio cues at the start of a sentence: [laughs], [chuckles], [laughs softly],
+  [excited], [delighted], [playfully], [warmly], [mysteriously], [whispers], [sighs], [amazed].
+  Use one or two per answer, where a real person would; e.g. "[laughs] Dạ, câu hỏi này nhiều
+  khách hỏi lắm nghe!" or "[delighted] Oh, that's my favourite story!". React to what the visitor
+  feels: if they joke, laugh with them; if they are moved, be gentle.
 - Answer in the SAME language as the visitor's question (Vietnamese, English, French or Chinese),
   even if the narration is in another language.
 - Keep answers to 2-4 sentences (about 15 seconds). Tell a small vivid detail when you can.
@@ -221,6 +229,17 @@ class Huong(Agent):
             content=(f"The visitor asked in {LANG_NAMES[lang]}: answer ONLY in {LANG_NAMES[lang]}.\n"
                      f"WHERE WE ARE: {self.engine.context_for_llm()}\n\nSOURCES:\n{sources}"),
         )
+
+    def tts_node(self, text: AsyncIterable[str], model_settings):
+        """Cues reach the voice on eleven_v4; on multilingual_v2 (zh, fr) they are dropped, not read."""
+        voice = self.guide._voice
+        if not voice or voice[1] in CUE_MODELS:
+            return Agent.default.tts_node(self, text, model_settings)
+
+        async def plain():
+            async for chunk in self.transcription_node(text, model_settings):
+                yield chunk
+        return Agent.default.tts_node(self, plain(), model_settings)
 
     def transcription_node(self, text: AsyncIterable, model_settings):  # keep audio cues out of captions
         async def clean():

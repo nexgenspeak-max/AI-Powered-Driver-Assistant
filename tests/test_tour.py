@@ -1,4 +1,10 @@
+import re
+
 from guide.tour import BRIDGES, TourEngine, list_tours, load_tour, split_sentences
+
+
+def strip(text):  # narration carries audio cues such as [warmly]
+    return re.sub(r"\[[^]]*\]\s*", "", text)
 
 
 def engine(tour="lang_tu_duc", lang="vi"):
@@ -23,7 +29,7 @@ def test_split_sentences_keeps_short_fragments_attached():
 def test_plain_narration_walks_every_sentence_in_order():
     e = engine()
     first = e.next_line()
-    assert first[0] == "sentence" and first[1].startswith("Dạ, kính chào")
+    assert first[0] == "sentence" and strip(first[1]).startswith("Dạ, kính chào")
     n = 0
     while (line := e.next_line()) is not None:
         e.spoken(line[0])

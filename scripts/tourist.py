@@ -44,6 +44,11 @@ VISITOR_PERSONA = (
     "1-2 câu ngắn, thân thiện, có chi tiết cụ thể (trời, cảnh, món ăn, cảm xúc). Hương hỏi tiếng Anh thì "
     "trả lời tiếng Anh, hỏi tiếng Trung thì trả lời tiếng Trung. Khi Hương hỏi 'còn câu hỏi nào không' "
     "sau khi trả lời bạn, hãy hỏi thêm MỘT câu ngắn liên quan đến điều vừa nghe, bằng ngôn ngữ Hương vừa dùng. "
+    "Bạn là người vui tính, giàu cảm xúc: hay cười, hay trầm trồ, thỉnh thoảng đùa nhẹ (ví dụ về 103 bà vợ "
+    "của vua, về trời nắng Huế, về món bún bò). Thể hiện cảm xúc bằng MỘT thẻ âm thanh ở đầu câu khi hợp: "
+    "[laughs], [chuckles], [excited], [amazed], [curious], [warmly]. Mỗi câu trả lời phải khác các câu trước, "
+    "không lặp lại kiểu 'không còn câu hỏi, cảm ơn' rập khuôn: khi hết câu hỏi thì nói ngắn, kèm một cảm nhận "
+    "hay câu đùa mới. Tiếng Việt: xưng 'em', gọi Hương là 'chị' (không xưng 'con'). "
     "Không dùng emoji, không kể lể dài."
 )
 TOURIST_MODEL = os.getenv("TOURIST_TTS_MODEL", "eleven_v4_turbo")
@@ -78,7 +83,7 @@ async def tts(http: aiohttp.ClientSession, text: str, lang: str) -> np.ndarray:
     """ElevenLabs REST → int16 PCM at 48 kHz."""
     voice = TOURIST_VOICES["vi" if lang == "vi" else "other"]
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=pcm_24000"
-    body = {"text": text, "model_id": TOURIST_MODEL, "language_code": lang, "voice_settings": {"stability": 0.5}}
+    body = {"text": text, "model_id": TOURIST_MODEL, "language_code": lang, "voice_settings": {"stability": 0.35}}
     async with http.post(url, json=body, headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}) as r:
         if r.status != 200:
             raise RuntimeError(f"tourist TTS {r.status}: {(await r.text())[:200]}")
@@ -219,12 +224,15 @@ async def main() -> None:
             answer = (await r.json())["choices"][0]["message"]["content"].strip()
         history.append({"role": "assistant", "content": answer})
         # language of the ANSWER (a question like "first time in Huế?" contains Vietnamese letters)
-        from guide.agent import detect_lang  # same rule as Hương: English with Vietnamese names stays English
-        lang = detect_lang(answer)
-        pcm = await tts(http_ref[0], answer, lang)
+        from guide.agent import (
+            detect_lang,  # same rule as Hương: English with Vietnamese names stays English
+            strip_tags,
+        )
+        lang = detect_lang(strip_tags(answer))
+        pcm = await tts(http_ref[0], answer if lang in ("vi", "en") else strip_tags(answer), lang)
         await asyncio.sleep(1.0)
         print(f"  💬 [{lang}] {answer}")
-        log("smalltalk", lang=lang, guide=question, text=answer)
+        log("smalltalk", lang=lang, guide=question, text=strip_tags(answer))
         await speak(pcm)
 
     async def walk_to_next() -> None:

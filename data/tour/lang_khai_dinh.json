@@ -22,8 +22,8 @@
       },
       "segments": [
         {
-          "vi": "Dạ, kính chào quý khách đã đến với lăng vua Khải Định. Em là Hương, hướng dẫn viên của đoàn mình. Quý khách có thắc mắc chi cứ hỏi em bất cứ lúc nào, em trả lời xong rồi mình đi tiếp nghe.",
-          "en": "Welcome to the tomb of Emperor Khải Định. My name is Hương and I will be your guide. Feel free to ask me anything at any time; I will answer and then we will carry on.",
+          "vi": "[warmly] Dạ, kính chào quý khách đã đến với lăng vua Khải Định. Em là Hương, hướng dẫn viên của đoàn mình. Quý khách có thắc mắc chi cứ hỏi em bất cứ lúc nào, em trả lời xong rồi mình đi tiếp nghe.",
+          "en": "[warmly] Welcome to the tomb of Emperor Khải Định. My name is Hương and I will be your guide. Feel free to ask me anything at any time; I will answer and then we will carry on.",
           "source": "-",
           "zh": "欢迎各位来到启定皇帝陵。我叫香，是大家的导游。有任何问题请随时问我，我回答后我们再继续。",
           "multi": true
@@ -61,8 +61,8 @@
           "source": "en:lang_khai_dinh"
         },
         {
-          "vi": "Để có tiền xây lăng, sử chép rằng vua đã xin tăng thuế điền ba mươi phần trăm trên cả nước, việc này bị người đời lên án gay gắt. Tuy vậy, cũng có nhà nghiên cứu cho rằng chính quyền Pháp tăng thuế vì nhiều lý do chứ không chỉ để xây lăng.",
-          "en": "Historians record that to pay for it the emperor asked to raise the land tax by thirty percent across the country, which was harshly condemned. Some researchers argue, however, that the French administration raised taxes for many reasons, not only for the tomb.",
+          "vi": "[sighs] Để có tiền xây lăng, sử chép rằng vua đã xin tăng thuế điền ba mươi phần trăm trên cả nước, việc này bị người đời lên án gay gắt. Tuy vậy, cũng có nhà nghiên cứu cho rằng chính quyền Pháp tăng thuế vì nhiều lý do chứ không chỉ để xây lăng.",
+          "en": "[sighs] Historians record that to pay for it the emperor asked to raise the land tax by thirty percent across the country, which was harshly condemned. Some researchers argue, however, that the French administration raised taxes for many reasons, not only for the tomb.",
           "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
         }
       ],
@@ -102,13 +102,13 @@
           "source": "vi:lang_khai_dinh"
         },
         {
-          "vi": "Quý khách sẽ leo ba mươi bảy bậc đầu tiên để tới cửa chính. Hai bên thành bậc là bốn con rồng rất lớn đắp nổi, đang bò từ trên xuống.",
-          "en": "The first thirty-seven steps lead up to the main gate. Along the balustrades, four huge dragons in relief crawl down the slope.",
+          "vi": "[playfully] Quý khách sẽ leo ba mươi bảy bậc đầu tiên để tới cửa chính. Hai bên thành bậc là bốn con rồng rất lớn đắp nổi, đang bò từ trên xuống.",
+          "en": "[playfully] The first thirty-seven steps lead up to the main gate. Along the balustrades, four huge dragons in relief crawl down the slope.",
           "source": "vi:lang_khai_dinh"
         },
         {
-          "vi": "Điều đặc biệt nhất là lăng pha trộn kiến trúc Đông và Tây: trụ cổng hình tháp kiểu Ấn Độ, trụ biểu dạng tháp Phật giáo, hàng rào như những cây thánh giá, và vòm cửa theo lối Roman. Vật liệu chính lại là bê tông, sắt thép và ngói ardoise mua từ Pháp.",
-          "en": "What makes it unique is the blend of East and West: Indian-style tower gateposts, Buddhist stupa-shaped columns, a fence that looks like slender crosses and Roman-style arches. The main materials are concrete, steel and slate tiles bought from France.",
+          "vi": "[excited] Điều đặc biệt nhất là lăng pha trộn kiến trúc Đông và Tây: trụ cổng hình tháp kiểu Ấn Độ, trụ biểu dạng tháp Phật giáo, hàng rào như những cây thánh giá, và vòm cửa theo lối Roman. Vật liệu chính lại là bê tông, sắt thép và ngói ardoise mua từ Pháp.",
+          "en": "[excited] What makes it unique is the blend of East and West: Indian-style tower gateposts, Buddhist stupa-shaped columns, a fence that looks like slender crosses and Roman-style arches. The main materials are concrete, steel and slate tiles bought from France.",
           "source": "vi:lang_khai_dinh;en:lang_khai_dinh",
           "zh": "这座陵墓最特别的是东西方建筑风格的融合：印度式的塔形门柱、佛塔式的柱子、像细十字架的围栏，还有罗马式的拱门。主要材料是从法国购买的混凝土、钢铁和板岩瓦。",
           "multi": true
@@ -220,13 +220,13 @@
       },
       "segments": [
         {
-          "vi": "Lên tới tầng sân cao nhất là cung Thiên Định, công trình chính của lăng. Bên trong, toàn bộ tường và trần được trang trí bằng những mảnh sành sứ và thủy tinh màu ghép lại, mua từ Trung Hoa và Nhật Bản.",
-          "en": "At the highest terrace stands Thiên Định Palace, the heart of the tomb. Inside, every wall and ceiling is covered with mosaics of porcelain and coloured glass bought from China and Japan.",
+          "vi": "[amazed] Lên tới tầng sân cao nhất là cung Thiên Định, công trình chính của lăng. Bên trong, toàn bộ tường và trần được trang trí bằng những mảnh sành sứ và thủy tinh màu ghép lại, mua từ Trung Hoa và Nhật Bản.",
+          "en": "[amazed] At the highest terrace stands Thiên Định Palace, the heart of the tomb. Inside, every wall and ceiling is covered with mosaics of porcelain and coloured glass bought from China and Japan.",
           "source": "vi:lang_khai_dinh"
         },
         {
-          "vi": "Quý khách thử tìm xem, giữa những bộ tranh tứ quý, bát bửu, có cả những vật rất hiện đại thời đó như đồng hồ báo thức, vợt tennis hay đèn dầu hỏa, đều được ghép bằng sành sứ.",
-          "en": "See if you can spot them: among the classic motifs of the four seasons and the eight treasures there are modern objects of the time, an alarm clock, a tennis racket and an oil lamp, all made of porcelain pieces.",
+          "vi": "[chuckles] Quý khách thử tìm xem, giữa những bộ tranh tứ quý, bát bửu, có cả những vật rất hiện đại thời đó như đồng hồ báo thức, vợt tennis hay đèn dầu hỏa, đều được ghép bằng sành sứ.",
+          "en": "[chuckles] See if you can spot them: among the classic motifs of the four seasons and the eight treasures there are modern objects of the time, an alarm clock, a tennis racket and an oil lamp, all made of porcelain pieces.",
           "source": "vi:lang_khai_dinh",
           "zh": "大家可以找一找：在四季图、八宝图这些传统图案之间，还有当时非常现代的物品，比如闹钟、网球拍和煤油灯，全都是用瓷片拼成的。",
           "multi": true
@@ -291,13 +291,13 @@
           "multi": true
         },
         {
-          "vi": "Thi hài vua được đưa vào dưới pho tượng qua một đường hầm dài gần ba mươi mét, bắt đầu từ phía sau Bi đình. Phía sau ngôi mộ là hình mặt trời đang lặn, tượng trưng cho sự ra đi của nhà vua.",
-          "en": "His body was brought beneath the statue through a tunnel almost thirty metres long starting behind the Stele Pavilion. Behind the grave a setting sun symbolises the emperor's passing.",
+          "vi": "[mysteriously] Thi hài vua được đưa vào dưới pho tượng qua một đường hầm dài gần ba mươi mét, bắt đầu từ phía sau Bi đình. Phía sau ngôi mộ là hình mặt trời đang lặn, tượng trưng cho sự ra đi của nhà vua.",
+          "en": "[mysteriously] His body was brought beneath the statue through a tunnel almost thirty metres long starting behind the Stele Pavilion. Behind the grave a setting sun symbolises the emperor's passing.",
           "source": "vi:lang_khai_dinh"
         },
         {
-          "vi": "Dạ, chuyến tham quan lăng Khải Định đến đây là kết thúc. Cảm ơn quý khách đã đi cùng em, chúc quý khách những ngày thật vui ở Huế nghe.",
-          "en": "That is the end of our visit to the tomb of Khải Định. Thank you for joining me, and I wish you a wonderful stay in Huế.",
+          "vi": "[warmly] Dạ, chuyến tham quan lăng Khải Định đến đây là kết thúc. Cảm ơn quý khách đã đi cùng em, chúc quý khách những ngày thật vui ở Huế nghe.",
+          "en": "[warmly] That is the end of our visit to the tomb of Khải Định. Thank you for joining me, and I wish you a wonderful stay in Huế.",
           "source": "-",
           "zh": "我们对启定陵的参观到这里就结束了。谢谢大家，祝大家在顺化玩得愉快！",
           "multi": true
