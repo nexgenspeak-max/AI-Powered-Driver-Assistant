@@ -171,7 +171,13 @@ async def main() -> None:
     await room.local_participant.publish_track(mic, rtc.TrackPublishOptions(source=rtc.TrackSource.SOURCE_MICROPHONE))
     print(f"room {room_name} → {out}")
 
+    speak_lock = asyncio.Lock()  # one voice at a time: a small-talk reply and a scripted question never overlap
+
     async def speak(pcm: np.ndarray) -> None:
+        async with speak_lock:
+            await _speak(pcm)
+
+    async def _speak(pcm: np.ndarray) -> None:
         start = time.monotonic()
         for i in range(0, len(pcm), FRAME):
             chunk = pcm[i:i + FRAME]
