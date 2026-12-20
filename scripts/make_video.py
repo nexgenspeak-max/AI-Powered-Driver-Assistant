@@ -21,6 +21,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from guide.agent import detect_lang
+
 W, H = 1920, 1080
 FONT = "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
 VIOLET = (139, 92, 246)
@@ -32,7 +35,8 @@ def font(size: int) -> ImageFont.FreeTypeFont:
 
 
 def wrap(draw: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont, width: int) -> list[str]:
-    cjk = any("一" <= c <= "鿿" for c in text)
+    # character wrapping only for mostly-Chinese text; a few 中文 in a Vietnamese line keep word wrapping
+    cjk = sum("一" <= c <= "鿿" for c in text) > len(text) / 3
     tokens = list(text) if cjk else text.split()
     lines, cur = [], ""
     for tok in tokens:
@@ -65,9 +69,10 @@ def background(path: Path) -> None:
     d.text((x, 245), "Hướng dẫn viên AI giọng nói", font=font(34), fill=(185, 168, 245))
     d.text((x, 292), "Lăng Tự Đức · Huế", font=font(34), fill=(185, 168, 245))
     items = [
-        "Thuyết minh theo từng điểm dừng",
-        "Khách hỏi bất cứ lúc nào: dừng, trả lời, kể tiếp đúng câu bị ngắt",
-        "Trả lời bằng tiếng Việt, English, Français, 中文",
+        "Thuyết minh 3 thứ tiếng, một giọng Huế: Việt → English → 中文",
+        "Khách hỏi bất cứ lúc nào: Hương dừng lại, chuyển sang trò chuyện",
+        "Hỏi qua hỏi lại, đáp đúng ngôn ngữ khách hỏi (Việt, English, Français, 中文)",
+        "Khách hết câu hỏi: kể tiếp đúng câu bị ngắt",
         "Định vị GPS: tới điểm nào kể điểm đó",
         "Dữ liệu: 55 bài Wikipedia, bảng dữ kiện đã đối chiếu",
     ]
@@ -82,7 +87,7 @@ def background(path: Path) -> None:
     img.save(path)
 
 
-def question_card(path: Path, lang: str, text: str) -> None:
+def question_card(path: Path, lang: str, text: str, label: str = "Khách hỏi") -> None:
     img = Image.new("RGBA", (560, 400), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     lines = wrap(d, text, font(32), 500)
@@ -92,7 +97,7 @@ def question_card(path: Path, lang: str, text: str) -> None:
     d.rounded_rectangle((0, 0, 559, h), radius=28, fill=(42, 36, 56, 240))
     d.rounded_rectangle((28, 26, 28 + bw + 32, 64), radius=14, fill=VIOLET)
     d.text((44, 29), badge, font=font(24), fill="white")
-    d.text((28 + bw + 48, 29), "Khách hỏi", font=font(24), fill=(185, 168, 245))
+    d.text((28 + bw + 48, 29), label, font=font(24), fill=(185, 168, 245))
     for i, line in enumerate(lines):
         d.text((30, 86 + i * 44), line, font=font(32), fill="white")
     img.save(path)
@@ -122,11 +127,19 @@ def main() -> None:
     tl_path = take / "timeline.jsonl"
     events = [json.loads(line) for line in tl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     screen_start = float((take / "screen_start.txt").read_text().strip())
-    audio_start = os.stat(tl_path).st_birthtime
+    # audio_start.txt pins the value when the take folder has been copied (a copy resets the birthtime)
+    pinned = take / "audio_start.txt"
+    audio_start = float(pinned.read_text().strip()) if pinned.exists() else os.stat(tl_path).st_birthtime
     offset = audio_start - screen_start  # audio t=0 is this many seconds into the screen recording
-    questions = [e for e in events if e["type"] == "question"]
+    questions = [dict(e, label="Khách hỏi") for e in events if e["type"] == "question"]
+    # follow-up questions asked in conversation mode (the visitor's replies that are questions)
+    questions += [dict(e, lang=detect_lang(e["text"]), label="Khách hỏi thêm") for e in events
+                  if e["type"] == "smalltalk" and e.get("text", "").rstrip().endswith(("?", "？"))]
+    questions.sort(key=lambda e: e["t"])
     answers = [e for e in events if e["type"] == "caption" and e.get("who") == "guide" and e.get("final")]
     end_t = max(e["t"] for e in events) + 4
+    if len(sys.argv) > 2:  # quick test render: only the first N seconds
+        end_t = min(end_t, float(sys.argv[2]))
 
     tmp = Path(tempfile.mkdtemp(prefix="hue_video_"))
     background(tmp / "bg.png")
@@ -135,15 +148,19 @@ def main() -> None:
         # visible from the question until Hương's answer has been spoken (first guide caption after it + 2 s)
         after = [a["t"] for a in answers if a["t"] > q["t"] + 2]
         until = (after[0] + 2) if after else q["t"] + 15
-        question_card(tmp / f"q{i}.png", q["lang"], q["text"])
+        question_card(tmp / f"q{i}.png", q["lang"], q["text"], q["label"])
         overlays.append((tmp / f"q{i}.png", q["t"] + offset, until + offset))
 
     credits = json.loads((ROOT / "data" / "photos" / "credits.json").read_text(encoding="utf-8"))
-    tour_credits = [f"{c['title'][5:60]} — {c['author'][:45]} ({c['license']})"
+    def author(a: str) -> str:  # Commons sometimes repeats the name ("Unknown authorUnknown author")
+        half = len(a) // 2
+        return a[:half] if len(a) % 2 == 0 and a[:half] == a[half:] else a
+
+    tour_credits = [f"{c['title'][5:60]} — {author(c['author'])[:45]} ({c['license']})"
                     for c in credits if c["tour"] == "lang_tu_duc"]
     card(tmp / "intro.png", "Hương — hướng dẫn viên AI tại Huế",
          ["Demo: đoàn khách tham quan lăng vua Tự Đức",
-          "Khách hỏi bằng 4 ngôn ngữ, Hương trả lời rồi thuyết minh tiếp"])
+          "Thuyết minh 3 thứ tiếng · khách hỏi bằng 4 ngôn ngữ, Hương trò chuyện rồi kể tiếp"])
     card(tmp / "outro.png", "Nguồn tư liệu và hình ảnh",
          ["Nội dung thuyết minh và hỏi đáp: Wikipedia tiếng Việt và tiếng Anh (CC BY-SA 4.0)",
           "Ảnh: Wikimedia Commons", *tour_credits,
