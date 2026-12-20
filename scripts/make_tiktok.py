@@ -35,6 +35,9 @@ BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 VIOLET, AMBER = (139, 92, 246), (245, 166, 35)
 MAX_GAP, KEEP_GAP = 1.0, 0.5
 VOICE = "deC6NEXcbavaVWbzjgzb"  # Hương
+CRF = os.getenv("TIKTOK_CRF", "21")  # 17 for the master copy
+PRESET = os.getenv("TIKTOK_PRESET", "fast")
+ABR = os.getenv("TIKTOK_ABR", "160k")
 LEVEL = "loudnorm=I=-16:TP=-1.5:LRA=9"  # every scene at the same loudness
 TAG_RE = re.compile(r"\[[^\[\]\n]{1,30}\]\s*")
 
@@ -216,8 +219,8 @@ def scene(spec: dict, i: int, tmp: Path) -> Path:
     out = tmp / f"scene{i}.mp4"
     dur = sum(y - x for x, y in pieces)
     run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filt), "-map", f"[{last}]", "-map", "[a]",
-         "-t", f"{dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", "-ar", "48000", "-ac", "1", "-b:a", "192k", str(out)])
+         "-t", f"{dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", PRESET, "-crf", CRF, "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-ar", "48000", "-ac", "1", "-b:a", "256k", str(out)])
     print(f"  scene {i}: {spec['title'][:40]:<40} {b - a:5.1f} s -> {dur:5.1f} s")
     return out
 
@@ -303,8 +306,8 @@ def vo_scene(spec: dict, i: int, tmp: Path) -> Path:
                 "aresample=48000[a]")
     out = tmp / f"scene{i}.mp4"
     run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filt), "-map", f"[{last}]", "-map", "[a]",
-         "-t", f"{total:.2f}", "-r", "30", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt",
-         "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "1", "-b:a", "192k", str(out)])
+         "-t", f"{total:.2f}", "-r", "30", "-c:v", "libx264", "-preset", PRESET, "-crf", CRF, "-pix_fmt",
+         "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "1", "-b:a", "256k", str(out)])
     print(f"  vo    {i}: {spec['title'][:40]:<40} {total:5.1f} s")
     return out
 
@@ -328,14 +331,14 @@ def main() -> None:
     if spec.get("outro"):
         card_png(tmp / "outro.png", spec["outro"]["title"], spec["outro"]["lines"])
         clips.append(still(tmp / "outro.png", spec["outro"].get("seconds", 5), tmp / "outro.mp4"))
-    out = ROOT / spec.get("out", "recordings/hue_guide_tiktok.mp4")
+    out = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else ROOT / spec.get("out", "recordings/hue_guide_tiktok.mp4")
     ins = [x for c in clips for x in ("-i", str(c))]
     streams = "".join(f"[{k}:v][{k}:a]" for k in range(len(clips)))
     run(["ffmpeg", "-y", *ins, "-filter_complex",
          (f"{streams}concat=n={len(clips)}:v=1:a=1[v][a0];[a0]alimiter=limit=0.89,"
          "aresample=44100,pan=stereo|c0=c0|c1=c0[a]"),
-         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)])
+         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", PRESET, "-crf", CRF, "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", ABR, "-movflags", "+faststart", str(out)])
     dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)],
                          capture_output=True, text=True, check=True).stdout.strip()
     print(f"{out}  {float(dur) / 60:.1f} min")
