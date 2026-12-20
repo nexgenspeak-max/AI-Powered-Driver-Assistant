@@ -8,7 +8,7 @@
         "Em dẫn quý khách thăm lăng tẩm, kể chuyện lịch sử, và trả lời mọi câu hỏi bằng chính ngôn ngữ của quý khách."
       ],
       "frame": {
-        "take": "recordings/take16vi",
+        "take": "recordings/take17vi",
         "t": 12
       },
       "tag": "CZEN",
@@ -39,7 +39,7 @@
         "Đang nghe mà muốn hỏi? Quý khách cứ hỏi ngay. Em dừng lại, trả lời, hỏi lại, hết câu hỏi thì em kể tiếp đúng câu đang dở."
       ],
       "frame": {
-        "take": "recordings/take16vi",
+        "take": "recordings/take17vi",
         "t": 4
       },
       "tag": "CHẾ ĐỘ 1",
@@ -47,9 +47,9 @@
       "subtitle": "và trò chuyện bất cứ lúc nào"
     },
     {
-      "take": "recordings/take16vi",
+      "take": "recordings/take17vi",
       "start": 0.0,
-      "end": 128.0,
+      "end": 139.5,
       "tag": "CHẾ ĐỘ 1 · TRÒ CHUYỆN",
       "title": "Khách hỏi, Hương dừng lại trả lời",
       "subtitle": "Hỏi qua hỏi lại, rồi kể tiếp đúng chỗ"
@@ -59,17 +59,17 @@
         "Với đoàn khách quốc tế, em kể mỗi đoạn bằng tiếng Việt, rồi tiếng Anh, rồi tiếng Trung, vẫn một giọng Huế."
       ],
       "frame": {
-        "take": "recordings/take13vi",
-        "t": 180
+        "take": "recordings/take18multi",
+        "t": 195
       },
       "tag": "CHẾ ĐỘ 2",
       "title": "Thuyết minh đa ngôn ngữ",
       "subtitle": ""
     },
     {
-      "take": "recordings/take13vi",
-      "start": 151.0,
-      "end": 207.5,
+      "take": "recordings/take18multi",
+      "start": 168.0,
+      "end": 222.0,
       "tag": "CHẾ ĐỘ 2",
       "title": "Thuyết minh đa ngôn ngữ",
       "subtitle": "Việt → English → 中文"
@@ -79,25 +79,33 @@
         "[playfully] Khách hỏi tiếng nào, em đáp tiếng đó. Tiếng Anh, tiếng Pháp hay tiếng Trung đều được hết."
       ],
       "frame": {
-        "take": "recordings/take13multi",
-        "t": 330
+        "take": "recordings/take18multi",
+        "t": 430
       },
       "tag": "HỎI ĐÁP",
       "title": "Hỏi tiếng nào, đáp tiếng đó",
       "subtitle": ""
     },
     {
-      "take": "recordings/take13multi",
-      "start": 289.5,
-      "end": 336.0,
+      "take": "recordings/take18multi",
+      "start": 381.5,
+      "end": 427.5,
       "tag": "HỎI ĐÁP",
       "title": "Hỏi tiếng Anh, đáp tiếng Anh",
       "subtitle": "English"
     },
     {
-      "take": "recordings/take13multi",
-      "start": 834.0,
-      "end": 877.0,
+      "take": "recordings/take18multi",
+      "start": 599.0,
+      "end": 630.5,
+      "tag": "HỎI ĐÁP",
+      "title": "Hỏi tiếng Pháp, đáp tiếng Pháp",
+      "subtitle": "Français"
+    },
+    {
+      "take": "recordings/take18multi",
+      "start": 916.5,
+      "end": 959.0,
       "tag": "HỎI ĐÁP",
       "title": "Hỏi tiếng Trung, đáp tiếng Trung",
       "subtitle": "中文"
@@ -107,8 +115,8 @@
         "Em còn biết quý khách đang đứng ở đâu. Bản đồ vệ tinh ba chiều theo đúng lối đi trong lăng, tới điểm nào em kể điểm đó."
       ],
       "frame": {
-        "take": "recordings/take16vi",
-        "t": 205
+        "take": "recordings/take18multi",
+        "t": 255
       },
       "tag": "ĐỊNH VỊ GPS",
       "title": "Đi tới đâu, kể tới đó",
@@ -119,20 +127,20 @@
         "[laughs] Và em cũng biết đùa nữa đó!"
       ],
       "frame": {
-        "take": "recordings/take13multi",
-        "t": 250
+        "take": "recordings/take18multi",
+        "t": 580
       },
       "tag": "VUI VẺ",
       "title": "Trò chuyện như người thật",
       "subtitle": ""
     },
     {
-      "take": "recordings/take13multi",
-      "start": 233.0,
-      "end": 275.0,
+      "take": "recordings/take18multi",
+      "start": 562.0,
+      "end": 598.5,
       "tag": "VUI VẺ",
       "title": "Biết đùa, biết cười",
-      "subtitle": "Khách đùa chuyện bún bò, Hương đùa lại"
+      "subtitle": "Khách nhắc bún bò Huế, Hương đùa lại"
     },
     {
       "vo": [
