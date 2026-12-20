@@ -216,7 +216,7 @@ async def main() -> None:
         lng0, lat0 = prev
         print(f"  🚶 walking to stop {idx + 1}")
         log("walk", to=idx)
-        steps = 14
+        steps = 22  # ~22 s walk: room for small talk, the visitor's answer and Hương's reaction
         for k in range(1, steps + 1):
             f = k / steps
             lat, lng = lat0 + (lat1 - lat0) * f, lng0 + (lng1 - lng0) * f
