@@ -72,8 +72,10 @@ ANSWER_TIMEOUT = 25.0
 SMALL_TALK_WAIT = 12.0  # seconds after Hương's small-talk question (incl. the question itself)  # give up waiting for an answer that never comes
 
 GAP_SENTENCE = 0.35   # breath between narration sentences
+GAP_SEGMENT = 1.5     # pause between narration segments (and between the languages of one segment)
 GAP_STOP = 1.2        # walking to the next stop
-GAP_AFTER_TALK = 1.4  # quiet needed after a question/answer before narration resumes
+GAP_INVITE = 6.0      # after "any questions?": wait for a visitor before moving on
+GAP_AFTER_TALK = 5.0  # after an answer, leave room for a follow-up question before narration resumes
 
 # Small talk while the group walks between stops (one per leg, never repeated).
 SMALL_TALK = {
@@ -397,9 +399,17 @@ class TourGuide:
                 log.info("narration cut off: %s", text[:60])
                 gap = 0
             else:
-                stop_before = self.engine.stop_idx
+                stop_before, lang_before = self.engine.stop_idx, self.engine.next_lang
                 self.engine.spoken(kind)
-                gap = GAP_STOP if self.engine.stop_idx != stop_before else GAP_SENTENCE
+                nxt = self.engine.current_line()
+                if kind == "invite":
+                    gap = GAP_INVITE
+                elif self.engine.stop_idx != stop_before:
+                    gap = GAP_STOP
+                elif kind == "sentence" and nxt and nxt[0] != lang_before:
+                    gap = GAP_SEGMENT  # switching language (vi → en → zh) or to the next segment
+                else:
+                    gap = GAP_SENTENCE
                 if kind == "walk" and self.engine.waiting_arrival and not self.engine.queue:
                     await self._small_talk()
 

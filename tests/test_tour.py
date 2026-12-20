@@ -32,8 +32,8 @@ def test_plain_narration_walks_every_sentence_in_order():
     assert e.finished
     sentences = sum(len(s.sentences("vi")) for s in e.tour.stops)
     assert len(e.history) == sentences
-    # one stop announcement between consecutive stops
-    assert n == sentences + len(e.tour.stops) - 1
+    # between consecutive stops: "any questions?" then the next-stop announcement
+    assert n == sentences + 2 * (len(e.tour.stops) - 1)
 
 
 def test_interrupted_sentence_is_repeated_after_a_bridge():
@@ -179,3 +179,17 @@ def test_multi_mode_announcements_and_bridge_follow_the_line_language():
 def test_zh_sentence_split():
     assert split_sentences("欢迎各位。我叫香，是导游。", "zh") == ["欢迎各位。我叫香，是导游。"]
     assert len(split_sentences("这座陵墓建于一八六四年。皇帝驾崩后，这里改称谦陵。", "zh")) == 2
+
+
+def test_invitation_to_ask_before_moving_on():
+    e = engine()
+    while e.stop_idx == 0:
+        e.spoken(e.next_line()[0])
+    kind, text = e.next_line()
+    assert kind == "invite" and "hỏi" in text
+    e.spoken("invite")
+    assert e.next_line()[0] == "stop"
+    m = engine(lang="multi")
+    while m.stop_idx == 0:
+        m.spoken(m.next_line()[0])
+    assert m.next_line()[0] == "invite" and m.next_lang == "en"

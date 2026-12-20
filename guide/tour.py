@@ -31,6 +31,12 @@ WALK_TO = {
     "zh": "请大家跟我走到{title}，到了我再接着讲。",
 }
 HERE = {"vi": "Dạ, mình đã tới {title} rồi.", "en": "Here we are at {title}.", "zh": "我们到{title}了。"}
+# End of a stop: a real guide pauses and invites questions before moving on.
+INVITE = {
+    "vi": "Quý khách có muốn hỏi gì thêm về chỗ này không ạ?",
+    "en": "Does anyone have a question about this place?",
+    "zh": "大家对这里还有什么问题吗？",
+}
 ARRIVE_M = 25.0
 
 _SENT = re.compile(r"(?<=[.!?…])\s+(?=[A-ZÀ-Ỹ\"“])")
@@ -193,7 +199,7 @@ class TourEngine:
         """The line returned by next_line() was played to the end."""
         if kind == "bridge":
             self.interrupted = False
-        elif kind in ("stop", "walk", "here"):
+        elif kind in ("stop", "walk", "here", "invite"):
             if self.queue:
                 self.queue.pop(0)
         elif kind == "sentence":
@@ -211,6 +217,9 @@ class TourEngine:
                         self._announce("walk", WALK_TO)
                     else:
                         self._announce("stop", STOP_INTRO)
+                    # one invitation (English for a mixed group), then the walk/next-stop lines
+                    lg = "en" if self.lang == "multi" else self.lang
+                    self.queue.insert(0, ("invite", lg, INVITE[lg]))
 
     def cut_off(self, kind: str) -> None:
         """The visitor started talking over the line: answer first, then resume at that line."""
