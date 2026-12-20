@@ -141,3 +141,39 @@ def test_every_stop_has_coordinates():
     for tid in ("lang_tu_duc", "lang_khai_dinh"):
         for st in load_tour(tid).stops:
             assert st.lat and st.lng and 16.3 < st.lat < 16.5 and 107.5 < st.lng < 107.7
+
+
+def test_multi_mode_tells_each_segment_in_vi_then_en_then_zh():
+    e = engine(lang="multi")
+    langs = []
+    while e.stop_idx == 0 and (line := e.next_line()) is not None:
+        if line[0] == "sentence":
+            langs.append(e.next_lang)
+        e.spoken(line[0])
+    # first stop: the welcome segment and the location segment, each vi → en → zh
+    assert langs[0] == "vi" and "zh" in langs
+    order = [lg for i, lg in enumerate(langs) if i == 0 or langs[i - 1] != lg]
+    assert order == ["vi", "en", "zh", "vi", "en", "zh"]
+
+
+def test_multi_mode_announcements_and_bridge_follow_the_line_language():
+    e = engine(lang="multi")
+    for st in e.tour.stops:
+        assert any(seg.get("multi") for seg in st.segments)
+    # jump to the zh part of the first segment and cut it off
+    while e.next_line()[0] == "sentence" and e.next_lang != "zh":
+        e.spoken("sentence")
+    e.cut_off("sentence")
+    kind, text = e.next_line()
+    assert kind == "bridge" and e.next_lang == "zh" and text == "好，我们继续。"
+    e.skip_stop()
+    kinds = []
+    while (line := e.next_line()) and line[0] == "stop":
+        kinds.append(e.next_lang)
+        e.spoken("stop")
+    assert kinds == ["vi", "en", "zh"]
+
+
+def test_zh_sentence_split():
+    assert split_sentences("欢迎各位。我叫香，是导游。", "zh") == ["欢迎各位。我叫香，是导游。"]
+    assert len(split_sentences("这座陵墓建于一八六四年。皇帝驾崩后，这里改称谦陵。", "zh")) == 2

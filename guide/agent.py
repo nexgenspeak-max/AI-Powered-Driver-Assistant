@@ -49,16 +49,13 @@ STATE_TOPIC = "tour_state"
 CMD_TOPIC = "tour_cmd"
 LOCATION_TOPIC = "visitor_location"  # {"lat", "lng"} from the app (GPS mode)
 
-# One voice per language, switched per utterance: the Huế voice for Vietnamese, a native female
-# voice for English/French and for Mandarin. ElevenLabs multilingual voices can speak every language,
-# so any language without its own voice falls back to the English one.
-_VOICE_EN = os.getenv("GUIDE_VOICE_EN", "EXAVITQu4vr4xnSDxMaL")  # ElevenLabs premade "Sarah"
-VOICES = {
-    "vi": os.getenv("GUIDE_VOICE_VI", "deC6NEXcbavaVWbzjgzb"),
-    "en": _VOICE_EN,
-    "fr": os.getenv("GUIDE_VOICE_FR", _VOICE_EN),
-    "zh": os.getenv("GUIDE_VOICE_ZH", _VOICE_EN),
-}
+# One Huế voice for every language (one guide who speaks three languages). The model is switched per
+# line: eleven_v4_turbo is the most expressive for Vietnamese and English; for Mandarin (and French)
+# the same voice on eleven_multilingual_v2 is clearly Mandarin, while on v4 it was heard as Cantonese.
+GUIDE_VOICE = os.getenv("GUIDE_VOICE_VI", "deC6NEXcbavaVWbzjgzb")
+VOICES = {lg: os.getenv(f"GUIDE_VOICE_{lg.upper()}", GUIDE_VOICE) for lg in ("vi", "en", "fr", "zh")}
+MODELS = {"vi": "eleven_v4_turbo", "en": "eleven_v4_turbo", "fr": "eleven_multilingual_v2",
+          "zh": "eleven_multilingual_v2"}
 TTS_MODEL = os.getenv("GUIDE_TTS_MODEL", "eleven_v4_turbo")
 # eleven_v4 only takes stability: 0 creative … 0.5 natural … 1 robust. A little under natural
 # gives more expressive, storyteller-like intonation.
@@ -267,10 +264,11 @@ class Huong(Agent):
         """Switch the language of the narration (answers always follow the visitor's language).
 
         Args:
-            language: "vi" for Vietnamese or "en" for English.
+            language: "vi" Vietnamese, "en" English, or "multi" for Vietnamese then English then Chinese.
         """
-        ok = self.engine.set_lang(language.lower()[:2])
-        return "Narration language switched." if ok else "Narration is only available in Vietnamese or English."
+        lang = language.lower()
+        ok = self.engine.set_lang("multi" if lang.startswith("mu") else lang[:2])
+        return "Narration mode switched." if ok else "Narration modes: vi, en, multi."
 
     @function_tool
     async def switch_tour(self, context: RunContext, tour: str) -> str:
@@ -297,7 +295,7 @@ class TourGuide:
         self.last_talk = 0.0           # last time a visitor spoke or Hương answered
         self.awaiting_answer = 0.0     # monotonic time a question was handed to the LLM, 0 = none
         self.small_talk_i = 0
-        self._voice = ""
+        self._voice: tuple = ()
         self._wake = asyncio.Event()
 
         session.on("user_state_changed", self._on_state)
@@ -314,10 +312,11 @@ class TourGuide:
         self.set_voice(lang)
 
     def set_voice(self, lang: str) -> None:
-        vid = VOICES.get(lang, VOICES["en"])
-        if vid != self._voice:
-            self.session.tts.update_options(voice_id=vid)
-            self._voice = vid
+        """Voice, model and language for the next utterance (switched only when they change)."""
+        key = (VOICES.get(lang, GUIDE_VOICE), MODELS.get(lang, "eleven_v4_turbo"), lang)
+        if key != self._voice:
+            self.session.tts.update_options(voice_id=key[0], model=key[1], language=lang)
+            self._voice = key
 
     def _on_state(self, ev) -> None:
         new, old = getattr(ev, "new_state", None), getattr(ev, "old_state", None)
@@ -375,8 +374,8 @@ class TourGuide:
                 await self._wake.wait()
                 continue
             kind, text = line
-            self.set_voice(self.engine.lang)
-            await self.publish(speaking=strip_tags(text))
+            self.set_voice(self.engine.next_lang)
+            await self.publish(speaking=strip_tags(text), speaking_lang=self.engine.next_lang)
             handle = self.session.say(text, allow_interruptions=True, add_to_chat_ctx=False)
             await handle.wait_for_playout()
             if handle.interrupted:
@@ -393,22 +392,23 @@ class TourGuide:
 
     async def _small_talk(self) -> None:
         """Ask one friendly question while the group walks (the visitor's answer is a normal turn)."""
-        topics = SMALL_TALK.get(self.engine.lang, SMALL_TALK["vi"])
+        talk_lang = "en" if self.engine.lang == "multi" else self.engine.lang  # mixed group: English
+        topics = SMALL_TALK.get(talk_lang, SMALL_TALK["vi"])
         topic = topics[self.small_talk_i % len(topics)]
         self.small_talk_i += 1
         await asyncio.sleep(1.5)
         if not self.engine.waiting_arrival or not self._quiet():
             return
-        lang = LANG_NAMES.get(self.engine.lang, "Vietnamese")
-        self.set_voice(self.engine.lang)
+        lang = LANG_NAMES.get(talk_lang, "Vietnamese")
+        self.set_voice(talk_lang)
         self.session.generate_reply(instructions=(
-            f"The group is walking to {self.engine.stop.title[self.engine.lang]}. Make light, warm small "
+            f"The group is walking to {self.engine.stop.name(talk_lang)}. Make light, warm small "
             f"talk in {lang}: ask the visitors {topic}. One or two short spoken sentences; the LAST sentence is "
             "the question, then stop and wait for their answer. No history now."))
 
     # -------------------------------------------------------------- client channel
-    async def publish(self, speaking: str | None = None) -> None:
-        st = self.engine.state() | {"speaking": speaking, "paused": self.paused}
+    async def publish(self, speaking: str | None = None, speaking_lang: str | None = None) -> None:
+        st = self.engine.state() | {"speaking": speaking, "speaking_lang": speaking_lang, "paused": self.paused}
         try:
             await self.ctx.room.local_participant.publish_data(json.dumps(st, ensure_ascii=False), topic=STATE_TOPIC)
         except Exception:
@@ -467,7 +467,7 @@ def build_session(vad) -> AgentSession:
         # No prompt: a Vietnamese prompt made gpt-4o-transcribe translate English questions into Vietnamese.
         stt=openai.STT(model=STT_MODEL, detect_language=True),
         llm=openai.LLM(model=LLM_MODEL),
-        tts=elevenlabs.TTS(model=TTS_MODEL, voice_id=VOICES["vi"], api_key=os.environ["ELEVENLABS_API_KEY"],
+        tts=elevenlabs.TTS(model=TTS_MODEL, voice_id=GUIDE_VOICE, api_key=os.environ["ELEVENLABS_API_KEY"],
                            voice_settings=elevenlabs.VoiceSettings(stability=TTS_STABILITY,
                                                                    similarity_boost=None)),  # type: ignore[arg-type]
         turn_handling={
@@ -492,7 +492,7 @@ async def entrypoint(ctx: JobContext) -> None:
     except ValueError:
         pass
     tour_id = meta.get("tour") if meta.get("tour") in list_tours() else "lang_tu_duc"
-    lang = meta.get("lang") if meta.get("lang") in ("vi", "en") else "vi"
+    lang = meta.get("lang") if meta.get("lang") in ("vi", "en", "multi") else "vi"
     listen = str(meta.get("listen") or "")  # e.g. "tourist" when the AI tourist asks the questions
 
     session = build_session(ctx.proc.userdata["vad"])

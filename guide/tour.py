@@ -1,10 +1,14 @@
 """TourEngine: where the guide is in the narration, and how to resume after a question.
 
 Pure logic (no LiveKit), so the interrupt-and-resume rules are unit-tested:
-- the narration is spoken one sentence at a time;
-- a sentence that was cut off by the visitor is NOT counted as heard: after the answer the guide
-  says a short bridge and repeats that sentence;
-- the visitor can skip, jump to a stop, switch tour or narration language at any time.
+- the narration is spoken one line (sentence) at a time; every line carries its language;
+- narration mode "vi" or "en" tells every segment in that language; mode "multi" tells the
+  segments flagged `multi` in Vietnamese, then English, then Chinese (an international group);
+- a line cut off by the visitor is NOT counted as heard: after the answer the guide says a short
+  bridge and repeats that line;
+- GPS mode: after a stop the guide invites the group to walk on and waits until the visitor is
+  within ARRIVE_M of the next stop;
+- the visitor can skip, jump to a stop, switch tour or narration mode at any time.
 """
 from __future__ import annotations
 
@@ -16,43 +20,40 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 TOUR_DIR = Path(__file__).resolve().parent.parent / "data" / "tour"
-LANGS = ("vi", "en")
+MODES = ("vi", "en", "multi")
+MULTI = ("vi", "en", "zh")
 
-BRIDGES = {
-    "vi": "Dạ, mình tiếp tục nghe.",
-    "en": "Alright, let's continue.",
-}
-STOP_INTRO = {
-    "vi": "Mình đi tiếp tới {title} nghe.",
-    "en": "Let's move on to {title}.",
-}
-
-# GPS mode (the app sends the visitor's position): after a stop the guide invites the group to walk
-# on and waits; the next stop starts when the visitor is within ARRIVE_M of it.
+BRIDGES = {"vi": "Dạ, mình tiếp tục nghe.", "en": "Alright, let's continue.", "zh": "好，我们继续。"}
+STOP_INTRO = {"vi": "Mình đi tiếp tới {title} nghe.", "en": "Let's move on to {title}.", "zh": "我们接着去{title}。"}
 WALK_TO = {
     "vi": "Mời quý khách đi tiếp tới {title}, tới nơi em kể tiếp nghe.",
     "en": "Please walk on to {title}; I'll tell you more when we get there.",
+    "zh": "请大家跟我走到{title}，到了我再接着讲。",
 }
-HERE = {
-    "vi": "Dạ, mình đã tới {title} rồi.",
-    "en": "Here we are at {title}.",
-}
+HERE = {"vi": "Dạ, mình đã tới {title} rồi.", "en": "Here we are at {title}.", "zh": "我们到{title}了。"}
 ARRIVE_M = 25.0
 
 _SENT = re.compile(r"(?<=[.!?…])\s+(?=[A-ZÀ-Ỹ\"“])")
+_ZH_SENT = re.compile(r"(?<=[。！？])")
 
 
-def split_sentences(text: str) -> list[str]:
-    """Split narration into sentences; short fragments stay attached to the previous one."""
-    parts = [p.strip() for p in _SENT.split(text.strip()) if p.strip()]
+def split_sentences(text: str, lang: str = "vi") -> list[str]:
+    """Split narration into sentences; short fragments stay attached to a neighbour."""
+    if lang == "zh":
+        parts = [p.strip() for p in _ZH_SENT.split(text.strip()) if p.strip()]
+        min_len = 6
+    else:
+        parts = [p.strip() for p in _SENT.split(text.strip()) if p.strip()]
+        min_len = 12
     out: list[str] = []
     carry = ""  # a short leading fragment ("Dạ.") is said together with the next sentence
+    joiner = "" if lang == "zh" else " "
     for p in parts:
-        p = f"{carry} {p}".strip() if carry else p
+        p = f"{carry}{joiner}{p}".strip() if carry else p
         carry = ""
-        if len(p) < 12:
+        if len(p) < min_len:
             if out:
-                out[-1] = f"{out[-1]} {p}"
+                out[-1] = f"{out[-1]} {p}" if lang != "zh" else out[-1] + p
             else:
                 carry = p
         else:
@@ -72,12 +73,24 @@ def _fold(s: str) -> str:
 class Stop:
     id: str
     title: dict[str, str]
-    segments: list[dict[str, str]]
+    segments: list[dict]
     lat: float | None = None
     lng: float | None = None
+    path_from_prev: list[list[float]] | None = None  # walking route from the previous stop, [lng, lat]
+
+    def lines(self, mode: str) -> list[tuple[str, str]]:
+        """(lang, sentence) in speaking order for a narration mode."""
+        if mode == "multi":
+            segs = [s for s in self.segments if s.get("multi")] or self.segments[:1]
+            return [(lang, t) for seg in segs for lang in MULTI if seg.get(lang)
+                    for t in split_sentences(seg[lang], lang)]
+        return [(mode, t) for seg in self.segments for t in split_sentences(seg[mode], mode)]
 
     def sentences(self, lang: str) -> list[str]:
-        return [s for seg in self.segments for s in split_sentences(seg[lang])]
+        return [t for _, t in self.lines(lang)]
+
+    def name(self, lang: str) -> str:
+        return self.title.get(lang) or self.title["vi"]
 
 
 @dataclass
@@ -90,8 +103,13 @@ class Tour:
 
 def load_tour(tour_id: str, tour_dir: Path = TOUR_DIR) -> Tour:
     d = json.loads((tour_dir / f"{tour_id}.json").read_text(encoding="utf-8"))
-    stops = [Stop(s["id"], s["title"], s["segments"], s.get("lat"), s.get("lng")) for s in d["stops"]]
+    stops = [Stop(s["id"], s["title"], s["segments"], s.get("lat"), s.get("lng"), s.get("path_from_prev"))
+             for s in d["stops"]]
     return Tour(d["id"], d["title"], stops, d.get("facts", []))
+
+
+def list_tours(tour_dir: Path = TOUR_DIR) -> list[str]:
+    return sorted(p.stem for p in tour_dir.glob("*.json"))
 
 
 def distance_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -102,29 +120,24 @@ def distance_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
-def list_tours(tour_dir: Path = TOUR_DIR) -> list[str]:
-    return sorted(p.stem for p in tour_dir.glob("*.json"))
-
-
 @dataclass
 class TourEngine:
     tour: Tour
-    lang: str = "vi"
+    lang: str = "vi"  # narration mode: vi | en | multi
     stop_idx: int = 0
     sent_idx: int = 0
-    # set when a sentence was cut off; the next line spoken is the bridge, then that sentence again
+    # set when a line was cut off; the next line spoken is the bridge, then that line again
     interrupted: bool = False
-    # set by skip/go_to: the next line spoken announces the new stop
-    announce_stop: bool = False
+    # one-shot announcements still to say, in order: (kind, lang, text)
+    queue: list[tuple[str, str, str]] = field(default_factory=list)
     history: list[str] = field(default_factory=list)
     # GPS mode: on once the first position arrives
     gps: bool = False
     waiting_arrival: bool = False   # finished a stop, invited to walk on, waiting to arrive
-    walk_said: bool = False
-    arrived_here: bool = False      # next line announces "we are at …" (GPS arrival)
-    pending_stop: int | None = None  # arrived somewhere else mid-narration: jump after this sentence
+    pending_stop: int | None = None  # arrived somewhere else mid-narration: jump after this line
     visited: set[int] = field(default_factory=set)
     position: tuple[float, float] | None = None
+    next_lang: str = "vi"           # language of the line last returned by next_line()
 
     # ---------------------------------------------------------------- reading
     @property
@@ -135,56 +148,75 @@ class TourEngine:
     def finished(self) -> bool:
         return self.stop_idx >= len(self.tour.stops)
 
+    @property
+    def langs(self) -> tuple[str, ...]:
+        return MULTI if self.lang == "multi" else (self.lang,)
+
+    def _lines(self) -> list[tuple[str, str]]:
+        return [] if self.finished else self.stop.lines(self.lang)
+
+    def current_line(self) -> tuple[str, str] | None:
+        lines = self._lines()
+        return lines[self.sent_idx] if self.sent_idx < len(lines) else None
+
     def current_sentence(self) -> str | None:
-        if self.finished:
-            return None
-        sents = self.stop.sentences(self.lang)
-        return sents[self.sent_idx] if self.sent_idx < len(sents) else None
+        line = self.current_line()
+        return line[1] if line else None
+
+    def _announce(self, kind: str, templates: dict[str, str]) -> None:
+        self.queue = [(kind, lg, templates[lg].format(title=self.stop.name(lg))) for lg in self.langs]
 
     def next_line(self) -> tuple[str, str] | None:
-        """(kind, text) of what to say next: 'bridge' | 'stop' | 'sentence', or None when done.
-
-        Bridges and stop announcements are one-shot; call `spoken(kind)` after each finishes.
+        """(kind, text) of what to say next — 'bridge' | 'stop' | 'walk' | 'here' | 'sentence' —
+        or None when there is nothing to say (tour done, or walking to the next stop).
+        `next_lang` holds the language of the returned line. Call `spoken(kind)` when it finished.
         """
         if self.finished:
             return None
         if self.interrupted:
-            return "bridge", BRIDGES[self.lang]
+            cur = self.current_line()
+            self.next_lang = cur[0] if cur else self.langs[0]
+            return "bridge", BRIDGES[self.next_lang]
+        if self.queue:
+            kind, self.next_lang, text = self.queue[0]
+            return kind, text
         if self.waiting_arrival:
-            if not self.walk_said:
-                return "walk", WALK_TO[self.lang].format(title=self.stop.title[self.lang])
             return None  # wait for on_location()
-        if self.arrived_here:
-            return "here", HERE[self.lang].format(title=self.stop.title[self.lang])
-        if self.announce_stop:
-            return "stop", STOP_INTRO[self.lang].format(title=self.stop.title[self.lang])
-        s = self.current_sentence()
-        return ("sentence", s) if s else None
+        cur = self.current_line()
+        if not cur:
+            return None
+        self.next_lang = cur[0]
+        return "sentence", cur[1]
 
     # ---------------------------------------------------------------- events
     def spoken(self, kind: str) -> None:
         """The line returned by next_line() was played to the end."""
         if kind == "bridge":
             self.interrupted = False
-        elif kind == "stop":
-            self.announce_stop = False
-        elif kind == "walk":
-            self.walk_said = True
-        elif kind == "here":
-            self.arrived_here = False
-            self.announce_stop = False
+        elif kind in ("stop", "walk", "here"):
+            if self.queue:
+                self.queue.pop(0)
         elif kind == "sentence":
             self.history.append(self.current_sentence() or "")
             self.visited.add(self.stop_idx)
             self.sent_idx += 1
             if self.pending_stop is not None:
                 self._arrive(self.pending_stop)
-            elif self.sent_idx >= len(self.stop.sentences(self.lang)):
+            elif self.sent_idx >= len(self._lines()):
                 self.stop_idx += 1
                 self.sent_idx = 0
-                self.announce_stop = not self.finished
-                if self.gps and not self.finished:
-                    self.waiting_arrival, self.walk_said, self.announce_stop = True, False, False
+                if not self.finished:
+                    if self.gps:
+                        self.waiting_arrival = True
+                        self._announce("walk", WALK_TO)
+                    else:
+                        self._announce("stop", STOP_INTRO)
+
+    def cut_off(self, kind: str) -> None:
+        """The visitor started talking over the line: answer first, then resume at that line."""
+        if kind in ("sentence", "bridge"):
+            self.interrupted = True
+        # an interrupted announcement stays at the head of the queue and is said again
 
     # ---------------------------------------------------------------- GPS
     def nearest_stop(self, lat: float, lng: float) -> tuple[int, float] | None:
@@ -209,33 +241,26 @@ class TourEngine:
             self._arrive(idx)
             return idx
         if not self.waiting_arrival and idx != self.stop_idx and idx not in self.visited and not self.finished:
-            self.pending_stop = idx  # finish the sentence being spoken, then move
+            self.pending_stop = idx  # finish the line being spoken, then move
         return None
 
     def _arrive(self, idx: int) -> None:
         self.stop_idx, self.sent_idx = idx, 0
-        self.waiting_arrival = self.walk_said = False
+        self.waiting_arrival = False
         self.pending_stop = None
         self.interrupted = False
-        self.arrived_here, self.announce_stop = True, False
-
-    def cut_off(self, kind: str) -> None:
-        """The visitor started talking over the line: answer first, then resume at that sentence."""
-        if kind in ("sentence", "bridge"):
-            self.interrupted = True
-        # an interrupted stop announcement is simply said again (announce_stop stays True)
+        self._announce("here", HERE)
 
     # ---------------------------------------------------------------- steering (LLM tools)
     def set_lang(self, lang: str) -> bool:
-        if lang not in LANGS:
+        if lang not in MODES:
             return False
         if lang != self.lang:
-            # sentence counts differ between languages: keep the same relative position in the stop
-            old = self.stop.sentences(self.lang) if not self.finished else []
-            ratio = self.sent_idx / max(len(old), 1)
+            # line counts differ between modes: keep the same relative position in the stop
+            ratio = self.sent_idx / max(len(self._lines()), 1)
             self.lang = lang
-            if not self.finished:
-                self.sent_idx = int(ratio * len(self.stop.sentences(lang)))
+            self.sent_idx = int(ratio * len(self._lines()))
+            self.queue = [q for q in self.queue if q[1] in self.langs]
         return True
 
     def skip_stop(self) -> bool:
@@ -243,8 +268,10 @@ class TourEngine:
             return False
         self.stop_idx += 1
         self.sent_idx = 0
-        self.interrupted = False
-        self.announce_stop = not self.finished
+        self.interrupted = self.waiting_arrival = False
+        self.queue = []
+        if not self.finished:
+            self._announce("stop", STOP_INTRO)
         return True
 
     def find_stop(self, name: str) -> int | None:
@@ -263,8 +290,8 @@ class TourEngine:
         if not 0 <= idx < len(self.tour.stops):
             return False
         self.stop_idx, self.sent_idx = idx, 0
-        self.interrupted = False
-        self.announce_stop = True
+        self.interrupted = self.waiting_arrival = False
+        self._announce("stop", STOP_INTRO)
         return True
 
     def repeat_stop(self) -> None:
@@ -275,18 +302,21 @@ class TourEngine:
 
     # ---------------------------------------------------------------- for the LLM and the client
     def state(self) -> dict:
-        total = sum(len(s.sentences(self.lang)) for s in self.tour.stops)
-        done = sum(len(s.sentences(self.lang)) for s in self.tour.stops[: self.stop_idx]) + self.sent_idx
+        total = sum(len(s.lines(self.lang)) for s in self.tour.stops)
+        done = sum(len(s.lines(self.lang)) for s in self.tour.stops[: self.stop_idx]) + self.sent_idx
+        ui = "vi" if self.lang == "multi" else self.lang
         return {
             "tour_id": self.tour.id,
-            "tour": self.tour.title[self.lang],
+            "tour": self.tour.title[ui],
             "lang": self.lang,
             "stop_index": min(self.stop_idx, len(self.tour.stops) - 1),
             "stop_id": None if self.finished else self.stop.id,
-            "stop": None if self.finished else self.stop.title[self.lang],
-            "stops": [s.title[self.lang] for s in self.tour.stops],
+            "stop": None if self.finished else self.stop.name(ui),
+            "stops": [s.name(ui) for s in self.tour.stops],
             "stop_ids": [s.id for s in self.tour.stops],
             "coords": [[s.lng, s.lat] for s in self.tour.stops],
+            # walking route between consecutive stops along real paths (OpenStreetMap), legs[0] = []
+            "legs": [s.path_from_prev or [] for s in self.tour.stops],
             "visited": sorted(self.visited),
             "waiting_arrival": self.waiting_arrival,
             "gps": self.gps,

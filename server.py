@@ -27,7 +27,7 @@ async def token(request: web.Request) -> web.Response:
     tour = request.query.get("tour", "lang_tu_duc")
     lang = request.query.get("lang", "vi")
     identity = request.query.get("identity", "visitor")[:40] or "visitor"
-    if tour not in TOURS or lang not in ("vi", "en"):
+    if tour not in TOURS or lang not in ("vi", "en", "multi"):
         raise web.HTTPBadRequest(text="unknown tour or lang")
     room = request.query.get("room") or f"hue-{tour}-{secrets.token_hex(3)}"
     if not room.startswith("hue-"):

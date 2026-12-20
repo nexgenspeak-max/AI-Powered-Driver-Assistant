@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import itertools
 import json
+import math
 import os
 import time
 import wave
@@ -211,15 +213,22 @@ async def main() -> None:
         if walking[0] or idx >= len(coords) or not args.walk_sim:
             return
         walking[0] = True
-        lng1, lat1 = coords[idx]
-        prev = coords[idx - 1] if idx > 0 else coords[idx]
-        lng0, lat0 = prev
-        print(f"  🚶 walking to stop {idx + 1}")
+        legs = state.get("legs") or []
+        route = legs[idx] if idx < len(legs) and len(legs[idx]) >= 2 else [coords[max(idx - 1, 0)], coords[idx]]
+        print(f"  🚶 walking to stop {idx + 1} ({len(route)} path points)")
         log("walk", to=idx)
+        # resample the real path into ~22 evenly spaced steps (one per second)
+        seg = [math.dist(a, b) for a, b in itertools.pairwise(route)]
+        total = sum(seg) or 1e-9
         steps = 22  # ~22 s walk: room for small talk, the visitor's answer and Hương's reaction
         for k in range(1, steps + 1):
-            f = k / steps
-            lat, lng = lat0 + (lat1 - lat0) * f, lng0 + (lng1 - lng0) * f
+            target, acc, j = total * k / steps, 0.0, 0
+            while j < len(seg) - 1 and acc + seg[j] < target:
+                acc += seg[j]
+                j += 1
+            f = 0 if seg[j] == 0 else (target - acc) / seg[j]
+            lng = route[j][0] + (route[j + 1][0] - route[j][0]) * f
+            lat = route[j][1] + (route[j + 1][1] - route[j][1]) * f
             await asyncio.create_subprocess_exec("xcrun", "simctl", "location", args.walk_sim, "set",
                                                  f"{lat:.6f},{lng:.6f}")
             await asyncio.sleep(1.0)

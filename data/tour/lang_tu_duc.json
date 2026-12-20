@@ -2,7 +2,8 @@
   "id": "lang_tu_duc",
   "title": {
     "vi": "Lăng Tự Đức (Khiêm Lăng)",
-    "en": "Tomb of Emperor Tự Đức (Khiêm Lăng)"
+    "en": "Tomb of Emperor Tự Đức (Khiêm Lăng)",
+    "zh": "嗣德陵（谦陵）"
   },
   "guide": "Hương",
   "sources": [
@@ -16,18 +17,23 @@
       "id": "vu_khiem_mon",
       "title": {
         "vi": "Cổng Vụ Khiêm",
-        "en": "Vụ Khiêm Gate"
+        "en": "Vụ Khiêm Gate",
+        "zh": "务谦门"
       },
       "segments": [
         {
           "vi": "Dạ, kính chào quý khách đã đến với lăng vua Tự Đức. Em là Hương, hướng dẫn viên của đoàn mình hôm nay. Trong lúc em thuyết minh, quý khách có thắc mắc gì cứ hỏi em ngay, em sẽ trả lời rồi mình đi tiếp nghe.",
           "en": "Welcome to the tomb of Emperor Tự Đức. My name is Hương and I will be your guide today. Whenever you have a question, just ask me, I will answer and then we will continue the tour.",
-          "source": "-"
+          "source": "-",
+          "zh": "欢迎各位来到嗣德皇帝陵。我叫香，是大家今天的导游。参观过程中有任何问题，请随时问我，我回答后我们再继续。",
+          "multi": true
         },
         {
           "vi": "Lăng nằm trong một thung lũng hẹp thuộc làng Dương Xuân Thượng xưa, nay là phường Thủy Xuân, thành phố Huế. Lúc mới xây, nhà vua đặt tên là Khiêm Cung, nghĩa là cung điện của sự khiêm tốn. Sau khi vua băng hà, nơi này được đổi tên thành Khiêm Lăng.",
           "en": "The tomb lies in a narrow valley of the old village of Dương Xuân Thượng, today Thủy Xuân ward in Huế. When it was built, the emperor named it Khiêm Cung, the Palace of Modesty. After his death it was renamed Khiêm Lăng, the Tomb of Modesty.",
-          "source": "vi:lang_tu_duc"
+          "source": "vi:lang_tu_duc",
+          "zh": "陵墓位于旧时阳春上村的一处狭长山谷中，今属顺化市水春坊。修建之初，皇帝将它命名为谦宫，意思是谦逊之宫。皇帝驾崩后，这里改称谦陵。",
+          "multi": true
         },
         {
           "vi": "Quý khách để ý nghe, gần năm mươi công trình trong lăng đều mang chữ Khiêm trong tên gọi. Vòng la thành bao quanh dài hơn một nghìn tám trăm mét, có ba cửa, và mình đang đứng ở cửa chính là Vụ Khiêm môn.",
@@ -43,7 +49,8 @@
       "id": "ho_luu_khiem",
       "title": {
         "vi": "Hồ Lưu Khiêm và Xung Khiêm tạ",
-        "en": "Lưu Khiêm Lake and Xung Khiêm Pavilion"
+        "en": "Lưu Khiêm Lake and Xung Khiêm Pavilion",
+        "zh": "流谦湖与冲谦榭"
       },
       "segments": [
         {
@@ -54,7 +61,9 @@
         {
           "vi": "Bên bờ hồ là Xung Khiêm tạ, một thủy tạ nhỏ xinh. Nơi đây vua Tự Đức thường ngồi ngắm hoa, đọc sách và làm thơ cùng các phi tần. Sau mỗi chuyến dạo thuyền, thuyền vua cập vào Dũ Khiêm tạ để đi thẳng vào khu cung điện.",
           "en": "On the shore stands Xung Khiêm Pavilion. Here Emperor Tự Đức liked to admire the flowers, read and compose poetry with his concubines. After boating on the lake, the royal boat moored at Dũ Khiêm Pavilion, from where he walked straight into the palace area.",
-          "source": "vi:lang_tu_duc;en:lang_tu_duc"
+          "source": "vi:lang_tu_duc;en:lang_tu_duc",
+          "zh": "湖边是冲谦榭。嗣德皇帝常在这里赏花、读书，与妃嫔们吟诗作对。泛舟之后，御船停靠在愈谦榭，皇帝便直接走进宫殿区。",
+          "multi": true
         },
         {
           "vi": "Chính vì cảnh sắc sơn thủy hữu tình như ri mà lăng Tự Đức được xem là một trong những lăng tẩm đẹp nhất của hoàng gia nhà Nguyễn.",
@@ -64,13 +73,88 @@
       ],
       "lat": 16.432784,
       "lng": 107.566945,
-      "coord_source": "osm:Xung Khiêm Tạ"
+      "coord_source": "osm:Xung Khiêm Tạ",
+      "path_from_prev": [
+        [
+          107.566845,
+          16.431537
+        ],
+        [
+          107.566791,
+          16.431511
+        ],
+        [
+          107.566779,
+          16.431526
+        ],
+        [
+          107.566749,
+          16.431569
+        ],
+        [
+          107.566721,
+          16.431611
+        ],
+        [
+          107.566643,
+          16.431729
+        ],
+        [
+          107.566549,
+          16.431871
+        ],
+        [
+          107.566534,
+          16.431955
+        ],
+        [
+          107.566536,
+          16.431962
+        ],
+        [
+          107.566647,
+          16.432322
+        ],
+        [
+          107.566645,
+          16.432347
+        ],
+        [
+          107.566632,
+          16.432545
+        ],
+        [
+          107.56661,
+          16.432747
+        ],
+        [
+          107.56658,
+          16.432821
+        ],
+        [
+          107.566641,
+          16.432827
+        ],
+        [
+          107.566805,
+          16.432845
+        ],
+        [
+          107.566985,
+          16.432857
+        ],
+        [
+          107.566945,
+          16.432784
+        ]
+      ]
     },
     {
       "id": "chay_voi",
       "title": {
         "vi": "Khiêm Cung Môn",
-        "en": "Khiêm Cung Gate"
+        "en": "Khiêm Cung Gate",
+        "zh": "谦宫门"
       },
       "segments": [
         {
@@ -86,18 +170,75 @@
         {
           "vi": "Năm 1866, anh em Đoàn Hữu Trưng cùng những người thợ đang xây lăng nổi dậy, họ dùng chính những chiếc chày giã vôi làm vũ khí nên sử gọi là loạn Chày Vôi. Cuộc nổi dậy thất bại, nhưng sau đó nhà vua phải đổi tên công trình thành Khiêm Cung và viết bài biểu để tạ tội.",
           "en": "In 1866 the Đoàn Hữu Trưng brothers and the workers building the tomb rose up, using the pestles they pounded lime with as weapons, which is why it is called the Pestle Revolt. It failed, but afterwards the emperor renamed the site Khiêm Cung and wrote a statement asking forgiveness.",
-          "source": "vi:lang_tu_duc"
+          "source": "vi:lang_tu_duc",
+          "zh": "1866年，段有徵兄弟与修陵的工匠们起义，他们用捣石灰的杵作武器，因此史称“杵灰之乱”。起义失败了，但皇帝随后将工程改名为谦宫，并写下表文谢罪。",
+          "multi": true
         }
       ],
       "lat": 16.432524,
       "lng": 107.566266,
-      "coord_source": "osm:Khiêm Cung Môn"
+      "coord_source": "osm:Khiêm Cung Môn",
+      "path_from_prev": [
+        [
+          107.566945,
+          16.432784
+        ],
+        [
+          107.566985,
+          16.432857
+        ],
+        [
+          107.566805,
+          16.432845
+        ],
+        [
+          107.566641,
+          16.432827
+        ],
+        [
+          107.56658,
+          16.432821
+        ],
+        [
+          107.56661,
+          16.432747
+        ],
+        [
+          107.566632,
+          16.432545
+        ],
+        [
+          107.566547,
+          16.432541
+        ],
+        [
+          107.566479,
+          16.432537
+        ],
+        [
+          107.566373,
+          16.43253
+        ],
+        [
+          107.566317,
+          16.432526
+        ],
+        [
+          107.566291,
+          16.432525
+        ],
+        [
+          107.566266,
+          16.432524
+        ]
+      ]
     },
     {
       "id": "dien_hoa_khiem",
       "title": {
         "vi": "Điện Hòa Khiêm và điện Lương Khiêm",
-        "en": "Hòa Khiêm and Lương Khiêm Halls"
+        "en": "Hòa Khiêm and Lương Khiêm Halls",
+        "zh": "和谦殿与良谦殿"
       },
       "segments": [
         {
@@ -113,24 +254,59 @@
         {
           "vi": "Vua Tự Đức nổi tiếng là người con có hiếu. Suốt ba mươi sáu năm làm vua, cứ ngày chẵn ông vào chầu mẹ, ngày lẻ thì ra triều, không sai một lần nào trừ khi đi vắng hay đau ốm.",
           "en": "Tự Đức was famous for his devotion to his mother. For thirty-six years on the throne he visited her on even days and held court on odd days, without fail unless he was away or ill.",
-          "source": "vi:tu_duc"
+          "source": "vi:tu_duc",
+          "zh": "嗣德皇帝以孝顺闻名。在位三十六年间，他逢双日去向母亲请安，逢单日上朝理政，除非外出或生病，从未间断。",
+          "multi": true
         }
       ],
       "lat": 16.432497,
       "lng": 107.5659,
-      "coord_source": "osm:Điện Hòa Khiêm"
+      "coord_source": "osm:Điện Hòa Khiêm",
+      "path_from_prev": [
+        [
+          107.566266,
+          16.432524
+        ],
+        [
+          107.566291,
+          16.432525
+        ],
+        [
+          107.566214,
+          16.432522
+        ],
+        [
+          107.566187,
+          16.43252
+        ],
+        [
+          107.566146,
+          16.432516
+        ],
+        [
+          107.566012,
+          16.432509
+        ],
+        [
+          107.5659,
+          16.432497
+        ]
+      ]
     },
     {
       "id": "minh_khiem_duong",
       "title": {
         "vi": "Nhà hát Minh Khiêm đường",
-        "en": "Minh Khiêm Theatre"
+        "en": "Minh Khiêm Theatre",
+        "zh": "鸣谦堂"
       },
       "segments": [
         {
           "vi": "Bên trái điện Lương Khiêm là Minh Khiêm đường, nhà hát riêng để vua xem tuồng. Đây được xem là một trong những nhà hát cổ nhất của Việt Nam còn lại đến ngày nay.",
           "en": "To the left of Lương Khiêm Hall is Minh Khiêm Đường, the emperor's private theatre. It is considered one of the oldest surviving theatres in Vietnam.",
-          "source": "vi:lang_tu_duc"
+          "source": "vi:lang_tu_duc",
+          "zh": "良谦殿左边是鸣谦堂，是皇帝专用的戏院。它被认为是越南现存最古老的戏院之一。",
+          "multi": true
         },
         {
           "vi": "Vua Tự Đức rất ham học và yêu thơ văn, đêm nào cũng đọc sách đến khuya. Ông làm nhiều thơ chữ Hán, trong đó có bộ Ngự chế Việt sử tổng vịnh vịnh hàng trăm nhân vật lịch sử, và còn soạn cả sách chữ Nôm để dạy dân cho dễ hiểu.",
@@ -140,13 +316,76 @@
       ],
       "lat": 16.4327,
       "lng": 107.56535,
-      "coord_source": "approx"
+      "coord_source": "approx",
+      "path_from_prev": [
+        [
+          107.5659,
+          16.432497
+        ],
+        [
+          107.566012,
+          16.432509
+        ],
+        [
+          107.566002,
+          16.43264
+        ],
+        [
+          107.566001,
+          16.432679
+        ],
+        [
+          107.565998,
+          16.432722
+        ],
+        [
+          107.56597,
+          16.432755
+        ],
+        [
+          107.565899,
+          16.43275
+        ],
+        [
+          107.565892,
+          16.43275
+        ],
+        [
+          107.56589,
+          16.432765
+        ],
+        [
+          107.565866,
+          16.432763
+        ],
+        [
+          107.56586,
+          16.432822
+        ],
+        [
+          107.565543,
+          16.432799
+        ],
+        [
+          107.56555,
+          16.432723
+        ],
+        [
+          107.565478,
+          16.432719
+        ],
+        [
+          107.56535,
+          16.4327
+        ]
+      ]
     },
     {
       "id": "bi_dinh",
       "title": {
         "vi": "Bái đình và Bi đình",
-        "en": "Salutation Court and Stele Pavilion"
+        "en": "Salutation Court and Stele Pavilion",
+        "zh": "拜庭与碑亭"
       },
       "segments": [
         {
@@ -157,7 +396,9 @@
         {
           "vi": "Tiếp theo là Bi đình, bên trong có tấm bia đá Thanh nặng khoảng hai mươi tấn, khắc bài Khiêm Cung Ký do chính vua soạn năm 1871. Bài văn dài bốn nghìn chín trăm ba mươi lăm chữ, vua tự kể về cuộc đời, sự nghiệp, bệnh tật, kể cả công lẫn tội của mình trước lịch sử.",
           "en": "Next is the Stele Pavilion. Its stone stele weighs about twenty tonnes and bears the Khiêm Cung Ký, written by the emperor himself in 1871. In four thousand nine hundred and thirty-five characters he tells his own life, his reign, his illnesses, and both his merits and his faults.",
-          "source": "vi:lang_tu_duc"
+          "source": "vi:lang_tu_duc",
+          "zh": "接着是碑亭，亭内有一块重约二十吨的青石碑，刻着皇帝本人在1871年撰写的《谦宫记》。全文四千九百三十五字，皇帝亲自讲述了自己的一生、功业和病痛，也坦承了自己的功与过。",
+          "multi": true
         },
         {
           "vi": "Thường thì bia công đức do vua con viết cho vua cha. Nhưng vua Tự Đức dù có hơn một trăm bà vợ lại không có con nối dõi, có lẽ do di chứng bệnh đậu mùa, nên ông phải tự viết bia cho chính mình.",
@@ -167,13 +408,24 @@
       ],
       "lat": 16.43335,
       "lng": 107.56515,
-      "coord_source": "approx"
+      "coord_source": "approx",
+      "path_from_prev": [
+        [
+          107.56535,
+          16.4327
+        ],
+        [
+          107.56515,
+          16.43335
+        ]
+      ]
     },
     {
       "id": "buu_thanh",
       "title": {
         "vi": "Hồ Tiểu Khiêm và Bửu thành",
-        "en": "Tiểu Khiêm Pond and the Burial Enclosure"
+        "en": "Tiểu Khiêm Pond and the Burial Enclosure",
+        "zh": "小谦池与宝城"
       },
       "segments": [
         {
@@ -184,18 +436,83 @@
         {
           "vi": "Cuối cùng là Bửu thành hai lớp, bên trong là nấm mộ bằng đá Thanh. Nhưng có một điều bí ẩn: thi hài vua Tự Đức không được chôn ở đây mà ở một nơi bí mật, cho đến nay vẫn chưa ai tìm ra.",
           "en": "Finally comes the double-walled burial enclosure with a stone tomb inside. But here is the mystery: Tự Đức's body was not buried here but in a secret place that has never been found.",
-          "source": "vi:lang_tu_duc;en:lang_tu_duc"
+          "source": "vi:lang_tu_duc;en:lang_tu_duc",
+          "zh": "最后是两层宝城，里面是青石墓冢。但这里有一个谜：嗣德皇帝的遗体并没有葬在这里，而是葬在一个秘密的地方，至今没有人找到。",
+          "multi": true
         }
       ],
       "lat": 16.433181,
       "lng": 107.564586,
-      "coord_source": "osm"
+      "coord_source": "osm",
+      "path_from_prev": [
+        [
+          107.56515,
+          16.43335
+        ],
+        [
+          107.565085,
+          16.433273
+        ],
+        [
+          107.565046,
+          16.433293
+        ],
+        [
+          107.565004,
+          16.433302
+        ],
+        [
+          107.564954,
+          16.433286
+        ],
+        [
+          107.564925,
+          16.433247
+        ],
+        [
+          107.564911,
+          16.433189
+        ],
+        [
+          107.564916,
+          16.433137
+        ],
+        [
+          107.564919,
+          16.433114
+        ],
+        [
+          107.564884,
+          16.43311
+        ],
+        [
+          107.564845,
+          16.433105
+        ],
+        [
+          107.56481,
+          16.433101
+        ],
+        [
+          107.564758,
+          16.433095
+        ],
+        [
+          107.564734,
+          16.433092
+        ],
+        [
+          107.564586,
+          16.433181
+        ]
+      ]
     },
     {
       "id": "khiem_tho",
       "title": {
         "vi": "Lăng Hoàng hậu và Bồi lăng Kiến Phúc",
-        "en": "The Empress's Tomb and Kiến Phúc's Tomb"
+        "en": "The Empress's Tomb and Kiến Phúc's Tomb",
+        "zh": "谦寿陵与建福陵"
       },
       "segments": [
         {
@@ -206,12 +523,160 @@
         {
           "vi": "Dạ, chuyến tham quan lăng Tự Đức của mình đến đây là kết thúc. Cảm ơn quý khách đã lắng nghe, chúc quý khách có những ngày thật vui ở Huế nghe.",
           "en": "That brings our visit to the tomb of Tự Đức to an end. Thank you for listening, and I wish you a wonderful time in Huế.",
-          "source": "-"
+          "source": "-",
+          "zh": "我们对嗣德陵的参观到这里就结束了。谢谢大家的聆听，祝大家在顺化玩得开心！",
+          "multi": true
         }
       ],
       "lat": 16.434348,
       "lng": 107.565117,
-      "coord_source": "osm:Lăng Khiêm Thọ"
+      "coord_source": "osm:Lăng Khiêm Thọ",
+      "path_from_prev": [
+        [
+          107.564586,
+          16.433181
+        ],
+        [
+          107.564734,
+          16.433092
+        ],
+        [
+          107.564758,
+          16.433095
+        ],
+        [
+          107.56481,
+          16.433101
+        ],
+        [
+          107.564845,
+          16.433105
+        ],
+        [
+          107.564884,
+          16.43311
+        ],
+        [
+          107.564919,
+          16.433114
+        ],
+        [
+          107.564916,
+          16.433137
+        ],
+        [
+          107.564911,
+          16.433189
+        ],
+        [
+          107.564925,
+          16.433247
+        ],
+        [
+          107.564954,
+          16.433286
+        ],
+        [
+          107.565004,
+          16.433302
+        ],
+        [
+          107.565046,
+          16.433293
+        ],
+        [
+          107.565085,
+          16.433273
+        ],
+        [
+          107.565115,
+          16.433233
+        ],
+        [
+          107.565135,
+          16.433159
+        ],
+        [
+          107.565265,
+          16.433171
+        ],
+        [
+          107.565255,
+          16.433282
+        ],
+        [
+          107.565257,
+          16.433387
+        ],
+        [
+          107.565276,
+          16.433474
+        ],
+        [
+          107.565336,
+          16.43357
+        ],
+        [
+          107.5654,
+          16.433689
+        ],
+        [
+          107.565301,
+          16.433743
+        ],
+        [
+          107.565272,
+          16.433793
+        ],
+        [
+          107.565294,
+          16.433848
+        ],
+        [
+          107.565301,
+          16.43387
+        ],
+        [
+          107.565351,
+          16.433929
+        ],
+        [
+          107.565381,
+          16.433958
+        ],
+        [
+          107.565425,
+          16.433996
+        ],
+        [
+          107.565383,
+          16.434046
+        ],
+        [
+          107.565353,
+          16.434066
+        ],
+        [
+          107.565321,
+          16.434104
+        ],
+        [
+          107.565209,
+          16.434244
+        ],
+        [
+          107.565169,
+          16.434296
+        ],
+        [
+          107.565129,
+          16.434344
+        ],
+        [
+          107.565117,
+          16.434348
+        ]
+      ]
     }
   ],
   "facts": [
@@ -226,5 +691,6 @@
     "Stele: about 20 tonnes, Khiêm Cung Ký written by the emperor in 1871, 4,935 characters, his own epitaph.",
     "His real burial place is secret and has never been found.",
     "Other tombs: Lăng Gia Long (Thiên Thọ Lăng), built 1814–1820, in Kim Long ward, Huế; Lăng Khải Định on Châu Chữ mountain, Thủy Xuân ward, near this tomb."
-  ]
+  ],
+  "route_source": "OpenStreetMap contributors (ODbL), shortest walkable path"
 }
