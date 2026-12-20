@@ -200,7 +200,14 @@ async def main() -> None:
                 return
             answer = (await r.json())["choices"][0]["message"]["content"].strip()
         history.append({"role": "assistant", "content": answer})
-        lang = "en" if all(ord(c) < 128 for c in question) else "vi"
+        # language of the ANSWER (a question like "first time in Huế?" contains Vietnamese letters)
+        letters = [c for c in answer if c.isalpha()]
+        if sum("\u4e00" <= c <= "\u9fff" for c in letters) > len(letters) / 3:
+            lang = "zh"
+        elif sum(ord(c) > 127 for c in letters) > len(letters) / 20:
+            lang = "vi"
+        else:
+            lang = "en"
         pcm = await tts(http_ref[0], answer, lang)
         await asyncio.sleep(1.0)
         print(f"  💬 [{lang}] {answer}")
