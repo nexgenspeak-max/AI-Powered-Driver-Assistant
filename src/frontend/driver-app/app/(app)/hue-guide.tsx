@@ -30,6 +30,8 @@ const SPEAKING: Record<string, string> = { vi: 'Tiếng Việt', en: 'English', 
 const HAN = /[\u4e00-\u9fff]/
 const cjk = (text?: string | null) => (text && HAN.test(text) ? { fontFamily: 'NotoSansSC' } : null)
 
+const EN_WORDS = new Set(['the', 'and', 'of', 'to', 'is', 'was', 'you', 'we', 'in', 'it', 'his', 'he', 'a', 'this', 'are', 'for', 'with', 'here', 'what', 'your', 'i'])
+
 type Credit = { tour: string; stop: string; author: string; license: string }
 
 function Wave({ active }: { active: boolean }) {
@@ -86,14 +88,17 @@ export default function HueGuideScreen() {
   const total = st?.stops.length ?? 0
   const idx = st?.stop_index ?? 0
   const caption = g.guideLine?.text || st?.speaking || ''
-  // badge follows the caption on screen (the state's speaking_lang changes before the caption arrives)
-  const captionLang = !caption
-    ? null
-    : HAN.test(caption)
-      ? 'zh'
-      : /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(caption)
-        ? 'vi'
-        : 'en'
+  // Badge language: a narration line carries its language in the tour state; an answer is classified
+  // by its text (an English line with names like "Tự Đức" must not count as Vietnamese).
+  const captionLang = (() => {
+    if (!caption) return null
+    if (HAN.test(caption)) return 'zh'
+    if (st?.speaking && st.speaking_lang && st.speaking.startsWith(caption.slice(0, 16))) return st.speaking_lang
+    const words = caption.toLowerCase().split(/\s+/)
+    const english = words.filter((w) => EN_WORDS.has(w.replace(/[^a-z']/g, ''))).length
+    const viMarks = (caption.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) ?? []).length
+    return english >= 2 && english * 2 >= viMarks / 2 ? 'en' : viMarks >= 3 ? 'vi' : 'en'
+  })()
   const asking = g.question && Date.now() - g.question.at < 20000 ? g.question : null
 
   const switchLang = (l: NarrationLang) => {
