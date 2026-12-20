@@ -87,6 +87,9 @@ export function useHueGuide({ tour, lang, room: roomName, listen }: Options) {
     const connect = async () => {
       setStatus('connecting')
       setError(null)
+      setState(null) // a new room starts clean: no caption or progress left from the previous one
+      setGuideLine(null)
+      setQuestion(null)
       // One voice room at a time: close Czen's driver session if it is open.
       useVoiceSessionStore.getState().disconnect()
       try {
@@ -151,11 +154,15 @@ export function useHueGuide({ tour, lang, room: roomName, listen }: Options) {
     if (status !== 'connected') return
     let alive = true
     let last = ''
+    let lastSent = 0
     const report = (lat: number, lng: number) => {
       const key = `${lat.toFixed(6)},${lng.toFixed(6)}`
-      if (key === last) return
+      // Resend every 5 s even when standing still: a position sent before Hương joined the room
+      // is lost, and she would never learn where the visitor is.
+      if (key === last && Date.now() - lastSent < 5000) return
+      if (key !== last) setPosition({ lat, lng })
       last = key
-      setPosition({ lat, lng })
+      lastSent = Date.now()
       void send('visitor_location', { lat, lng })
     }
     let poll: ReturnType<typeof setInterval> | null = null
