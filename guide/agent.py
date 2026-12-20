@@ -36,6 +36,7 @@ from livekit.agents import (
     llm,
 )
 from livekit.agents.voice import room_io
+from livekit.agents.voice.events import UserStateChangedEvent
 from livekit.plugins import elevenlabs, openai, silero
 
 from guide.kb import KnowledgeBase, format_hits
@@ -334,6 +335,11 @@ class TourGuide:
         new, old = getattr(ev, "new_state", None), getattr(ev, "old_state", None)
         if new == "speaking" and old != "speaking":
             self.talked()
+        # The visitor just finished speaking: hold ALL narration (announcements included) until the
+        # answer has been spoken. Transcription (gpt-4o-transcribe) can take seconds, and the loop
+        # used to fill that gap with "please walk on…" while the question was still being processed.
+        if isinstance(ev, UserStateChangedEvent) and old == "speaking" and new == "listening":
+            self.awaiting_answer = self.awaiting_answer or time.monotonic()
         # the answer has been spoken (narration lines never run while awaiting_answer is set)
         if self.awaiting_answer and old == "speaking" and new in ("listening", "idle"):
             self.awaiting_answer = 0.0
