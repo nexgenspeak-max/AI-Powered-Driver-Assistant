@@ -26,8 +26,15 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 SR = 48000
 FRAME = SR // 100  # 10 ms
-TOURIST_VOICE = os.getenv("TOURIST_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")  # ElevenLabs premade male voice
-TOURIST_MODEL = os.getenv("TOURIST_TTS_MODEL", "eleven_multilingual_v2")
+# A small group of visitors: a Vietnamese visitor asks in Vietnamese with a native voice (an English
+# voice reading Vietnamese was transcribed as "Xi oi yoem hoi…"), a foreign visitor asks the rest.
+TOURIST_VOICES = {
+    "vi": os.getenv("TOURIST_VOICE_VI", "qByVAGjXwGlkcRDJoiHg"),  # Vietnamese female voice used by Czen
+    "other": os.getenv("TOURIST_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb"),  # ElevenLabs premade male voice
+}
+# eleven_v4_turbo + language_code: multilingual_v2 without a language code mispronounced Vietnamese so
+# badly that both gpt-4o-transcribe and Chirp 3 got it wrong; with it, all 5 questions transcribe exactly.
+TOURIST_MODEL = os.getenv("TOURIST_TTS_MODEL", "eleven_v4_turbo")
 
 
 class Recorder:
@@ -55,11 +62,11 @@ class Recorder:
         return n / SR
 
 
-async def tts(http: aiohttp.ClientSession, text: str) -> np.ndarray:
+async def tts(http: aiohttp.ClientSession, text: str, lang: str) -> np.ndarray:
     """ElevenLabs REST → int16 PCM at 48 kHz."""
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{TOURIST_VOICE}?output_format=pcm_24000"
-    body = {"text": text, "model_id": TOURIST_MODEL,
-            "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.3}}
+    voice = TOURIST_VOICES["vi" if lang == "vi" else "other"]
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=pcm_24000"
+    body = {"text": text, "model_id": TOURIST_MODEL, "language_code": lang, "voice_settings": {"stability": 0.5}}
     async with http.post(url, json=body, headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}) as r:
         if r.status != 200:
             raise RuntimeError(f"tourist TTS {r.status}: {(await r.text())[:200]}")
@@ -75,6 +82,8 @@ async def main() -> None:
     ap.add_argument("--script", help="questions JSON (default data/tourist/<tour>.json)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--room", default=None, help="join an existing hue-* room (opened by the app)")
+    ap.add_argument("--walk-sim", default=None, metavar="UDID",
+                    help="when Hương invites the group to walk on, move this simulator's GPS to the next stop")
     ap.add_argument("--no-questions", action="store_true")
     ap.add_argument("--max-seconds", type=float, default=1200)
     args = ap.parse_args()
@@ -159,15 +168,40 @@ async def main() -> None:
         rec.add(pcm, at=start)
         await source.wait_for_playout()
 
+    walking = [False]
+
+    async def walk_to_next() -> None:
+        """Glide the simulator's location to the next stop over ~8 s (the app reports it to Hương)."""
+        idx, coords = state.get("stop_index", 0), state.get("coords") or []
+        if walking[0] or idx >= len(coords) or not args.walk_sim:
+            return
+        walking[0] = True
+        lng1, lat1 = coords[idx]
+        prev = coords[idx - 1] if idx > 0 else coords[idx]
+        lng0, lat0 = prev
+        print(f"  🚶 walking to stop {idx + 1}")
+        log("walk", to=idx)
+        steps = 8
+        for k in range(1, steps + 1):
+            f = k / steps
+            lat, lng = lat0 + (lat1 - lat0) * f, lng0 + (lng1 - lng0) * f
+            await asyncio.create_subprocess_exec("xcrun", "simctl", "location", args.walk_sim, "set",
+                                                 f"{lat:.6f},{lng:.6f}")
+            await asyncio.sleep(1.0)
+        walking[0] = False
+
     async with aiohttp.ClientSession() as http:
         # synthesize all questions up front so each one starts exactly on cue
-        voices = [await tts(http, q["text"]) for q in questions]
+        voices = [await tts(http, q["text"], q["lang"]) for q in questions]
         deadline = t0 + args.max_seconds
         qi = 0
         while time.monotonic() < deadline:
             if state.get("finished") and qi >= len(questions):
                 await asyncio.sleep(6)  # closing words
                 break
+            if state.get("waiting_arrival") and not walking[0]:
+                await asyncio.sleep(1.5)  # let "mời quý khách đi tiếp" finish
+                asyncio.ensure_future(walk_to_next())
             if qi < len(questions):
                 q = questions[qi]
                 due = (state.get("stop_id") == q["at_stop"] and state.get("speaking")
