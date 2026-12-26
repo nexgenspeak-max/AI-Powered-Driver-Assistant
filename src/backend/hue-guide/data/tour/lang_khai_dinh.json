@@ -1,0 +1,350 @@
+{
+  "id": "lang_khai_dinh",
+  "title": {
+    "vi": "Lăng Khải Định (Ứng Lăng)",
+    "en": "Tomb of Emperor Khải Định (Ứng Lăng)",
+    "zh": "启定陵（应陵）"
+  },
+  "guide": "Hương",
+  "sources": [
+    "vi:lang_khai_dinh",
+    "en:lang_khai_dinh",
+    "vi:khai_dinh",
+    "en:khai_dinh"
+  ],
+  "stops": [
+    {
+      "id": "chan_nui_chau_chu",
+      "title": {
+        "vi": "Chân núi Châu Chữ",
+        "en": "At the foot of Châu Chữ Mountain",
+        "zh": "周子山脚下"
+      },
+      "segments": [
+        {
+          "vi": "[warmly] Dạ, kính chào quý khách đã đến với lăng vua Khải Định. Em là Hương, hướng dẫn viên của đoàn mình. Quý khách có thắc mắc chi cứ hỏi em bất cứ lúc nào, em trả lời xong rồi mình đi tiếp nghe.",
+          "en": "[warmly] Welcome to the tomb of Emperor Khải Định. My name is Hương and I will be your guide. Feel free to ask me anything at any time; I will answer and then we will carry on.",
+          "source": "-",
+          "zh": "欢迎各位来到启定皇帝陵。我叫香，是大家的导游。有任何问题请随时问我，我回答后我们再继续。",
+          "multi": true
+        },
+        {
+          "vi": "Lăng còn có tên là Ứng Lăng, tựa vào triền núi Châu Chữ ở phường Thủy Xuân, thành phố Huế. Nhà vua đổi tên núi thành Ứng Sơn, rồi đặt tên lăng theo tên núi. Từ năm 1993, lăng là một phần của Quần thể di tích Cố đô Huế được UNESCO công nhận là di sản thế giới.",
+          "en": "The tomb, officially called Ứng Lăng, leans against Châu Chữ Mountain in Thủy Xuân ward, Huế. The emperor renamed the mountain Ứng Sơn and named the tomb after it. Since 1993 it has been part of the Complex of Huế Monuments, a UNESCO World Heritage Site.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh",
+          "zh": "这座陵墓又称应陵，依傍在顺化市水春坊的周子山山坡上。皇帝把这座山改名为应山，再以山名为陵命名。自1993年起，它是联合国教科文组织世界遗产“顺化历史建筑群”的一部分。",
+          "multi": true
+        }
+      ],
+      "lat": 16.39845,
+      "lng": 107.5898,
+      "coord_source": "approx"
+    },
+    {
+      "id": "lich_su",
+      "title": {
+        "vi": "Chuyện xây lăng",
+        "en": "How the tomb was built",
+        "zh": "修陵的故事"
+      },
+      "segments": [
+        {
+          "vi": "Vua Khải Định là vị vua thứ mười hai của nhà Nguyễn, lên ngôi năm 1916 khi ba mươi mốt tuổi. Lăng được khởi công ngày 4 tháng 9 năm 1920 và phải mất mười một năm mới xong.",
+          "en": "Khải Định was the twelfth emperor of the Nguyễn dynasty and came to the throne in 1916 at the age of thirty-one. Work on the tomb began on 4 September 1920 and took eleven years.",
+          "source": "vi:lang_khai_dinh;vi:khai_dinh",
+          "zh": "启定是阮朝第十二位皇帝，1916年即位，时年三十一岁。陵墓于1920年9月4日动工，历时十一年才完成。",
+          "multi": true
+        },
+        {
+          "vi": "Vua mất năm 1925 khi lăng còn chưa hoàn thành. Phải đến năm 1931, dưới thời con trai ông là vua Bảo Đại, công trình mới hoàn tất.",
+          "en": "The emperor died in 1925 before it was finished. The tomb was only completed in 1931, under his son and successor, Emperor Bảo Đại.",
+          "source": "en:lang_khai_dinh"
+        },
+        {
+          "vi": "[sighs] Để có tiền xây lăng, sử chép rằng vua đã xin tăng thuế điền ba mươi phần trăm trên cả nước, việc này bị người đời lên án gay gắt. Tuy vậy, cũng có nhà nghiên cứu cho rằng chính quyền Pháp tăng thuế vì nhiều lý do chứ không chỉ để xây lăng.",
+          "en": "[sighs] Historians record that to pay for it the emperor asked to raise the land tax by thirty percent across the country, which was harshly condemned. Some researchers argue, however, that the French administration raised taxes for many reasons, not only for the tomb.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
+        }
+      ],
+      "lat": 16.3986,
+      "lng": 107.58995,
+      "coord_source": "approx",
+      "path_from_prev": [
+        [
+          107.5898,
+          16.39845
+        ],
+        [
+          107.589869,
+          16.398534
+        ],
+        [
+          107.589895,
+          16.398564
+        ],
+        [
+          107.58995,
+          16.3986
+        ]
+      ]
+    },
+    {
+      "id": "bac_cap_rong",
+      "title": {
+        "vi": "Những bậc cấp và hàng rồng",
+        "en": "The stairways and dragons",
+        "zh": "台阶与石龙"
+      },
+      "segments": [
+        {
+          "vi": "So với lăng các vua trước, lăng Khải Định nhỏ hơn nhiều nhưng rất cầu kỳ. Toàn bộ lăng nằm trên một trục duy nhất, trải qua bảy tầng sân với một trăm hai mươi bảy bậc cấp.",
+          "en": "Compared with the tombs of earlier emperors, Khải Định's is much smaller but far more elaborate. The whole complex lies on a single axis rising over seven terraces and one hundred and twenty-seven steps.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "[playfully] Quý khách sẽ leo ba mươi bảy bậc đầu tiên để tới cửa chính. Hai bên thành bậc là bốn con rồng rất lớn đắp nổi, đang bò từ trên xuống.",
+          "en": "[playfully] The first thirty-seven steps lead up to the main gate. Along the balustrades, four huge dragons in relief crawl down the slope.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "[excited] Điều đặc biệt nhất là lăng pha trộn kiến trúc Đông và Tây: trụ cổng hình tháp kiểu Ấn Độ, trụ biểu dạng tháp Phật giáo, hàng rào như những cây thánh giá, và vòm cửa theo lối Roman. Vật liệu chính lại là bê tông, sắt thép và ngói ardoise mua từ Pháp.",
+          "en": "[excited] What makes it unique is the blend of East and West: Indian-style tower gateposts, Buddhist stupa-shaped columns, a fence that looks like slender crosses and Roman-style arches. The main materials are concrete, steel and slate tiles bought from France.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh",
+          "zh": "这座陵墓最特别的是东西方建筑风格的融合：印度式的塔形门柱、佛塔式的柱子、像细十字架的围栏，还有罗马式的拱门。主要材料是从法国购买的混凝土、钢铁和板岩瓦。",
+          "multi": true
+        }
+      ],
+      "lat": 16.39875,
+      "lng": 107.59008,
+      "coord_source": "approx",
+      "path_from_prev": [
+        [
+          107.58995,
+          16.3986
+        ],
+        [
+          107.589895,
+          16.398564
+        ],
+        [
+          107.589992,
+          16.398662
+        ],
+        [
+          107.590096,
+          16.398769
+        ],
+        [
+          107.59008,
+          16.39875
+        ]
+      ]
+    },
+    {
+      "id": "bai_dinh_bi_dinh",
+      "title": {
+        "vi": "Sân Bái đình và Bi đình",
+        "en": "Salutation Court and Stele Pavilion",
+        "zh": "拜庭与碑亭"
+      },
+      "segments": [
+        {
+          "vi": "Mình đang đứng ở sân Bái đình. Hai bên là hai hàng tượng đá quan văn, quan võ, lính hầu, voi và ngựa đứng chầu. Vì mặt bằng hẹp nên ở đây tượng được xếp thành hai hàng, khác với các lăng khác.",
+          "en": "We are now in the Salutation Court. On both sides stand stone mandarins, soldiers, elephants and horses. Because the space is narrow, they are arranged in double rows, unlike in other tombs.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh",
+          "zh": "我们现在站在拜庭。两侧有石雕的文官、武官、侍卫、大象和马。因为地方狭窄，石像排成两行，这和其他陵墓不同。",
+          "multi": true
+        },
+        {
+          "vi": "Giữa sân là Bi đình hình bát giác xây bằng bê tông, bên trong có tấm bia đá Thanh cao hơn ba mét, khắc bài văn ca ngợi công đức vua Khải Định. Bài văn được cho là của vua Bảo Đại.",
+          "en": "In the middle is the octagonal concrete Stele Pavilion. Its stone stele, over three metres tall, is engraved with a eulogy of Emperor Khải Định, attributed to his son Bảo Đại.",
+          "source": "vi:lang_khai_dinh;en:lang_khai_dinh"
+        }
+      ],
+      "lat": 16.399017,
+      "lng": 107.590339,
+      "coord_source": "osm:Lăng Khải Định",
+      "path_from_prev": [
+        [
+          107.59008,
+          16.39875
+        ],
+        [
+          107.590096,
+          16.398769
+        ],
+        [
+          107.590174,
+          16.398846
+        ],
+        [
+          107.590219,
+          16.398892
+        ],
+        [
+          107.590257,
+          16.398856
+        ],
+        [
+          107.590303,
+          16.398815
+        ],
+        [
+          107.590355,
+          16.398867
+        ],
+        [
+          107.590405,
+          16.398917
+        ],
+        [
+          107.590429,
+          16.39894
+        ],
+        [
+          107.590342,
+          16.399021
+        ],
+        [
+          107.590339,
+          16.399017
+        ]
+      ]
+    },
+    {
+      "id": "cung_thien_dinh",
+      "title": {
+        "vi": "Cung Thiên Định",
+        "en": "Thiên Định Palace",
+        "zh": "天定宫"
+      },
+      "segments": [
+        {
+          "vi": "[amazed] Lên tới tầng sân cao nhất là cung Thiên Định, công trình chính của lăng. Bên trong, toàn bộ tường và trần được trang trí bằng những mảnh sành sứ và thủy tinh màu ghép lại, mua từ Trung Hoa và Nhật Bản.",
+          "en": "[amazed] At the highest terrace stands Thiên Định Palace, the heart of the tomb. Inside, every wall and ceiling is covered with mosaics of porcelain and coloured glass bought from China and Japan.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "[chuckles] Quý khách thử tìm xem, giữa những bộ tranh tứ quý, bát bửu, có cả những vật rất hiện đại thời đó như đồng hồ báo thức, vợt tennis hay đèn dầu hỏa, đều được ghép bằng sành sứ.",
+          "en": "[chuckles] See if you can spot them: among the classic motifs of the four seasons and the eight treasures there are modern objects of the time, an alarm clock, a tennis racket and an oil lamp, all made of porcelain pieces.",
+          "source": "vi:lang_khai_dinh",
+          "zh": "大家可以找一找：在四季图、八宝图这些传统图案之间，还有当时非常现代的物品，比如闹钟、网球拍和煤油灯，全都是用瓷片拼成的。",
+          "multi": true
+        },
+        {
+          "vi": "Trên trần là bức Cửu long ẩn vân, chín con rồng ẩn trong mây, của nghệ nhân Phan Văn Tánh, một trong những bức bích họa lớn nhất Việt Nam.",
+          "en": "On the ceiling is the Nine Dragons Hidden in the Clouds by the artisan Phan Văn Tánh, one of the largest murals in Vietnam.",
+          "source": "vi:lang_khai_dinh"
+        }
+      ],
+      "lat": 16.399282,
+      "lng": 107.590591,
+      "coord_source": "osm:Cung Thiên Định",
+      "path_from_prev": [
+        [
+          107.590339,
+          16.399017
+        ],
+        [
+          107.590342,
+          16.399021
+        ],
+        [
+          107.590359,
+          16.399038
+        ],
+        [
+          107.590385,
+          16.399065
+        ],
+        [
+          107.59042,
+          16.399101
+        ],
+        [
+          107.590448,
+          16.39913
+        ],
+        [
+          107.590485,
+          16.399171
+        ],
+        [
+          107.590591,
+          16.399282
+        ]
+      ]
+    },
+    {
+      "id": "tuong_dong",
+      "title": {
+        "vi": "Tượng đồng và mộ vua",
+        "en": "The bronze statue and the grave",
+        "zh": "铜像与陵墓"
+      },
+      "segments": [
+        {
+          "vi": "Ở phòng chính giữa là bửu tán, phía trên là pho tượng đồng của vua Khải Định được đúc tại Pháp năm 1920, phía dưới chính là mộ phần của nhà vua.",
+          "en": "In the central room stands a canopy with a bronze statue of Khải Định, cast in France in 1920; the emperor's grave lies right beneath it.",
+          "source": "vi:lang_khai_dinh",
+          "zh": "中间的房间有一座宝盖，上面是1920年在法国铸造的启定皇帝铜像，下面正是皇帝的墓穴。",
+          "multi": true
+        },
+        {
+          "vi": "[mysteriously] Thi hài vua được đưa vào dưới pho tượng qua một đường hầm dài gần ba mươi mét, bắt đầu từ phía sau Bi đình. Phía sau ngôi mộ là hình mặt trời đang lặn, tượng trưng cho sự ra đi của nhà vua.",
+          "en": "[mysteriously] His body was brought beneath the statue through a tunnel almost thirty metres long starting behind the Stele Pavilion. Behind the grave a setting sun symbolises the emperor's passing.",
+          "source": "vi:lang_khai_dinh"
+        },
+        {
+          "vi": "[warmly] Dạ, chuyến tham quan lăng Khải Định đến đây là kết thúc. Cảm ơn quý khách đã đi cùng em, chúc quý khách những ngày thật vui ở Huế nghe.",
+          "en": "[warmly] That is the end of our visit to the tomb of Khải Định. Thank you for joining me, and I wish you a wonderful stay in Huế.",
+          "source": "-",
+          "zh": "我们对启定陵的参观到这里就结束了。谢谢大家，祝大家在顺化玩得愉快！",
+          "multi": true
+        }
+      ],
+      "lat": 16.39933,
+      "lng": 107.59064,
+      "coord_source": "approx",
+      "path_from_prev": [
+        [
+          107.590591,
+          16.399282
+        ],
+        [
+          107.590485,
+          16.399171
+        ],
+        [
+          107.590631,
+          16.399037
+        ],
+        [
+          107.590684,
+          16.399092
+        ],
+        [
+          107.590657,
+          16.399119
+        ],
+        [
+          107.59064,
+          16.39933
+        ]
+      ]
+    }
+  ],
+  "facts": [
+    "Khải Định: born 8 October 1885 in Huế, personal name Nguyễn Phúc Bửu Đảo; eldest son of Emperor Đồng Khánh. Twelfth Nguyễn emperor, reigned 1916–1925.",
+    "Took the throne on 18 May 1916 at 31; died 6 November 1925, aged 41 (Vietnamese reckoning). Temple name Hoằng Tông.",
+    "Had 12 wives and one son, Nguyễn Phúc Vĩnh Thụy, the future Emperor Bảo Đại.",
+    "In 1922 he went to France for the Colonial Exhibition in Marseille, the first Nguyễn emperor to travel abroad; Phan Châu Trinh wrote him the 'Thất điều trần' letter listing seven faults.",
+    "Tomb (Ứng Lăng): started 4 September 1920, took 11 years, completed 1931 under Bảo Đại. Site: Châu Chữ mountain, renamed Ứng Sơn, Thủy Xuân ward, Huế.",
+    "Funding: the emperor asked to raise the land tax by 30%; some researchers argue the French raised taxes for broader reasons.",
+    "Size: 117 m × 48.5 m, 7 terraces, 127 steps; materials include concrete, steel and slate tiles from France, porcelain and coloured glass from China and Japan.",
+    "Thiên Định Palace: porcelain and glass mosaics by artisan Phan Văn Tánh, ceiling 'Cửu long ẩn vân'; bronze statue of the emperor cast in France in 1920 above his grave; tunnel about 30 m long.",
+    "Part of the Complex of Huế Monuments, UNESCO World Heritage since 1993.",
+    "Other tombs: Lăng Tự Đức (Khiêm Lăng) in Thủy Xuân ward; Lăng Gia Long in Kim Long ward."
+  ],
+  "route_source": "OpenStreetMap contributors (ODbL), shortest walkable path"
+}

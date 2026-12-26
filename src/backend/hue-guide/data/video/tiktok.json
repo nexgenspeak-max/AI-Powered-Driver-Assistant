@@ -1,0 +1,196 @@
+{
+  "out": "recordings/hue_guide_tiktok.mp4",
+  "scenes": [
+    {
+      "vo": [
+        "[excited] Đi Huế mà không có hướng dẫn viên? Để em lo nghe!",
+        "[warmly] Em là Hương, hướng dẫn viên AI giọng Huế, nằm ngay trong ứng dụng Czen.",
+        "Em dẫn quý khách thăm lăng tẩm, kể chuyện lịch sử, và trả lời mọi câu hỏi bằng chính ngôn ngữ của quý khách."
+      ],
+      "frame": {
+        "take": "recordings/take17vi",
+        "t": 12
+      },
+      "tag": "CZEN",
+      "title": "Hương – hướng dẫn viên AI",
+      "subtitle": "Thuyết minh lăng tẩm Huế bằng giọng nói"
+    },
+    {
+      "vo": [
+        "Cách dùng rất đơn giản.",
+        "Mở Czen, chọn lăng muốn thăm và chọn chế độ thuyết minh.",
+        "Quý khách cứ đi, điện thoại báo vị trí cho em qua GPS, tới điểm nào em kể điểm đó.",
+        "Muốn hỏi gì thì cứ nói, không cần bấm nút.",
+        "Em tìm câu trả lời trong kho tư liệu đã kiểm chứng, rồi trả lời ngay bằng giọng nói."
+      ],
+      "steps": [
+        "Mở Czen, chọn lăng và chế độ thuyết minh",
+        "Đi bộ: GPS báo vị trí, tới đâu Hương kể tới đó",
+        "Hỏi bằng giọng nói, bất cứ lúc nào",
+        "Hương tra kho tư liệu đã kiểm chứng và trả lời ngay"
+      ],
+      "tag": "CÁCH HOẠT ĐỘNG",
+      "title": "Ứng dụng hoạt động thế nào?",
+      "subtitle": ""
+    },
+    {
+      "vo": [
+        "Chế độ thứ nhất: em thuyết minh hoàn toàn bằng tiếng Việt, giọng Huế nhẹ nhàng, có lúc vui, có lúc trầm.",
+        "Đang nghe mà muốn hỏi? Quý khách cứ hỏi ngay. Em dừng lại, trả lời, hỏi lại, hết câu hỏi thì em kể tiếp đúng câu đang dở."
+      ],
+      "frame": {
+        "take": "recordings/take17vi",
+        "t": 4
+      },
+      "tag": "CHẾ ĐỘ 1",
+      "title": "Thuyết minh tiếng Việt",
+      "subtitle": "và trò chuyện bất cứ lúc nào"
+    },
+    {
+      "take": "recordings/take17vi",
+      "start": 0.0,
+      "end": 139.5,
+      "tag": "CHẾ ĐỘ 1 · TRÒ CHUYỆN",
+      "title": "Khách hỏi, Hương dừng lại trả lời",
+      "subtitle": "Hỏi qua hỏi lại, rồi kể tiếp đúng chỗ"
+    },
+    {
+      "vo": [
+        "Với đoàn khách quốc tế, em kể mỗi đoạn bằng tiếng Việt, rồi tiếng Anh, rồi tiếng Trung, vẫn một giọng Huế. Quý vị nghe đoạn kể về tên gọi Khiêm Lăng nghe."
+      ],
+      "frame": {
+        "take": "recordings/take18multi",
+        "t": 195
+      },
+      "tag": "CHẾ ĐỘ 2",
+      "title": "Thuyết minh đa ngôn ngữ",
+      "subtitle": ""
+    },
+    {
+      "take": "recordings/take18multi",
+      "start": 168.0,
+      "end": 222.0,
+      "tag": "CHẾ ĐỘ 2",
+      "title": "Thuyết minh đa ngôn ngữ",
+      "subtitle": "Việt → English → 中文"
+    },
+    {
+      "vo": [
+        "[playfully] Khách hỏi tiếng nào, em đáp tiếng đó.",
+        "Như vị khách này hỏi bằng tiếng Anh: vì sao những người thợ xây lăng lại nổi dậy chống nhà vua? Quý vị nghe em trả lời bằng tiếng Anh nghe."
+      ],
+      "frame": {
+        "take": "recordings/take18multi",
+        "t": 395
+      },
+      "tag": "HỎI ĐÁP",
+      "title": "Hỏi tiếng nào, đáp tiếng đó",
+      "subtitle": "Câu hỏi tiếng Anh"
+    },
+    {
+      "take": "recordings/take18multi",
+      "start": 381.5,
+      "end": 427.5,
+      "tag": "HỎI ĐÁP",
+      "title": "Hỏi tiếng Anh, đáp tiếng Anh",
+      "subtitle": "Khách hỏi: Vì sao thợ xây lăng nổi dậy chống vua?"
+    },
+    {
+      "vo": [
+        "Vị khách tiếp theo hỏi bằng tiếng Pháp: vua Tự Đức lên ngôi năm bao nhiêu tuổi? Em trả lời bằng tiếng Pháp."
+      ],
+      "frame": {
+        "take": "recordings/take18multi",
+        "t": 610
+      },
+      "tag": "HỎI ĐÁP",
+      "title": "Câu hỏi tiếng Pháp",
+      "subtitle": "Vua Tự Đức lên ngôi năm bao nhiêu tuổi?"
+    },
+    {
+      "take": "recordings/take18multi",
+      "start": 599.0,
+      "end": 630.5,
+      "tag": "HỎI ĐÁP",
+      "title": "Hỏi tiếng Pháp, đáp tiếng Pháp",
+      "subtitle": "Khách hỏi: Vua Tự Đức lên ngôi năm bao nhiêu tuổi?"
+    },
+    {
+      "vo": [
+        "Còn đây là câu hỏi bằng tiếng Trung: mộ thật của vua Tự Đức nằm ở đâu? Em trả lời bằng tiếng Trung."
+      ],
+      "frame": {
+        "take": "recordings/take18multi",
+        "t": 925
+      },
+      "tag": "HỎI ĐÁP",
+      "title": "Câu hỏi tiếng Trung",
+      "subtitle": "Mộ thật của vua Tự Đức ở đâu?"
+    },
+    {
+      "take": "recordings/take18multi",
+      "start": 916.5,
+      "end": 959.0,
+      "tag": "HỎI ĐÁP",
+      "title": "Hỏi tiếng Trung, đáp tiếng Trung",
+      "subtitle": "Khách hỏi: Mộ thật của vua Tự Đức ở đâu?"
+    },
+    {
+      "vo": [
+        "Em còn biết quý khách đang đứng ở đâu. Bản đồ vệ tinh ba chiều theo đúng lối đi trong lăng, tới điểm nào em kể điểm đó."
+      ],
+      "frame": {
+        "take": "recordings/take18multi",
+        "t": 255
+      },
+      "tag": "ĐỊNH VỊ GPS",
+      "title": "Đi tới đâu, kể tới đó",
+      "subtitle": ""
+    },
+    {
+      "vo": [
+        "[laughs] Và em cũng biết đùa nữa đó!"
+      ],
+      "frame": {
+        "take": "recordings/take18multi",
+        "t": 580
+      },
+      "tag": "VUI VẺ",
+      "title": "Trò chuyện như người thật",
+      "subtitle": ""
+    },
+    {
+      "take": "recordings/take18multi",
+      "start": 562.0,
+      "end": 598.5,
+      "tag": "VUI VẺ",
+      "title": "Biết đùa, biết cười",
+      "subtitle": "Khách nhắc bún bò Huế, Hương đùa lại"
+    },
+    {
+      "vo": [
+        "Phía sau em là LiveKit cho hội thoại thời gian thực, OpenAI để nghe và hiểu câu hỏi, ElevenLabs cho giọng nói.",
+        "Kiến thức của em lấy từ năm mươi lăm bài Wikipedia về Huế và nhà Nguyễn, các con số đều được đối chiếu.",
+        "[warmly] Hương, trong ứng dụng Czen. Hẹn gặp quý khách ở Huế nghe!"
+      ],
+      "steps": [
+        "Giọng nói thời gian thực: LiveKit Agents",
+        "Nghe và hiểu: OpenAI (nhận dạng + mô hình ngôn ngữ)",
+        "Giọng Huế: ElevenLabs",
+        "Tư liệu: 55 bài Wikipedia, bảng dữ kiện đã đối chiếu",
+        "Bản đồ: Goong + OpenStreetMap"
+      ],
+      "tag": "CÔNG NGHỆ",
+      "title": "Phía sau Hương",
+      "subtitle": ""
+    }
+  ],
+  "outro": {
+    "title": "Hương · Czen",
+    "lines": [
+      "Dữ liệu: Wikipedia (CC BY-SA) · Ảnh: Wikimedia Commons",
+      "Khách du lịch trong video do AI đóng vai"
+    ],
+    "seconds": 3
+  }
+}

@@ -1,0 +1,12 @@
+[
+  {"at_stop": "vu_khiem_mon", "after_sentences": 4, "delay": 3.0, "lang": "vi",
+   "text": "Chị ơi cho em hỏi, vua Tự Đức có bao nhiêu bà vợ vậy chị?"},
+  {"at_stop": "chay_voi", "after_sentences": 2, "delay": 2.5, "lang": "en",
+   "text": "Sorry to interrupt, why did the workers revolt against the emperor?"},
+  {"at_stop": "dien_hoa_khiem", "after_sentences": 2, "delay": 2.5, "lang": "fr",
+   "text": "Excusez-moi, à quel âge l'empereur Tự Đức est-il monté sur le trône ?"},
+  {"at_stop": "bi_dinh", "after_sentences": 3, "delay": 2.5, "lang": "zh",
+   "text": "请问，嗣德皇帝真正的墓在哪里？"},
+  {"at_stop": "buu_thanh", "after_sentences": 1, "delay": 2.0, "lang": "vi",
+   "text": "Còn lăng vua Gia Long thì ở đâu chị, có xa đây không?"}
+]
